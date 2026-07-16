@@ -25,6 +25,15 @@ config/mqtt.yaml
 state/
 *.log
 logs/
+tmp/sshkeys/
+*.pem
+*.ppk
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+ssh-private
+ssh-private.pem
 
 # Editor
 .vscode/

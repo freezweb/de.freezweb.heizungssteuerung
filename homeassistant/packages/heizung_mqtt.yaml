@@ -358,6 +358,9 @@ input_boolean:
   heizung_r421b16_modbus_alarm_gesendet:
     name: "Heizung R421B16 Modbus Alarm Gesendet"
     icon: mdi:bell-check
+  heizung_pool_flockung_kanister_alarm_gesendet:
+    name: "Pool Flockung Kanister Alarm Gesendet"
+    icon: mdi:bell-check
 
 input_number:
   heizung_vl_fbh_eg:
@@ -396,6 +399,23 @@ input_number:
     max: 65
     step: 0.5
     unit_of_measurement: "°C"
+
+  heizung_pool_flockung_grocy_mindestbestand:
+    name: "Pool Flockung Grocy Mindestbestand"
+    min: 0
+    max: 20
+    step: 1
+    mode: box
+
+input_text:
+  heizung_pool_flockung_grocy_bestand_entity:
+    name: "Pool Flockung Grocy Bestand Entity"
+    initial: "sensor.grocy_flockungsmittel"
+    max: 120
+  heizung_pool_flockung_nachbestellung_thread_uri:
+    name: "Pool Flockung Nachbestellung Thread"
+    initial: "codex://threads/019f5032-b294-7df1-ad58-e2984d4adb98"
+    max: 120
 
 automation:
   - alias: "Heizung Gebaeudeanforderungen an RevPi senden"
@@ -616,3 +636,85 @@ automation:
               - service: input_boolean.turn_off
                 target:
                   entity_id: input_boolean.heizung_r421b16_modbus_alarm_gesendet
+
+  - alias: "Pool Flockung Kanister Telegram"
+    id: heizung_pool_flockung_kanister_telegram
+    description: "Warnt einmalig, wenn der Flockungsmittelkanister bald leer ist, und nennt Grocy-Bestand und Nachbestellthread."
+    mode: queued
+    max: 5
+    trigger:
+      - platform: state
+        id: warnung
+        entity_id: binary_sensor.heizung_hauptsteuerung_pool_flockung_kanister_warnung
+        from: "off"
+        to: "on"
+        for: "00:01:00"
+      - platform: state
+        id: kritisch
+        entity_id: binary_sensor.heizung_hauptsteuerung_pool_flockung_kanister_kritisch
+        from: "off"
+        to: "on"
+        for: "00:00:10"
+      - platform: state
+        id: ok
+        entity_id: binary_sensor.heizung_hauptsteuerung_pool_flockung_kanister_warnung
+        from: "on"
+        to: "off"
+        for: "00:00:10"
+    action:
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.id in ['warnung', 'kritisch'] }}"
+              - condition: state
+                entity_id: input_boolean.heizung_pool_flockung_kanister_alarm_gesendet
+                state: "off"
+            sequence:
+              - service: telegram_bot.send_message
+                continue_on_error: true
+                data:
+                  parse_mode: plain_text
+                  chat_id:
+                    - "-4649956506"
+                  message: >-
+                    {% set rest_l = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_l') | float(0) %}
+                    {% set rest_pct = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_pct') | float(0) %}
+                    {% set verbrauch_tag = states('sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag_ml') | float(0) %}
+                    {% set reichweite = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite_tage') %}
+                    {% set leer = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_voraussichtlich_leer') %}
+                    {% set grocy_entity = states('input_text.heizung_pool_flockung_grocy_bestand_entity') %}
+                    {% set grocy_raw = states(grocy_entity) if grocy_entity not in ['unknown', 'unavailable', 'none', ''] else 'unknown' %}
+                    {% set grocy_stock = grocy_raw | float(-1) %}
+                    {% set grocy_min = states('input_number.heizung_pool_flockung_grocy_mindestbestand') | float(1) %}
+                    {% set thread_uri = states('input_text.heizung_pool_flockung_nachbestellung_thread_uri') %}
+                    Pool: Flockungsmittel-Kanister {{ 'kritisch niedrig' if trigger.id == 'kritisch' else 'bald leer' }}.
+                    Rest: {{ rest_l | round(2) }} l ({{ rest_pct | round(0) }} %).
+                    Verbrauch: {{ verbrauch_tag | round(1) }} ml/Tag, reicht ca. {{ reichweite }} Tage{% if leer not in ['unknown', 'unavailable', 'none', ''] %} bis {{ as_datetime(leer).strftime('%Y-%m-%d') }}{% endif %}.
+                    Letzte Zugabe: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_ml') }} ml am {{ states('sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe') }}.
+                    {% if grocy_stock < 0 %}
+                    Grocy: Bestandssensor {{ grocy_entity }} nicht lesbar.
+                    {% elif grocy_stock < grocy_min %}
+                    Grocy: Reservebestand zu niedrig ({{ grocy_stock | round(0) }} vorhanden, Minimum {{ grocy_min | round(0) }}). Nachbestellung: {{ thread_uri }}
+                    {% else %}
+                    Grocy: Reservebestand OK ({{ grocy_stock | round(0) }} vorhanden).
+                    {% endif %}
+                    Zeit: {{ now().strftime('%Y-%m-%d %H:%M:%S') }}.
+              - service: persistent_notification.create
+                data:
+                  title: "Pool: Flockungsmittel nachsehen"
+                  message: >-
+                    Rest im Kanister: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_l') }} l.
+                    Verbrauch pro Tag: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag_ml') }} ml.
+                    Reichweite: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite_tage') }} Tage.
+                    Grocy-Bestand: {{ states(states('input_text.heizung_pool_flockung_grocy_bestand_entity')) }}.
+                    Nachbestellung: {{ states('input_text.heizung_pool_flockung_nachbestellung_thread_uri') }}
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.heizung_pool_flockung_kanister_alarm_gesendet
+          - conditions:
+              - condition: template
+                value_template: "{{ trigger.id == 'ok' }}"
+            sequence:
+              - service: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.heizung_pool_flockung_kanister_alarm_gesendet

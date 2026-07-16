@@ -207,8 +207,8 @@ Physische Klemmenlogik fuer die Hauptsteuerung:
 
 | # | Physisch | Beschreibung | Phase |
 |---|---|---|---|
-| DO01 | DO2.1 | Olbrenner Freigabe (uebergangsweise) | A -> entfaellt B |
-| DO02 | DO2.2 | Ladepumpe Brauchwasserspeicher (uebergangsweise) | A -> entfaellt B |
+| DO01 | DO2.1 | Oelbrenner Freigabe (uebergangsweise, auch fuer Brauchwasser wenn freigegeben) | A -> entfaellt B |
+| DO02 | DO2.2 | Ladepumpe Brauchwasserspeicher am gemeinsamen Waermekreis | A -> entfaellt B |
 | DO03 | DO2.3 | WP1 Freigabe (potentialfrei) | B |
 | DO04 | DO2.4 | WP2 Freigabe (potentialfrei) | B |
 | DO05 | DO2.5 | Brauchwasser-WP Freigabe | B |
@@ -541,7 +541,7 @@ Siehe [docs/hydraulik.md](docs/hydraulik.md).
 - Jede Waermequelle ist per HA-Schalter freigebbar/sperrbar:
   `oelbrenner`, `wp1`, `wp2`, `bwwp`.
 - Jeder Heizkreis bzw. jede Senke ist per HA-Schalter freigebbar/sperrbar:
-  `fbh_eg`, `klima_og`, `nebengeb`, `hk_backup`, `pool`.
+  `brauchwasser`, `fbh_eg`, `klima_og`, `nebengeb`, `hk_backup`, `pool`.
 - Freigaben werden lokal auf dem RevPi in `state/freigaben.json` persistiert.
 - Startzustand: Oelbrenner und FBH-EG freigegeben; WP1/WP2/BWWP/Pool/etc.
   gesperrt, bis sie nach Einbau bewusst in HA aktiviert werden.

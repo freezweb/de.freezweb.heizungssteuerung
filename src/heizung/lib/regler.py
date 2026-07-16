@@ -39,6 +39,9 @@ class ReglerParameter:
     pool_flockung_start_hour: int = 2
     pool_flockung_ml_pro_l_frischwasser: float = 0.1
     pool_flockung_pumpe_ml_min: float = 133.33
+    pool_flockung_kanister_ml: float = 5000.0
+    pool_flockung_warnung_ml: float = 750.0
+    pool_flockung_kritisch_ml: float = 250.0
 
     @classmethod
     def from_settings(cls, settings: dict[str, Any], store: StateStore | None = None) -> "ReglerParameter":
@@ -71,6 +74,9 @@ class ReglerParameter:
             pool_flockung_start_hour=int(_setting(settings, "pool_flockung.start_hour", 2)),
             pool_flockung_ml_pro_l_frischwasser=float(_setting(settings, "pool_flockung.ml_pro_l_frischwasser", 0.1)),
             pool_flockung_pumpe_ml_min=float(_setting(settings, "pool_flockung.pumpe_ml_min", 133.33)),
+            pool_flockung_kanister_ml=float(_setting(settings, "pool_flockung.kanister_ml", 5000.0)),
+            pool_flockung_warnung_ml=float(_setting(settings, "pool_flockung.warnung_ml", 750.0)),
+            pool_flockung_kritisch_ml=float(_setting(settings, "pool_flockung.kritisch_ml", 250.0)),
         )
         if store is not None:
             regler._apply_saved(store.load())
@@ -144,6 +150,12 @@ class ReglerParameter:
             self.pool_flockung_ml_pro_l_frischwasser = max(0.0, min(100.0, float(str(value).replace(",", "."))))
         elif name == "pool_flockung_pumpe_ml_min":
             self.pool_flockung_pumpe_ml_min = max(0.1, min(1000.0, float(str(value).replace(",", "."))))
+        elif name == "pool_flockung_kanister_ml":
+            self.pool_flockung_kanister_ml = max(100.0, min(50000.0, float(str(value).replace(",", "."))))
+        elif name == "pool_flockung_warnung_ml":
+            self.pool_flockung_warnung_ml = max(0.0, min(50000.0, float(str(value).replace(",", "."))))
+        elif name == "pool_flockung_kritisch_ml":
+            self.pool_flockung_kritisch_ml = max(0.0, min(50000.0, float(str(value).replace(",", "."))))
         else:
             return False
         self.save()
@@ -180,6 +192,9 @@ class ReglerParameter:
         settings.setdefault("pool_flockung", {})["start_hour"] = self.pool_flockung_start_hour
         settings.setdefault("pool_flockung", {})["ml_pro_l_frischwasser"] = self.pool_flockung_ml_pro_l_frischwasser
         settings.setdefault("pool_flockung", {})["pumpe_ml_min"] = self.pool_flockung_pumpe_ml_min
+        settings.setdefault("pool_flockung", {})["kanister_ml"] = self.pool_flockung_kanister_ml
+        settings.setdefault("pool_flockung", {})["warnung_ml"] = self.pool_flockung_warnung_ml
+        settings.setdefault("pool_flockung", {})["kritisch_ml"] = self.pool_flockung_kritisch_ml
         return settings
 
     def snapshot(self) -> dict[str, float | int]:
@@ -211,6 +226,9 @@ class ReglerParameter:
             "pool_flockung_start_hour": self.pool_flockung_start_hour,
             "pool_flockung_ml_pro_l_frischwasser": self.pool_flockung_ml_pro_l_frischwasser,
             "pool_flockung_pumpe_ml_min": self.pool_flockung_pumpe_ml_min,
+            "pool_flockung_kanister_ml": self.pool_flockung_kanister_ml,
+            "pool_flockung_warnung_ml": self.pool_flockung_warnung_ml,
+            "pool_flockung_kritisch_ml": self.pool_flockung_kritisch_ml,
         }
 
     def save(self) -> None:
@@ -258,6 +276,9 @@ class ReglerParameter:
                     "pool_flockung_start_hour",
                     "pool_flockung_ml_pro_l_frischwasser",
                     "pool_flockung_pumpe_ml_min",
+                    "pool_flockung_kanister_ml",
+                    "pool_flockung_warnung_ml",
+                    "pool_flockung_kritisch_ml",
                 }:
                     self.set(name, value)
             except (TypeError, ValueError):

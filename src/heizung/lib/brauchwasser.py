@@ -49,7 +49,6 @@ def compute_brauchwasser(
     """Berechnet, ob der aktuelle Brauchwasserspeicher geladen werden soll."""
 
     enabled = freigaben.sink_enabled("brauchwasser")
-    source_enabled = freigaben.source_enabled("oelbrenner")
     soll_c = float(regler.brauchwasser_soll_c)
     hysterese_k = float(regler.brauchwasser_hysterese_k)
     kessel_reserve_k = float(regler.brauchwasser_kessel_reserve_k)
@@ -63,8 +62,6 @@ def compute_brauchwasser(
     reason = "warte"
     if not enabled:
         reason = "freigabe_aus"
-    elif not source_enabled:
-        reason = "quelle_oelbrenner_gesperrt"
     elif not _valid_temp(temp_oben, min_c, max_c):
         reason = "sensor_bw_oben_ungueltig"
     elif previous_active and temp_oben < soll_c:
@@ -86,7 +83,7 @@ def compute_brauchwasser(
         kessel_reserve_k=kessel_reserve_k,
         einschalt_c=einschalt_c,
         reason=reason,
-        quelle="oelbrenner",
+        quelle="gesamtwaermekreis",
     )
 
 

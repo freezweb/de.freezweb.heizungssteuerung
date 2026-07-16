@@ -169,6 +169,55 @@ def test_daily_flockung_records_last_dose():
     assert state.last_dose_seconds == 18.0
     assert state.last_dose_reason == "tagesdosis"
     assert state.last_dose_ts == now_ts
+    assert state.canister_capacity_ml == 5000.0
+    assert state.canister_remaining_ml == pytest.approx(4964.0)
+    assert state.canister_used_ml == pytest.approx(36.0)
+    assert state.canister_low is False
+    assert state.flockung_usage_today_ml == pytest.approx(36.0)
+    assert state.flockung_avg_daily_ml == pytest.approx(36.0)
+    assert state.flockung_days_remaining == pytest.approx(4964.0 / 36.0)
+    assert state.flockung_expected_empty_ts == pytest.approx(now_ts + (4964.0 / 36.0) * 86400.0)
+
+
+def test_flockung_canister_warning_and_reset():
+    controller = PoolController(PoolProdinoConfig(enabled=True))
+    now_ts = 3600.0
+
+    state = controller.compute(
+        now_ts=now_ts,
+        float_empty=False,
+        test_mode=True,
+        fill_delay_s=0.0,
+        start_hour=2,
+        end_hour=8,
+        close_delay_s=10.0,
+        meter_settle_s=120.0,
+        max_fill_s=3600.0,
+        daily_dose_ml=30.0,
+        daily_dose_hour=datetime.fromtimestamp(now_ts).hour,
+        fresh_ml_per_l=0.0,
+        pump_ml_min=60.0,
+        canister_capacity_ml=100.0,
+        canister_warn_ml=80.0,
+        canister_critical_ml=25.0,
+    )
+
+    assert state.canister_remaining_ml == pytest.approx(70.0)
+    assert state.canister_used_ml == pytest.approx(30.0)
+    assert state.canister_low is True
+    assert state.canister_critical is False
+    assert state.canister_reorder_needed is True
+
+    state = controller.reset_flockung_canister(now_ts + 10.0, capacity_ml=5000.0)
+
+    assert state.reason == "flockung_kanister_reset"
+    assert state.canister_capacity_ml == 5000.0
+    assert state.canister_remaining_ml == 5000.0
+    assert state.canister_used_ml == 0.0
+    assert state.canister_last_reset_ts == now_ts + 10.0
+    assert state.flockung_usage_today_ml == 0.0
+    assert state.flockung_avg_daily_ml == 0.0
+    assert state.flockung_days_remaining is None
 
 
 def test_normal_pool_fill_starts_after_delay_inside_time_window():

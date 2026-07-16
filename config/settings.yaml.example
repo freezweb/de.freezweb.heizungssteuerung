@@ -95,7 +95,7 @@ regler:
 hydraulik:
   # Alle diese Anforderungen haengen am gemeinsamen Gesamtwaermekreis.
   # Beide Haupt-WPs speisen diesen Kreis; Pool/Nebengebaeude/Haus sind Senken.
-  common_heat_demands: [fbh_eg, klima_og, nebengeb, pool, hk_backup]
+  common_heat_demands: [fbh_eg, klima_og, nebengeb, pool, hk_backup, brauchwasser]
 
 pumpengruppen:
   nebengeb:
@@ -154,6 +154,13 @@ pool_flockung:
   ml_pro_l_frischwasser: 0.1
   # Kalibriert: 1 l in 7 min 30 s = 133,33 ml/min.
   pumpe_ml_min: 133.33
+  # Kanisterzaehler: 5 l Gebinde, Reset per HA-Button nach Kanisterwechsel.
+  kanister_ml: 5000
+  warnung_ml: 750
+  kritisch_ml: 250
+  grocy_bestand_entity: "sensor.grocy_flockungsmittel"
+  grocy_mindestbestand: 1
+  nachbestellung_thread_uri: "codex://threads/019f5032-b294-7df1-ad58-e2984d4adb98"
 
 mischer:
   fbh_eg:
@@ -220,13 +227,16 @@ anforderungen:
   bwwp: { aktiv: false, vl_soll: 50, quelle: default }
 
 brauchwasser:
-  # Aktuelle Bestands-Brauchwasserbereitung ueber Oelbrenner + Ladepumpe.
+  # Aktuelle Bestands-Brauchwasserbereitung ueber gemeinsamen Waermekreis
+  # (Oelbrenner und/oder freigegebene Haupt-WPs) + Ladepumpe DO02.
   # Abschaltbar ueber Freigabe Senke "brauchwasser" in HA.
   soll_c: 50
   hysterese_k: 5
   # Eigener Kessel-/Vorlaufaufschlag fuer die Oelbrenner-Brauchwasserladung.
   # Hoeheres Delta beschleunigt die Endphase am Speicher-Waermetauscher.
   kessel_reserve_k: 15
+  # Angenommene aktuelle Ladeleistung fuer die WP-Parallelentscheidung.
+  ladeleistung_kw: 8
   sensor_min_c: -20
   sensor_max_c: 95
 

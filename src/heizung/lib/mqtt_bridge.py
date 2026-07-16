@@ -172,6 +172,7 @@ class MqttBridge:
             f"{self.base}/prodino_pool/relay/+/state",
             f"{self.base}/prodino_pool/pool_schwimmer_zu_leer/state",
             f"{self.base}/prodino_pool/pool_schwimmer_voll/state",
+            f"{self.base}/pool/flockung/kanister/reset",
             *self._peer_topics(),
         ):
             client.subscribe(topic)
@@ -291,6 +292,11 @@ class MqttBridge:
 
         if topic == f"{self.base}/failsafe/force":
             self._commands.put(MqttCommand("failsafe_force", "failsafe", payload))
+            return
+
+        if topic == f"{self.base}/pool/flockung/kanister/reset":
+            self._commands.put(MqttCommand("pool_flockung_canister_reset", "pool_flockung", payload))
+            return
 
     def _handle_prodino_pool_message(self, parts: list[str], payload: Any) -> None:
         self.prodino_pool_last_seen_ts = time.time()

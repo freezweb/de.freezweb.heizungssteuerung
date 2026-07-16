@@ -37,6 +37,9 @@ def test_regler_parameters_overlay_settings(tmp_path: Path):
     assert regler.set("pool_flockung_start_hour", 3) is True
     assert regler.set("pool_flockung_ml_pro_l_frischwasser", "0,2") is True
     assert regler.set("pool_flockung_pumpe_ml_min", 45) is True
+    assert regler.set("pool_flockung_kanister_ml", 5000) is True
+    assert regler.set("pool_flockung_warnung_ml", 750) is True
+    assert regler.set("pool_flockung_kritisch_ml", 250) is True
 
     settings = regler.as_settings({"regelung": {}, "wp": {}})
 
@@ -67,6 +70,9 @@ def test_regler_parameters_overlay_settings(tmp_path: Path):
     assert settings["pool_flockung"]["start_hour"] == 3
     assert settings["pool_flockung"]["ml_pro_l_frischwasser"] == 0.2
     assert settings["pool_flockung"]["pumpe_ml_min"] == 45.0
+    assert settings["pool_flockung"]["kanister_ml"] == 5000.0
+    assert settings["pool_flockung"]["warnung_ml"] == 750.0
+    assert settings["pool_flockung"]["kritisch_ml"] == 250.0
 
 
 def test_regler_parameters_persist(tmp_path: Path):

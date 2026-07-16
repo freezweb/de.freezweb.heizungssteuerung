@@ -8,7 +8,7 @@ import signal
 import sys
 import time
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from .lib.brauchwasser import BrauchwasserState, compute_brauchwasser
@@ -27,7 +27,7 @@ from .lib.hand_auto import HandAutoManager
 from .lib.intercpu import KellerModbusClient
 from .lib.iohw import BaseIO, HardwareSnapshot, create_io_backend
 from .lib.keller_relais import KellerRelayClient, KellerRelayConfig, RelayGroupConfig, relay_component_names
-from .lib.mqtt_bridge import MqttBridge
+from .lib.mqtt_bridge import Demand, MqttBridge
 from .lib.oelverbrauch import DieselPriceClient, OelverbrauchConfig, OelverbrauchSnapshot, OelverbrauchTracker
 from .lib.pool import PoolController, PoolControlState, PoolProdinoConfig
 from .lib.prodino_modbus import ProdinoPoolModbusClient, ProdinoPoolSnapshot
@@ -42,6 +42,7 @@ from .lib.state import StateStore
 from .lib.tor import TorRuntime
 
 log = logging.getLogger("heizung")
+UTC = timezone.utc
 
 
 async def run() -> int:
@@ -202,7 +203,35 @@ async def run() -> int:
     diesel_price_last_error_log_ts = 0.0
     oelbrenner_common_active = False
     klima_og_cooling_active = False
-    pool_state = PoolControlState(False, None, None, False, False, False, False, "deaktiviert", 0.0, 0.0, 0.0, None, 0.0, 0.0, "")
+    pool_state = PoolControlState(
+        False,
+        None,
+        None,
+        False,
+        False,
+        False,
+        False,
+        "deaktiviert",
+        0.0,
+        0.0,
+        0.0,
+        None,
+        0.0,
+        0.0,
+        "",
+        5000.0,
+        5000.0,
+        0.0,
+        100.0,
+        False,
+        False,
+        False,
+        None,
+        0.0,
+        0.0,
+        None,
+        None,
+    )
     try:
         while not stop.is_set():
             started = time.monotonic()
@@ -337,6 +366,7 @@ async def run() -> int:
                 snapshot,
                 now_ts,
                 tor_runtime,
+                pool_controller,
             )
 
             failsafe_state = failsafe_monitor.evaluate(
@@ -405,6 +435,9 @@ async def run() -> int:
                         daily_dose_hour=regler.pool_flockung_start_hour,
                         fresh_ml_per_l=regler.pool_flockung_ml_pro_l_frischwasser,
                         pump_ml_min=regler.pool_flockung_pumpe_ml_min,
+                        canister_capacity_ml=regler.pool_flockung_kanister_ml,
+                        canister_warn_ml=regler.pool_flockung_warnung_ml,
+                        canister_critical_ml=regler.pool_flockung_kritisch_ml,
                         water_meter_total_l=(
                             brunnen_water_total_l_http
                             if brunnen_water_total_l_http is not None
@@ -948,6 +981,7 @@ async def _handle_mqtt_commands(
     snapshot: HardwareSnapshot,
     now_ts: float,
     tor_runtime: TorRuntime,
+    pool_controller: PoolController | None,
 ) -> None:
     for command in mqtt.drain_commands():
         if command.typ == "failsafe_force":
@@ -965,6 +999,14 @@ async def _handle_mqtt_commands(
         if command.typ == "regler_set":
             if not regler.set(command.name, command.payload):
                 log.warning("MQTT-Reglerparameter unbekannt, ignoriert: %s", command.name)
+            continue
+
+        if command.typ == "pool_flockung_canister_reset":
+            if pool_controller is None:
+                log.warning("MQTT-Kanisterreset ignoriert: Poolcontroller ist nicht aktiv")
+            else:
+                pool_controller.reset_flockung_canister(now_ts, regler.pool_flockung_kanister_ml)
+                log.info("Flockungsmittel-Kanisterzaehler auf %.1f ml zurueckgesetzt", regler.pool_flockung_kanister_ml)
             continue
 
         if command.typ == "mischer_runtime_set":
@@ -1074,9 +1116,27 @@ def _compute_auto_outputs(
     )
     if klima_og_cooling_active:
         demands.pop("klima_og", None)
+    brauchwasser_state = compute_brauchwasser(
+        app_config,
+        snapshot,
+        freigaben,
+        regler,
+        brauchwasser_previous_active,
+    )
+    if brauchwasser_state.active:
+        demands["brauchwasser"] = Demand(
+            aktiv=True,
+            vl_soll=brauchwasser_state.soll_c,
+            quelle="brauchwasser_regler",
+            leistung_kw=float(app_config.setting("brauchwasser.ladeleistung_kw", 8.0)),
+        )
+    else:
+        demands.pop("brauchwasser", None)
+
     outside_temp_c = _sensor_value_by_component(app_config, snapshot, "aussen")
+    routing_settings = regler.as_settings(app_config.settings)
     routing_state, routed_do, routed_ao = compute_routing(
-        regler.as_settings(app_config.settings),
+        routing_settings,
         demands,
         failsafe_state,
         freigaben,
@@ -1095,20 +1155,14 @@ def _compute_auto_outputs(
             oelbrenner_common_active,
             oelbrenner_previous_active,
         )
-    brauchwasser_state = compute_brauchwasser(
-        app_config,
-        snapshot,
-        freigaben,
-        regler,
-        brauchwasser_previous_active,
-    )
     if "DO01" in auto:
         auto["DO01"] = auto["DO01"] or (
             brauchwasser_state.active
+            and freigaben.source_enabled("oelbrenner")
             and _compute_oelbrenner_brauchwasser_heat(app_config, snapshot, brauchwasser_state)
         )
     if "DO02" in auto:
-        auto["DO02"] = brauchwasser_state.active
+        auto["DO02"] = brauchwasser_state.active and routing_state.common_active
 
     brunnen_state = compute_brunnen_pressure(
         app_config,
@@ -1991,6 +2045,30 @@ def _publish_pool_state(
     mqtt.publish(f"{base}/pool/flockung/letzte_zugabe_ml/state", f"{state.last_dose_ml:.2f}", retain=True)
     mqtt.publish(f"{base}/pool/flockung/letzte_zugabe_s/state", f"{state.last_dose_seconds:.1f}", retain=True)
     mqtt.publish(f"{base}/pool/flockung/letzte_zugabe_grund", state.last_dose_reason or "unbekannt", retain=True)
+    mqtt.publish(f"{base}/pool/flockung/kanister/rest_ml/state", f"{state.canister_remaining_ml:.2f}", retain=True)
+    mqtt.publish(f"{base}/pool/flockung/kanister/rest_l/state", f"{state.canister_remaining_ml / 1000.0:.3f}", retain=True)
+    mqtt.publish(f"{base}/pool/flockung/kanister/rest_pct/state", f"{state.canister_remaining_pct:.1f}", retain=True)
+    mqtt.publish(f"{base}/pool/flockung/kanister/verbrauch_ml/state", f"{state.canister_used_ml:.2f}", retain=True)
+    mqtt.publish(f"{base}/pool/flockung/verbrauch_heute_ml/state", f"{state.flockung_usage_today_ml:.2f}", retain=True)
+    mqtt.publish(f"{base}/pool/flockung/verbrauch_tag_ml/state", f"{state.flockung_avg_daily_ml:.2f}", retain=True)
+    mqtt.publish(
+        f"{base}/pool/flockung/kanister/reichweite_tage/state",
+        "unknown" if state.flockung_days_remaining is None else f"{state.flockung_days_remaining:.1f}",
+        retain=True,
+    )
+    mqtt.publish(
+        f"{base}/pool/flockung/kanister/voraussichtlich_leer/state",
+        "unknown" if state.flockung_expected_empty_ts is None else _iso_timestamp(state.flockung_expected_empty_ts),
+        retain=True,
+    )
+    mqtt.publish(f"{base}/pool/flockung/kanister/warnung", "1" if state.canister_low else "0", retain=True)
+    mqtt.publish(f"{base}/pool/flockung/kanister/kritisch", "1" if state.canister_critical else "0", retain=True)
+    mqtt.publish(f"{base}/pool/flockung/kanister/nachbestellung_noetig", "1" if state.canister_reorder_needed else "0", retain=True)
+    mqtt.publish(
+        f"{base}/pool/flockung/kanister/letzter_reset/state",
+        "unknown" if state.canister_last_reset_ts is None else _iso_timestamp(state.canister_last_reset_ts),
+        retain=True,
+    )
     if prodino_online is not None:
         mqtt.publish(f"{base}/prodino_pool/online", "1" if prodino_online else "0", retain=True)
     if prodino_snapshot is not None:
@@ -2578,6 +2656,76 @@ def _publish_pool_discovery(mqtt: MqttBridge, prefix: str, device_payload: dict[
             "name": "Pool Flockung letzte Zugabe Grund",
             "state_topic": f"{mqtt.base}/pool/flockung/letzte_zugabe_grund",
         },
+        {
+            "component": "sensor",
+            "object_name": "pool_flockung_kanister_rest_ml",
+            "name": "Pool Flockung Kanister Rest ml",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/rest_ml/state",
+            "unit_of_measurement": "ml",
+            "state_class": "measurement",
+        },
+        {
+            "component": "sensor",
+            "object_name": "pool_flockung_kanister_rest_l",
+            "name": "Pool Flockung Kanister Rest Liter",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/rest_l/state",
+            "unit_of_measurement": "L",
+            "state_class": "measurement",
+        },
+        {
+            "component": "sensor",
+            "object_name": "pool_flockung_kanister_rest_pct",
+            "name": "Pool Flockung Kanister Rest",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/rest_pct/state",
+            "unit_of_measurement": "%",
+            "state_class": "measurement",
+        },
+        {
+            "component": "sensor",
+            "object_name": "pool_flockung_kanister_verbrauch_ml",
+            "name": "Pool Flockung Kanister Verbrauch",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/verbrauch_ml/state",
+            "unit_of_measurement": "ml",
+            "state_class": "total_increasing",
+        },
+        {
+            "component": "sensor",
+            "object_name": "pool_flockung_verbrauch_heute_ml",
+            "name": "Pool Flockung Verbrauch heute",
+            "state_topic": f"{mqtt.base}/pool/flockung/verbrauch_heute_ml/state",
+            "unit_of_measurement": "ml",
+            "state_class": "measurement",
+        },
+        {
+            "component": "sensor",
+            "object_name": "pool_flockung_verbrauch_tag_ml",
+            "name": "Pool Flockung Verbrauch pro Tag",
+            "state_topic": f"{mqtt.base}/pool/flockung/verbrauch_tag_ml/state",
+            "unit_of_measurement": "ml/d",
+            "state_class": "measurement",
+        },
+        {
+            "component": "sensor",
+            "object_name": "pool_flockung_kanister_reichweite_tage",
+            "name": "Pool Flockung Kanister Reichweite",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/reichweite_tage/state",
+            "unit_of_measurement": "d",
+            "state_class": "measurement",
+        },
+        {
+            "component": "sensor",
+            "object_name": "pool_flockung_kanister_voraussichtlich_leer",
+            "name": "Pool Flockung Kanister voraussichtlich leer",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/voraussichtlich_leer/state",
+            "device_class": "timestamp",
+        },
+        {
+            "component": "sensor",
+            "object_name": "pool_flockung_kanister_letzter_reset",
+            "name": "Pool Flockung Kanister letzter Reset",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/letzter_reset/state",
+            "device_class": "timestamp",
+        },
     ):
         component = str(sensor.pop("component"))
         object_name = str(sensor.pop("object_name"))
@@ -2610,6 +2758,24 @@ def _publish_pool_discovery(mqtt: MqttBridge, prefix: str, device_payload: dict[
             "state_topic": f"{mqtt.base}/pool/flockung/pumpe_ist",
         },
         {
+            "object_name": "pool_flockung_kanister_warnung",
+            "name": "Pool Flockung Kanister Warnung",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/warnung",
+            "device_class": "problem",
+        },
+        {
+            "object_name": "pool_flockung_kanister_kritisch",
+            "name": "Pool Flockung Kanister kritisch",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/kritisch",
+            "device_class": "problem",
+        },
+        {
+            "object_name": "pool_flockung_nachbestellung_noetig",
+            "name": "Pool Flockung Nachbestellung noetig",
+            "state_topic": f"{mqtt.base}/pool/flockung/kanister/nachbestellung_noetig",
+            "device_class": "problem",
+        },
+        {
             "object_name": "prodino_pool_online",
             "name": "Prodino Pool online",
             "state_topic": f"{mqtt.base}/prodino_pool/online",
@@ -2626,6 +2792,7 @@ def _publish_pool_discovery(mqtt: MqttBridge, prefix: str, device_payload: dict[
             "binary_sensor",
             binary["object_name"],
             {
+                **{key: value for key, value in binary.items() if key not in {"object_name", "name", "state_topic"}},
                 "name": binary["name"],
                 "state_topic": binary["state_topic"],
                 "payload_on": "1",
@@ -2633,6 +2800,19 @@ def _publish_pool_discovery(mqtt: MqttBridge, prefix: str, device_payload: dict[
                 "device": device_payload,
             },
         )
+
+    _publish_discovery_entity(
+        mqtt,
+        prefix,
+        "button",
+        "pool_flockung_kanister_reset",
+        {
+            "name": "Pool Flockung Kanister Reset",
+            "command_topic": f"{mqtt.base}/pool/flockung/kanister/reset",
+            "payload_press": "1",
+            "device": device_payload,
+        },
+    )
 
 
 def _publish_oelverbrauch_discovery(mqtt: MqttBridge, prefix: str, device_payload: dict[str, Any]) -> None:
@@ -3089,6 +3269,33 @@ def _regler_number_definitions() -> list[dict[str, Any]]:
             "max": 1000,
             "step": 0.1,
             "unit": "ml/min",
+        },
+        {
+            "key": "pool_flockung_kanister_ml",
+            "object_name": "pool_flockung_kanister_groesse",
+            "name": "Pool Flockung Kanistergroesse",
+            "min": 100,
+            "max": 50000,
+            "step": 100,
+            "unit": "ml",
+        },
+        {
+            "key": "pool_flockung_warnung_ml",
+            "object_name": "pool_flockung_warnung",
+            "name": "Pool Flockung Warnung",
+            "min": 0,
+            "max": 50000,
+            "step": 50,
+            "unit": "ml",
+        },
+        {
+            "key": "pool_flockung_kritisch_ml",
+            "object_name": "pool_flockung_kritisch",
+            "name": "Pool Flockung Kritisch",
+            "min": 0,
+            "max": 50000,
+            "step": 50,
+            "unit": "ml",
         },
     ]
 

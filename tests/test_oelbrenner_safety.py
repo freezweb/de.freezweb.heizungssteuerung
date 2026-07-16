@@ -18,6 +18,9 @@ def _io_map() -> IoMap:
         do={
             "DO01": ChannelConfig("DO01", "do", "O_1", "brenner"),
             "DO02": ChannelConfig("DO02", "do", "O_2", "pumpe_bw_lade"),
+            "DO03": ChannelConfig("DO03", "do", "O_3", "wp1_freigabe"),
+            "DO04": ChannelConfig("DO04", "do", "O_4", "wp2_freigabe"),
+            "DO05": ChannelConfig("DO05", "do", "O_5", "bwwp_freigabe"),
             "DO18": ChannelConfig("DO18", "do", "O_4_i17", "pumpe_nebengeb"),
             "DO19": ChannelConfig("DO19", "do", "O_5_i17", "pumpe_pool"),
             "K-DO01": ChannelConfig("K-DO01", "do", "O_1", "pumpe_fbh_eg"),
@@ -45,6 +48,9 @@ def _io_map() -> IoMap:
         },
         ai={},
         ao={
+            "AO01": ChannelConfig("AO01", "ao", "AO_1", "wp1_vl_soll"),
+            "AO02": ChannelConfig("AO02", "ao", "AO_2", "wp2_vl_soll"),
+            "AO03": ChannelConfig("AO03", "ao", "AO_3", "bwwp_vl_soll"),
             "K-AO01": ChannelConfig("K-AO01", "ao", "AO_1", "brunnen_fu_soll"),
             "K-AO03": ChannelConfig("K-AO03", "ao", "AO_3", "mischer_klima_og_pct"),
         },
@@ -298,7 +304,7 @@ def test_brauchwasser_uses_own_kessel_reserve_for_burner_limit_and_keeps_charge_
         },
     )
 
-    _routing_state, bw_state, _brunnen, auto_do, _auto_ao, _burner, _cooling = _compute_auto_outputs(
+    routing_state, bw_state, _brunnen, auto_do, auto_ao, _burner, _cooling = _compute_auto_outputs(
         app_config,
         mqtt,
         HardwareSnapshot(rtd={"RTD01": 60.0, "RTD03": 40.0}),
@@ -314,5 +320,59 @@ def test_brauchwasser_uses_own_kessel_reserve_for_burner_limit_and_keeps_charge_
 
     assert bw_state.active is True
     assert bw_state.kessel_reserve_k == 15.0
+    assert routing_state.common_demands == ("brauchwasser",)
+    assert routing_state.vl_soll == 70.0
     assert auto_do["DO01"] is True
     assert auto_do["DO02"] is True
+    assert auto_ao["AO01"] == 0.0
+
+
+def test_brauchwasser_can_load_with_heat_pump_when_oil_is_disabled():
+    io_map = _io_map()
+    app_config = _TestConfig(
+        io_map,
+        {
+            "regelung": {"mischer_reserve_k": 5, "oelbrenner_unterstuetzung": True},
+            "brauchwasser": {
+                "soll_c": 55,
+                "hysterese_k": 5,
+                "kessel_reserve_k": 15,
+                "ladeleistung_kw": 8,
+                "sensor_max_c": 95,
+            },
+        },
+    )
+    mqtt = type("Mqtt", (), {"demands": {}})()
+    freigaben = Freigaben(
+        sources={"oelbrenner": False, "wp1": True, "wp2": False, "bwwp": False},
+        sinks={
+            "brauchwasser": True,
+            "fbh_eg": False,
+            "klima_og": False,
+            "nebengeb": False,
+            "hk_backup": False,
+            "pool": False,
+        },
+    )
+
+    routing_state, bw_state, _brunnen, auto_do, auto_ao, _burner, _cooling = _compute_auto_outputs(
+        app_config,
+        mqtt,
+        HardwareSnapshot(rtd={"RTD01": 60.0, "RTD03": 40.0}),
+        FailsafeState(False, (), None),
+        freigaben,
+        ReglerParameter.from_settings(app_config.settings),
+        False,
+        False,
+        0.0,
+        False,
+        False,
+    )
+
+    assert bw_state.active is True
+    assert routing_state.active_sources == ("wp1",)
+    assert routing_state.vl_soll == 70.0
+    assert auto_do["DO01"] is False
+    assert auto_do["DO02"] is True
+    assert auto_do["DO03"] is True
+    assert auto_ao["AO01"] == 70.0

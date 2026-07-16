@@ -113,6 +113,28 @@ def test_bwwp_stays_separate_from_common_loop():
     assert ao["AO03"] == 55.0
 
 
+def test_brauchwasser_uses_common_heat_loop_with_own_reserve():
+    state, do, ao = compute_routing(
+        {
+            "regelung": {"mischer_reserve_k": 5},
+            "brauchwasser": {"kessel_reserve_k": 15},
+            "wp": {"parallel_ab_aktive_kreise": 2},
+        },
+        {"brauchwasser": Demand(aktiv=True, vl_soll=55.0, quelle="brauchwasser_regler", leistung_kw=8.0)},
+        FailsafeState(False, (), None),
+    )
+
+    assert state.common_active is True
+    assert state.common_demands == ("brauchwasser",)
+    assert state.vl_soll == 70.0
+    assert state.heat_demand_kw == 8.0
+    assert state.bwwp_active is False
+    assert do["DO03"] is True
+    assert do["DO05"] is False
+    assert ao["AO01"] == 70.0
+    assert ao["AO03"] == 0.0
+
+
 def test_failsafe_drives_common_loop_without_ha_demand():
     state, do, ao = compute_routing({}, {}, FailsafeState(True, ("mqtt_timeout",), 38.0))
 

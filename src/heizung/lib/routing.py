@@ -10,7 +10,7 @@ from .freigaben import Freigaben
 from .mqtt_bridge import Demand
 
 
-DEFAULT_COMMON_DEMANDS = ("fbh_eg", "klima_og", "nebengeb", "pool", "hk_backup")
+DEFAULT_COMMON_DEMANDS = ("fbh_eg", "klima_og", "nebengeb", "pool", "hk_backup", "brauchwasser")
 
 
 @dataclass(frozen=True)
@@ -61,7 +61,8 @@ def compute_routing(
     Kreises und nicht fest einer bestimmten Waermepumpe zugeordnet.
     """
 
-    common_names = tuple(_setting(settings, "hydraulik.common_heat_demands", DEFAULT_COMMON_DEMANDS))
+    configured_common_names = tuple(_setting(settings, "hydraulik.common_heat_demands", DEFAULT_COMMON_DEMANDS))
+    common_names = tuple(dict.fromkeys((*configured_common_names, "brauchwasser")))
     active = {
         name: demand
         for name, demand in demands.items()
@@ -75,8 +76,12 @@ def compute_routing(
     common_active = {name: demand for name, demand in allowed_active.items() if name in common_names}
     reserve_k = float(_setting(settings, "regelung.mischer_reserve_k", 5))
 
-    vl_values = [float(demand.vl_soll) for demand in common_active.values() if demand.vl_soll is not None]
-    vl_soll = max(vl_values) + reserve_k if vl_values else None
+    vl_values = [
+        float(demand.vl_soll) + _demand_reserve_k(settings, name, reserve_k)
+        for name, demand in common_active.items()
+        if demand.vl_soll is not None
+    ]
+    vl_soll = max(vl_values) if vl_values else None
     if failsafe_state.active:
         vl_soll = failsafe_state.vl_soll
 
@@ -135,8 +140,8 @@ def compute_routing(
     )
 
     do = {
-        # DO01 kann zusaetzlich durch die Brauchwasserladung angefordert werden.
-        # DO02 gehoert nur zur separaten Brauchwasser-Laderegelung.
+        # DO01 wird nachgelagert temperaturgefuehrt freigegeben.
+        # DO02 gehoert zur aktuellen Speicher-Ladepumpe und wird in __main__ gesetzt.
         "DO01": oel_active,
         "DO02": False,
         "DO03": "wp1" in active_wps,
@@ -201,6 +206,12 @@ def _sum_heat_demand_kw(common_active: dict[str, Demand]) -> float | None:
         if value > 0.0:
             values.append(value)
     return round(sum(values), 3) if values else None
+
+
+def _demand_reserve_k(settings: dict[str, Any], name: str, default_reserve_k: float) -> float:
+    if name == "brauchwasser":
+        return max(0.0, float(_setting(settings, "brauchwasser.kessel_reserve_k", default_reserve_k)))
+    return default_reserve_k
 
 
 def _wp_available_kw(settings: dict[str, Any], outside_temp_c: float | None) -> float | None:

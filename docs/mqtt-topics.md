@@ -13,7 +13,7 @@ Broker: `mqtt.esrv.center` mit User `vbnet`/`vbnet`. Basis-Pfad: `heizung/...`
 | `heizung/gesamt/active` | RevPi -> | `0` / `1` | yes |
 | `heizung/gesamt/vl_soll/state` | RevPi -> | Gemeinsamer Soll-Vorlauf fuer WP1/WP2 | yes |
 | `heizung/routing/state` | RevPi -> | JSON mit aktiven Senken, Quellenanzahl, Pool/BWWP-Status | yes |
-| `heizung/brauchwasser/ladung_aktiv` | RevPi -> | `0` / `1`, aktuelle Speicherladung ueber Oelbrenner + BW-Ladepumpe | yes |
+| `heizung/brauchwasser/ladung_aktiv` | RevPi -> | `0` / `1`, aktuelle Speicherladung ueber gemeinsamen Waermekreis + BW-Ladepumpe | yes |
 | `heizung/brauchwasser/grund` | RevPi -> | Regelgrund, z.B. `unter_einschaltschwelle`, `soll_erreicht`, `sensor_bw_oben_ungueltig` | yes |
 | `heizung/brauchwasser/state` | RevPi -> | JSON mit Freigabe, Aktivstatus, Temperaturen, Sollwert, Hysterese und Grund | yes |
 | `heizung/brunnen/active` | RevPi -> | `0` / `1`, Brunnenpumpe/FU aktiv | yes |
@@ -56,6 +56,15 @@ Broker: `mqtt.esrv.center` mit User `vbnet`/`vbnet`. Basis-Pfad: `heizung/...`
 | `heizung/oelverbrauch/aktuell_kw/state` | kW | Momentane Brennerleistung: `25` bei Betriebsmeldung, sonst `0` |
 | `heizung/oelverbrauch/aktuell_eur_h/state` | EUR/h | Momentane Kosten auf Basis des aktuellen Dieselpreises |
 | `heizung/oelverbrauch/dieselpreis_eur_l/state` | EUR/l | Automatisch aktualisierter Dieselpreis der WEZ/E-Center-Tankstelle Wittenberge als Kostenbasis |
+| `heizung/pool/flockung/kanister/rest_l/state` | L | Restmenge im aktuellen Flockungsmittelkanister |
+| `heizung/pool/flockung/kanister/rest_pct/state` | % | Restmenge relativ zur eingestellten Kanistergroesse |
+| `heizung/pool/flockung/kanister/verbrauch_ml/state` | ml | Seit letztem Kanisterreset dosierte Menge |
+| `heizung/pool/flockung/verbrauch_heute_ml/state` | ml | Heute dosierte Menge |
+| `heizung/pool/flockung/verbrauch_tag_ml/state` | ml/d | Rollierender Tagesverbrauch aus den letzten Dosiervorgaengen |
+| `heizung/pool/flockung/kanister/reichweite_tage/state` | d | Prognose, wie lange der aktuelle Kanister bei aktuellem Verbrauch reicht |
+| `heizung/pool/flockung/kanister/voraussichtlich_leer/state` | Timestamp | Erwartetes Leer-Datum auf Basis des Tagesverbrauchs |
+| `heizung/pool/flockung/kanister/warnung` | `0` / `1` | Restmenge unter Warnschwelle; triggert Telegram einmalig |
+| `heizung/pool/flockung/kanister/kritisch` | `0` / `1` | Restmenge unter kritischer Schwelle |
 | `heizung/ao/<komponente>/state` | float | Tatsachlich geschriebener Analogausgang |
 | `heizung/<komponente>/hand/mode/state` | `0` / `1` | Handbetrieb aktiv |
 | `heizung/<komponente>/hand/value/state` | bool/float | Aktueller Handwert |
@@ -123,6 +132,10 @@ Rueckmeldungen:
 | `heizung/regler/brunnen_flow_min_l_min/set` | Zahl `0..20` | Darunter gilt der Flowmeter als kein echter Durchfluss |
 | `heizung/regler/brunnen_flow_timeout_s/set` | Zahl `10..1800` | So lange kein Durchfluss -> Brunnenpumpe/FU stoppt |
 | `heizung/regler/brunnen_flow_stop_tolerance_bar/set` | Zahl `0..2` | Flow-Stop-Timer erst ab Regeldruck minus Toleranz |
+| `heizung/regler/pool_flockung_kanister_ml/set` | Zahl `100..50000` | Kanistergroesse fuer den Flockungsmittel-Restzaehler |
+| `heizung/regler/pool_flockung_warnung_ml/set` | Zahl `0..50000` | Warnschwelle fuer Telegram und HA-Problem-Sensor |
+| `heizung/regler/pool_flockung_kritisch_ml/set` | Zahl `0..50000` | Kritische Schwelle fuer HA-Problem-Sensor |
+| `heizung/pool/flockung/kanister/reset` | leer/`1` | Kanisterzaehler nach Wechsel auf eingestellte Kanistergroesse zuruecksetzen |
 | `heizung/pv/ueberschuss/set` | `0` / `1` | HA setzt PV-Ueberschuss; kein physischer RevPi-DI |
 | `heizung/pv/mangel/set` | `0` / `1` | HA setzt PV-Mangel; kein physischer RevPi-DI |
 | `heizung/tor/oeffnen_ganz/cmd` | leer | Oeffnen ueber den angeschlossenen Ganz-Taster, sofern die letzte Kamerabestaetigung nicht bereits `offen` lautet |
@@ -140,11 +153,16 @@ gesetzt ist. Startdefaults: Oelbrenner und FBH-EG erlaubt, WP1/WP2/BWWP/Pool
 gesperrt bis zum bewussten Haken in HA.
 
 Brauchwasser-Regel: Die aktuelle Speicherladung ist keine HA-Anforderung,
-sondern ein eigener Regler. Wenn `freigabe/senken/brauchwasser` und
-`freigabe/quellen/oelbrenner` gesetzt sind, der obere Speicherfuehler plausibel
-ist und unter `brauchwasser_soll_c - brauchwasser_hysterese_k` faellt, werden
-`DO01` Brenner und `DO02` Ladepumpe Brauchwasser aktiviert. Die Ladung bleibt
-bis `brauchwasser_soll_c` aktiv. Bei unplausiblem Fuehlerwert bleibt sie aus.
+sondern ein eigener Regler. Wenn `freigabe/senken/brauchwasser` gesetzt ist,
+der obere Speicherfuehler plausibel ist und unter
+`brauchwasser_soll_c - brauchwasser_hysterese_k` faellt, erzeugt die Steuerung
+eine interne Waermeanforderung am gemeinsamen Waermekreis. Dadurch koennen
+Oelbrenner und/oder freigegebene Haupt-WPs die Ladung bedienen. `DO02`
+Ladepumpe Brauchwasser laeuft nur, wenn mindestens eine Quelle den gemeinsamen
+Waermekreis bedient; `DO01` Brenner wird nur bei freigegebenem Oelbrenner
+temperaturgefuehrt angefordert. Die spaetere separate BWWP bleibt davon
+getrennt auf DO05/AO03. Die Ladung bleibt bis `brauchwasser_soll_c` aktiv. Bei
+unplausiblem Fuehlerwert bleibt sie aus.
 
 Brunnen-Konstantdruck: Die Brunnenpumpe sitzt im Keller und wird lokal ueber
 FU geregelt. Ein 4-20-mA-Drucksensor 0-10 bar liefert `brunnen_druck`; der

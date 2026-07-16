@@ -230,6 +230,18 @@ views:
           - entity: sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_ml
           - entity: sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_laufzeit
           - entity: sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_grund
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_l
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_pct
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_verbrauch_ml
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_heute_ml
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag_ml
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite_tage
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_voraussichtlich_leer
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_letzter_reset
+          - entity: binary_sensor.heizung_hauptsteuerung_pool_flockung_kanister_warnung
+          - entity: binary_sensor.heizung_hauptsteuerung_pool_flockung_kanister_kritisch
+          - entity: binary_sensor.heizung_hauptsteuerung_pool_flockung_nachbestellung_noetig
+          - entity: button.heizung_hauptsteuerung_pool_flockung_kanister_reset
           - entity: number.heizung_hauptsteuerung_pool_nachspeisung_testmodus
           - entity: number.heizung_hauptsteuerung_pool_nachspeisung_startzeit
           - entity: number.heizung_hauptsteuerung_pool_nachspeisung_verzoegerung
@@ -238,6 +250,9 @@ views:
           - entity: number.heizung_hauptsteuerung_pool_flockung_startzeit
           - entity: number.heizung_hauptsteuerung_pool_flockung_je_l_frischwasser
           - entity: number.heizung_hauptsteuerung_pool_flockung_pumpe_leistung
+          - entity: number.heizung_hauptsteuerung_pool_flockung_kanister_groesse
+          - entity: number.heizung_hauptsteuerung_pool_flockung_warnung
+          - entity: number.heizung_hauptsteuerung_pool_flockung_kritisch
 
       - type: entities
         title: Handbetrieb Digitale Ausgaenge

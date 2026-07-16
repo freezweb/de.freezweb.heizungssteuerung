@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from typing import Any
 
 from .state import StateStore
@@ -70,6 +70,11 @@ class PoolRuntimeState:
     last_dose_ml: float = 0.0
     last_dose_seconds: float = 0.0
     last_dose_reason: str = ""
+    canister_capacity_ml: float = 5000.0
+    canister_remaining_ml: float = 5000.0
+    canister_used_ml: float = 0.0
+    canister_last_reset_ts: float | None = None
+    daily_usage_ml: dict[str, float] = field(default_factory=dict)
 
     @classmethod
     def from_store(cls, store: StateStore | None) -> "PoolRuntimeState":
@@ -96,6 +101,11 @@ class PoolRuntimeState:
             last_dose_ml=float(raw.get("last_dose_ml", 0.0) or 0.0),
             last_dose_seconds=float(raw.get("last_dose_seconds", 0.0) or 0.0),
             last_dose_reason=str(raw.get("last_dose_reason", "")),
+            canister_capacity_ml=float(raw.get("canister_capacity_ml", 5000.0) or 5000.0),
+            canister_remaining_ml=float(raw.get("canister_remaining_ml", raw.get("canister_capacity_ml", 5000.0)) or 0.0),
+            canister_used_ml=float(raw.get("canister_used_ml", 0.0) or 0.0),
+            canister_last_reset_ts=_optional_float(raw.get("canister_last_reset_ts")),
+            daily_usage_ml=_float_mapping(raw.get("daily_usage_ml")),
         )
 
     def as_payload(self) -> dict[str, Any]:
@@ -117,6 +127,11 @@ class PoolRuntimeState:
             "last_dose_ml": round(self.last_dose_ml, 2),
             "last_dose_seconds": round(self.last_dose_seconds, 1),
             "last_dose_reason": self.last_dose_reason,
+            "canister_capacity_ml": round(self.canister_capacity_ml, 2),
+            "canister_remaining_ml": round(self.canister_remaining_ml, 2),
+            "canister_used_ml": round(self.canister_used_ml, 2),
+            "canister_last_reset_ts": self.canister_last_reset_ts,
+            "daily_usage_ml": {day: round(value, 2) for day, value in sorted(self.daily_usage_ml.items())},
         }
 
 
@@ -137,6 +152,18 @@ class PoolControlState:
     last_dose_ml: float
     last_dose_seconds: float
     last_dose_reason: str
+    canister_capacity_ml: float
+    canister_remaining_ml: float
+    canister_used_ml: float
+    canister_remaining_pct: float
+    canister_low: bool
+    canister_critical: bool
+    canister_reorder_needed: bool
+    canister_last_reset_ts: float | None
+    flockung_usage_today_ml: float
+    flockung_avg_daily_ml: float
+    flockung_days_remaining: float | None
+    flockung_expected_empty_ts: float | None
 
     def as_payload(self) -> dict[str, Any]:
         return {
@@ -155,6 +182,20 @@ class PoolControlState:
             "last_dose_ml": round(self.last_dose_ml, 2),
             "last_dose_seconds": round(self.last_dose_seconds, 1),
             "last_dose_reason": self.last_dose_reason,
+            "canister_capacity_ml": round(self.canister_capacity_ml, 2),
+            "canister_remaining_ml": round(self.canister_remaining_ml, 2),
+            "canister_used_ml": round(self.canister_used_ml, 2),
+            "canister_remaining_pct": round(self.canister_remaining_pct, 1),
+            "canister_low": self.canister_low,
+            "canister_critical": self.canister_critical,
+            "canister_reorder_needed": self.canister_reorder_needed,
+            "canister_last_reset_ts": self.canister_last_reset_ts,
+            "flockung_usage_today_ml": round(self.flockung_usage_today_ml, 2),
+            "flockung_avg_daily_ml": round(self.flockung_avg_daily_ml, 2),
+            "flockung_days_remaining": (
+                None if self.flockung_days_remaining is None else round(self.flockung_days_remaining, 1)
+            ),
+            "flockung_expected_empty_ts": self.flockung_expected_empty_ts,
         }
 
 
@@ -163,7 +204,35 @@ class PoolController:
         self.config = config
         self.store = store
         self.runtime = PoolRuntimeState.from_store(store)
-        self.state = PoolControlState(False, None, None, False, False, False, False, "init", 0.0, 0.0, 0.0, None, 0.0, 0.0, "")
+        self.state = PoolControlState(
+            False,
+            None,
+            None,
+            False,
+            False,
+            False,
+            False,
+            "init",
+            0.0,
+            0.0,
+            0.0,
+            None,
+            0.0,
+            0.0,
+            "",
+            5000.0,
+            5000.0,
+            0.0,
+            100.0,
+            False,
+            False,
+            False,
+            None,
+            0.0,
+            0.0,
+            None,
+            None,
+        )
 
     def compute(
         self,
@@ -181,11 +250,15 @@ class PoolController:
         daily_dose_hour: int,
         fresh_ml_per_l: float,
         pump_ml_min: float,
+        canister_capacity_ml: float = 5000.0,
+        canister_warn_ml: float = 750.0,
+        canister_critical_ml: float = 250.0,
         water_meter_total_l: float | None = None,
     ) -> PoolControlState:
+        self._update_canister_limits(canister_capacity_ml)
         if not self.config.enabled:
             self._reset_fill()
-            self.state = self._state(False, float_empty, False, "deaktiviert", now_ts)
+            self.state = self._state(False, float_empty, False, "deaktiviert", now_ts, canister_warn_ml=canister_warn_ml, canister_critical_ml=canister_critical_ml)
             self._save()
             return self.state
 
@@ -261,7 +334,34 @@ class PoolController:
             self.runtime.dosing_until_ts = None
             dosing_on = False
 
-        self.state = self._state(True, float_empty, valve_open, reason, now_ts, dosing_on)
+        self.state = self._state(
+            True,
+            float_empty,
+            valve_open,
+            reason,
+            now_ts,
+            dosing_on,
+            canister_warn_ml=canister_warn_ml,
+            canister_critical_ml=canister_critical_ml,
+        )
+        self._save()
+        return self.state
+
+    def reset_flockung_canister(self, now_ts: float, capacity_ml: float = 5000.0) -> PoolControlState:
+        capacity_ml = max(1.0, float(capacity_ml))
+        self.runtime.canister_capacity_ml = capacity_ml
+        self.runtime.canister_remaining_ml = capacity_ml
+        self.runtime.canister_used_ml = 0.0
+        self.runtime.canister_last_reset_ts = now_ts
+        self.runtime.daily_usage_ml = {}
+        self.state = self._state(
+            self.state.enabled,
+            self.state.float_empty,
+            self.state.valve_open,
+            "flockung_kanister_reset",
+            now_ts,
+            self.state.dosing_pump_on,
+        )
         self._save()
         return self.state
 
@@ -382,12 +482,16 @@ class PoolController:
     def _add_dose_seconds(self, seconds: float, now_ts: float, *, dose_ml: float, reason: str) -> None:
         if seconds <= 0:
             return
+        dose_ml = max(0.0, float(dose_ml))
         base = max(now_ts, self.runtime.dosing_until_ts or now_ts)
         self.runtime.dosing_until_ts = base + seconds
         self.runtime.last_dose_ts = now_ts
-        self.runtime.last_dose_ml = max(0.0, float(dose_ml))
+        self.runtime.last_dose_ml = dose_ml
         self.runtime.last_dose_seconds = seconds
         self.runtime.last_dose_reason = reason
+        self.runtime.canister_remaining_ml = max(0.0, self.runtime.canister_remaining_ml - dose_ml)
+        self.runtime.canister_used_ml = max(0.0, self.runtime.canister_used_ml + dose_ml)
+        self._record_daily_usage(now_ts, dose_ml)
 
     def _state(
         self,
@@ -397,6 +501,8 @@ class PoolController:
         reason: str,
         now_ts: float,
         dosing_on: bool | None = None,
+        canister_warn_ml: float = 750.0,
+        canister_critical_ml: float = 250.0,
     ) -> PoolControlState:
         fill_elapsed_s = 0.0
         if self.runtime.filling_since_ts is not None:
@@ -405,6 +511,17 @@ class PoolController:
         if self.runtime.dosing_until_ts is not None:
             dosing_remaining_s = max(0.0, self.runtime.dosing_until_ts - now_ts)
         float_full = None if float_empty is None else not float_empty
+        canister_capacity_ml = max(1.0, self.runtime.canister_capacity_ml)
+        canister_remaining_ml = max(0.0, min(canister_capacity_ml, self.runtime.canister_remaining_ml))
+        canister_remaining_pct = canister_remaining_ml / canister_capacity_ml * 100.0
+        critical_ml = max(0.0, float(canister_critical_ml))
+        warn_ml = max(critical_ml, float(canister_warn_ml))
+        canister_critical = canister_remaining_ml <= critical_ml
+        canister_low = canister_remaining_ml <= warn_ml
+        usage_today_ml = self._usage_today_ml(now_ts)
+        avg_daily_ml = self._average_daily_usage_ml(now_ts)
+        days_remaining = canister_remaining_ml / avg_daily_ml if avg_daily_ml > 0 else None
+        expected_empty_ts = now_ts + days_remaining * 86400.0 if days_remaining is not None else None
         return PoolControlState(
             enabled=enabled,
             float_empty=float_empty,
@@ -421,7 +538,60 @@ class PoolController:
             last_dose_ml=self.runtime.last_dose_ml,
             last_dose_seconds=self.runtime.last_dose_seconds,
             last_dose_reason=self.runtime.last_dose_reason,
+            canister_capacity_ml=canister_capacity_ml,
+            canister_remaining_ml=canister_remaining_ml,
+            canister_used_ml=max(0.0, self.runtime.canister_used_ml),
+            canister_remaining_pct=canister_remaining_pct,
+            canister_low=canister_low,
+            canister_critical=canister_critical,
+            canister_reorder_needed=canister_low,
+            canister_last_reset_ts=self.runtime.canister_last_reset_ts,
+            flockung_usage_today_ml=usage_today_ml,
+            flockung_avg_daily_ml=avg_daily_ml,
+            flockung_days_remaining=days_remaining,
+            flockung_expected_empty_ts=expected_empty_ts,
         )
+
+    def _update_canister_limits(self, capacity_ml: float) -> None:
+        capacity_ml = max(1.0, float(capacity_ml))
+        old_capacity = max(1.0, float(self.runtime.canister_capacity_ml or capacity_ml))
+        if self.runtime.canister_remaining_ml < 0:
+            self.runtime.canister_remaining_ml = 0.0
+        if abs(old_capacity - capacity_ml) > 0.001:
+            self.runtime.canister_capacity_ml = capacity_ml
+            self.runtime.canister_remaining_ml = min(capacity_ml, self.runtime.canister_remaining_ml)
+        else:
+            self.runtime.canister_capacity_ml = capacity_ml
+
+    def _record_daily_usage(self, now_ts: float, dose_ml: float) -> None:
+        day = datetime.fromtimestamp(now_ts).date().isoformat()
+        self.runtime.daily_usage_ml[day] = max(0.0, self.runtime.daily_usage_ml.get(day, 0.0) + dose_ml)
+        self._trim_daily_usage(now_ts)
+
+    def _usage_today_ml(self, now_ts: float) -> float:
+        self._trim_daily_usage(now_ts)
+        day = datetime.fromtimestamp(now_ts).date().isoformat()
+        return max(0.0, float(self.runtime.daily_usage_ml.get(day, 0.0)))
+
+    def _average_daily_usage_ml(self, now_ts: float, days: int = 7) -> float:
+        self._trim_daily_usage(now_ts)
+        today = datetime.fromtimestamp(now_ts).date()
+        values = []
+        for offset in range(days):
+            day = (today - timedelta(days=offset)).isoformat()
+            values.append(max(0.0, float(self.runtime.daily_usage_ml.get(day, 0.0))))
+        non_zero = [value for value in values if value > 0.0]
+        if non_zero:
+            return sum(non_zero) / len(non_zero)
+        return 0.0
+
+    def _trim_daily_usage(self, now_ts: float, keep_days: int = 45) -> None:
+        cutoff = datetime.fromtimestamp(now_ts).date() - timedelta(days=keep_days - 1)
+        self.runtime.daily_usage_ml = {
+            day: max(0.0, float(value))
+            for day, value in self.runtime.daily_usage_ml.items()
+            if _parse_date(day) is not None and _parse_date(day) >= cutoff
+        }
 
     def _save(self) -> None:
         if self.store is not None:
@@ -434,6 +604,28 @@ def _optional_float(value: Any) -> float | None:
     try:
         return float(value)
     except (TypeError, ValueError):
+        return None
+
+
+def _float_mapping(value: Any) -> dict[str, float]:
+    if not isinstance(value, dict):
+        return {}
+    result: dict[str, float] = {}
+    for key, raw_value in value.items():
+        day = str(key)
+        if _parse_date(day) is None:
+            continue
+        try:
+            result[day] = max(0.0, float(raw_value))
+        except (TypeError, ValueError):
+            continue
+    return result
+
+
+def _parse_date(value: str):
+    try:
+        return datetime.fromisoformat(value).date()
+    except ValueError:
         return None
 
 

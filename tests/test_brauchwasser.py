@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from pathlib import Path
 
 from heizung.lib.brauchwasser import compute_brauchwasser
@@ -29,9 +31,9 @@ def _config() -> AppConfig:
     )
 
 
-def _freigaben(enabled: bool = True, oel: bool = True) -> Freigaben:
+def _freigaben(enabled: bool = True, oel: bool = True, wp1: bool = False, wp2: bool = False) -> Freigaben:
     return Freigaben(
-        sources={"oelbrenner": oel, "wp1": False, "wp2": False, "bwwp": False},
+        sources={"oelbrenner": oel, "wp1": wp1, "wp2": wp2, "bwwp": False},
         sinks={
             "brauchwasser": enabled,
             "fbh_eg": True,
@@ -82,6 +84,20 @@ def test_brauchwasser_freigabe_disables_loading():
 
     assert state.active is False
     assert state.reason == "freigabe_aus"
+
+
+def test_brauchwasser_loading_is_not_tied_to_oil_burner_source():
+    state = compute_brauchwasser(
+        _config(),
+        _snapshot(44.9),
+        _freigaben(oel=False, wp1=True),
+        _regler(),
+        previous_active=False,
+    )
+
+    assert state.active is True
+    assert state.reason == "unter_einschaltschwelle"
+    assert state.quelle == "gesamtwaermekreis"
 
 
 def test_invalid_top_sensor_disables_loading():

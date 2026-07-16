@@ -72,3 +72,13 @@ def test_only_ha_release_reaches_physical_gate_command():
     command = bridge.drain_commands()[0]
     assert command.typ == "tor_command"
     assert command.name == "schliessen"
+
+
+def test_pool_flockung_canister_reset_command_is_received():
+    bridge = MqttBridge({"topics": {"base": "heizung"}})
+
+    bridge._on_message(None, None, _Msg("heizung/pool/flockung/kanister/reset", "1"))
+
+    command = bridge.drain_commands()[0]
+    assert command.typ == "pool_flockung_canister_reset"
+    assert command.name == "pool_flockung"
