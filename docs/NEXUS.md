@@ -65,7 +65,11 @@ supervisor does not stop the heat pump; use its ordinary enable control.
 was echoed and read back; all other 270 configuration words stayed unchanged.
 Local pool settings did not write to the bus while disabled. Service editing
 was rejected while the compressor was running. The supervisor was then enabled
-at 38 C with oil exclusion confirmed and no native faults. This is communication
+at 38 C with oil exclusion confirmed and no native faults. An isolated service
+restart restored the enabled supervisor without another write. A real outer-loop
+step to 37 C waited for the normal 600-second spacing and was written/read back
+by the supervisor; both targets were then restored to 38 C and supervision
+re-enabled. All other configuration words remained unchanged. This is communication
 and control-path acceptance, not long-term proof of pool temperature convergence.
 
 Rollback: stop/disable only `heizung-nexus.service`, restore the targeted service
