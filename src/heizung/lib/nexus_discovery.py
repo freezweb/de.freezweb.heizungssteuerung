@@ -15,8 +15,10 @@ NAMES = {
  'auxiliary_expansion_valve':'Hilfsventil Rohwert', 'compressor_frequency':'Verdichterfrequenz',
  'dc_bus_voltage':'Zwischenkreisspannung', 'target_frequency':'Ziel-Verdichterfrequenz',
  'fan_1_speed':'Luefter 1 Drehzahl', 'dc_pump_speed_raw':'DC-Pumpe Rohwert',
- 'target_c':'Pool Zieltemperatur', 'offset_c':'Pool Einlasskorrektur',
- 'inlet_limit_c':'Pool Einlass-Sollmaximum', 'outlet_limit_c':'Pool Auslass-Betriebsgrenze',
+ 'target_c':'Pool Boden-Zieltemperatur', 'offset_c':'Pool Einlasskorrektur',
+ 'inlet_limit_c':'Waermepumpen-Sollmaximum', 'outlet_limit_c':'Pool Auslass-Betriebsgrenze',
+ 'gain':'Bodenregler Verstaerkung', 'integral_time_s':'Bodenregler Nachstellzeit',
+ 'water_limit_c':'Wasser Einlass-Betriebsgrenze',
  'interval_s':'Pool Schreib-Mindestabstand', 'step_k':'Pool Sollwertschritt',
  'write_budget_day':'Pool Schreibbudget je Tag'}
 
@@ -49,7 +51,9 @@ def entities():
     add('sensor','last_seen','Letzte Busantwort',".at",device_class='timestamp')
     add('sensor','writes_day','Schreibvorgaenge heute',".writes_day")
     add('binary_sensor','oil_isolated','Oel-Poolkreis Freigabe und Pumpe aus',".oil_isolated",payload_on='True',payload_off='False')
-    add('sensor','pool_liner','Pool Folienfuehler (Vergleich)',".pool.liner",unit_of_measurement='\u00b0C',device_class='temperature',state_class='measurement')
+    add('sensor','pool_liner','Pool Bodenfuehler (Fuehrung)',".pool.liner",unit_of_measurement='\u00b0C',device_class='temperature',state_class='measurement')
+    add('sensor','pool_demand','Bodenregler WP-Sollanforderung',".pool.demand_c",unit_of_measurement='\u00b0C',device_class='temperature',state_class='measurement')
+    add('sensor','pool_integral','Bodenregler I-Anteil',".pool.integral_k",unit_of_measurement='K',state_class='measurement')
     for row in CATALOG:
         address=row['address']; key='r_'+row['hex'].lower()
         title=row['hex']+' '+row['name']

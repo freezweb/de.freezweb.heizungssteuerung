@@ -58,11 +58,16 @@
           "show_header_toggle": false,
           "entities": [
             "switch.nexus_pool_enabled",
+            "sensor.nexus_pool_liner",
             "number.nexus_pool_target_c",
-            "number.nexus_pool_offset_c",
+            "sensor.nexus_pool_demand",
+            "number.nexus_r_0091",
             "sensor.nexus_pool_reason",
             "binary_sensor.nexus_oil_isolated",
-            "sensor.nexus_pool_liner"
+            "number.nexus_pool_gain",
+            "number.nexus_pool_integral_time_s",
+            "sensor.nexus_pool_integral",
+            "number.nexus_pool_offset_c"
           ]
         },
         {
@@ -71,6 +76,7 @@
           "show_header_toggle": false,
           "entities": [
             "number.nexus_pool_inlet_limit_c",
+            "number.nexus_pool_water_limit_c",
             "number.nexus_pool_outlet_limit_c",
             "number.nexus_pool_interval_s",
             "number.nexus_pool_step_k",

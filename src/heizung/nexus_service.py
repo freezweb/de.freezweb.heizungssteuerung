@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 import fcntl
 import json
 import logging
+import math
 import os
 from pathlib import Path
 import queue
@@ -24,6 +25,7 @@ from sunex_nexus_protocol.catalog import CATALOG, BY_ADDRESS
 from sunex_nexus_protocol.registers import MODES, signed
 from .lib.nexus_discovery import BASE, entities
 from .lib.nexus_pool import LIMITS, decide, validate_setting, oil_circuit_idle
+from .lib.pool_storage import PoolStorageController
 
 log = logging.getLogger(__name__)
 
@@ -62,6 +64,9 @@ class NexusService:
         self.last_command='Kein Befehl seit Dienststart'
         self.reason='Start - warte auf frische Daten'
         self.service_until=0
+        self.floor_controller=PoolStorageController()
+        self.floor_demand=None
+        self.floor_integral=0.0
         self.client=mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,client_id='heizung-nexus-owner')
         broker=yaml.safe_load(Path(config['mqtt_config']).read_text())['broker']
         if broker.get('user'):self.client.username_pw_set(broker['user'],broker.get('passwort'))
@@ -97,7 +102,7 @@ class NexusService:
             except queue.Full:log.warning('Command queue full; command rejected')
         elif message.topic=='homeassistant/status':
             if payload=='online':self.republish=True
-        elif message.topic=='heizung/heartbeat' and message.retain:
+        elif message.topic in ('heizung/heartbeat','heizung/pool/temperatur/state') and message.retain:
             return
         else:self.signals[message.topic]=(payload,time.time())
 
@@ -120,6 +125,14 @@ class NexusService:
 
     def isolated(self):
         return oil_circuit_idle(self.signals,self.connected,time.time())
+
+    def floor_sample(self):
+        try:
+            value,at=self.signals['heizung/pool/temperatur/state']
+            parsed=float(value)
+            if 0<=time.time()-at<=120 and math.isfinite(parsed) and 0<=parsed<=45:return parsed
+        except (KeyError,TypeError,ValueError):pass
+        return None
 
     async def read(self):
         raw={}
@@ -167,6 +180,7 @@ class NexusService:
         if key=='pool_enabled':
             if payload not in ('ON','OFF'):raise ValueError('ON/OFF erwartet')
             if payload=='ON':
+                if self.floor_sample() is None:raise ValueError('Frischer Bodenfuehler fehlt')
                 if self.write_interlock or not self.isolated():raise ValueError('Oelkreis nicht getrennt oder Schreibsperre')
                 if self.data['mode']!='heating' or not self.data['enabled'] or self.data['faults']:
                     raise ValueError('Heizbetrieb muss am Geraet fehlerfrei freigegeben sein')
@@ -225,9 +239,28 @@ class NexusService:
         if self.write_interlock:
             self.reason='Schreibsperre: manuelle Pruefung erforderlich'
             return
+        floor=self.floor_sample()
+        permitted=(self.settings['enabled'] and self.isolated() and now-self.last_good<30
+                   and self.data.get('faults')==() and self.data.get('mode')=='heating'
+                   and self.data.get('enabled') is True and not self.data.get('defrost')
+                   and self.data.get('flow_switch_closed') and self.data.get('pump_running')
+                   and self.raw.get(145)==self.expected
+                   and isinstance(self.data.get('water_inlet_temperature'),(int,float))
+                   and isinstance(self.data.get('water_outlet_temperature'),(int,float))
+                   and self.data['water_inlet_temperature']<self.settings['water_limit_c']
+                   and self.data['water_outlet_temperature']<self.settings['outlet_limit_c']-2)
+        self.floor_controller.integral_time_s=self.settings['integral_time_s']
+        demand=self.floor_controller.update(now_s=time.monotonic(),permitted=permitted,
+            enabled=self.settings['enabled'],mode='Auto',actual_c=floor,
+            target_c=self.settings['target_c'],maximum_c=max(self.settings['target_c'],self.settings['inlet_limit_c']),
+            gain=self.settings['gain'],manual_target_c=self.raw.get(145,38))
+        self.floor_demand=(min(demand.storage_target_c+self.settings['offset_c'],
+                               self.settings['inlet_limit_c'],50) if demand.storage_target_c is not None else None)
+        self.floor_integral=demand.integral_k
         decision=decide(self.settings,self.data,oil_isolated=self.isolated(),fresh=now-self.last_good<30,
                         current=self.raw.get(145),expected=self.expected,now=now,last_write=self.last_write,
-                        writes_day=len(self.writes))
+                        writes_day=len(self.writes),floor_c=floor,floor_fresh=floor is not None,
+                        demand_c=demand.storage_target_c)
         self.reason=decision.reason
         if decision.suspend:
             self.settings['enabled']=False;self.save()
@@ -237,14 +270,7 @@ class NexusService:
             self.last_command='Poolregler: '+str(result.requested)+' C bestaetigt'
 
     def state(self):
-        liner=None
-        try:
-            value,at=self.signals['heizung/pool/temperatur/state']
-            if time.time()-at<300:
-                import math
-                parsed=float(value)
-                if math.isfinite(parsed):liner=parsed
-        except (KeyError,ValueError):pass
+        liner=self.floor_sample()
         controls={key:('ON' if self.raw.get(a,0)&mask else 'OFF') for key,a,mask in
                   [('enabled',0,1),('silent',1,32),('powerful',1,16),('weather_compensation',1,64),('holiday',2,2)]}
         return {'at':datetime.fromtimestamp(self.last_good,timezone.utc).isoformat(),
@@ -254,7 +280,8 @@ class NexusService:
             'last_command':self.last_command[:250],'oil_isolated':self.isolated(),'writes_day':len(self.writes),
             'service_edit':'ON' if self.service_allowed() else 'OFF',
             'pool':{'enabled':'ON' if self.settings['enabled'] else 'OFF','reason':self.reason,
-                    'settings':self.settings,'liner':liner}, 'write_interlock':self.write_interlock}
+                    'settings':self.settings,'liner':liner,'demand_c':self.floor_demand,
+                    'integral_k':self.floor_integral}, 'write_interlock':self.write_interlock}
 
     async def run(self):
         self.client.loop_start()

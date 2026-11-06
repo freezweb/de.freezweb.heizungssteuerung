@@ -1,4 +1,4 @@
-"""Temporary inlet-controlled pool supervisor, removable after network hookup.
+"""Temporary floor-led cascade, removable after network hookup.
 
 The native heat pump closes the fast temperature loop. This supervisor sets a
 bounded inlet target and slowly limits excessive outlet temperature. It never
@@ -21,9 +21,12 @@ def oil_circuit_idle(signals, connected, now):
 
 
 LIMITS = {
-    'target_c': (15, 40, 1, 38),
+    'target_c': (15, 40, 0.5, 38),
     'offset_c': (0, 2, 1, 0),
-    'inlet_limit_c': (15, 40, 1, 40),
+    'inlet_limit_c': (15, 50, 1, 40),
+    'gain': (0.5, 5, 0.5, 2),
+    'integral_time_s': (1800, 21600, 600, 7200),
+    'water_limit_c': (35, 40, 0.5, 40),
     'outlet_limit_c': (35, 50, 1, 48),
     'interval_s': (300, 3600, 60, 600),
     'step_k': (1, 2, 1, 1),
@@ -35,9 +38,10 @@ def validate_setting(key, value):
     if key not in LIMITS or isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
         raise ValueError('Ungueltiger Reglerparameter')
     low, high, step, _ = LIMITS[key]
-    if not low <= value <= high or value != int(value) or (value-low) % step:
+    steps=(value-low)/step
+    if not low <= value <= high or not math.isclose(steps,round(steps),abs_tol=1e-8):
         raise ValueError(f'{key}: Bereich {low}..{high}, Schritt {step}')
-    return int(value)
+    return int(value) if value==int(value) else float(value)
 
 
 @dataclass(frozen=True)
@@ -47,7 +51,8 @@ class Decision:
     suspend: bool = False
 
 
-def decide(settings, live, *, oil_isolated, fresh, current, expected, now, last_write, writes_day):
+def decide(settings, live, *, oil_isolated, fresh, current, expected, now, last_write, writes_day,
+           floor_c=None, floor_fresh=False, demand_c=None):
     if not settings.get('enabled', False):
         return Decision('Aus')
     if not fresh:
@@ -69,8 +74,23 @@ def decide(settings, live, *, oil_isolated, fresh, current, expected, now, last_
         return Decision('Gesperrt: Temperatursensor ungueltig')
     if not 0 < inlet < 60 or not 0 < outlet < 65:
         return Decision('Gesperrt: Temperatur ausserhalb Plausibilitaet')
-    desired = min(settings['target_c'] + settings['offset_c'], settings['inlet_limit_c'])
-    reason = 'Native Einlassregelung aktiv'
+    # These software operating limits never replace native hardware protection.
+    floor_valid=(floor_fresh and not isinstance(floor_c,bool) and isinstance(floor_c,(int,float))
+                 and math.isfinite(floor_c) and 0<=floor_c<=45)
+    protective=(inlet>=settings['water_limit_c'] or
+                (floor_valid and floor_c>=settings['target_c']+0.5))
+    if protective:
+        if current==15:return Decision('Waermeanforderung aus: Boden-/Wassergrenze')
+        if now-last_write<5:return Decision('Schreibpause: Boden-/Wassergrenze')
+        if writes_day>=48:return Decision('Grenze erreicht, Schreibbudget erschoepft: Eingriff erforderlich')
+        return Decision('Waermeanforderung zuruecknehmen: Boden-/Wassergrenze',15)
+    if not floor_valid:
+        return Decision('Gesperrt: Bodenfuehler fehlt oder ist veraltet')
+    if demand_c is None:
+        demand_c=settings['target_c']+settings['gain']*(settings['target_c']-floor_c)
+    if not math.isfinite(demand_c):return Decision('Gesperrt: ungueltige Kaskadenanforderung')
+    desired=int(math.floor(max(15,min(50,demand_c+settings['offset_c'],settings['inlet_limit_c']))+0.5))
+    reason = 'Boden-PI aktiv'
     if outlet > settings['outlet_limit_c']:
         desired = max(15, min(desired, current - settings['step_k']))
         reason = 'Auslasstemperatur begrenzen'
