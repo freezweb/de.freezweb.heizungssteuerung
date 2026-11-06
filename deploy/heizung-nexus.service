@@ -1,0 +1,23 @@
+[Unit]
+Description=NEXUS M18 bus owner and temporary pool supervisor
+After=network-online.target heizung.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/heizung
+ExecStart=/opt/heizung/nexus-venv/bin/python -m heizung.nexus_service --config /opt/heizung/config/nexus.json
+Environment=PYTHONPATH=/opt/heizung/src
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/heizung/state/nexus
+
+[Install]
+WantedBy=multi-user.target

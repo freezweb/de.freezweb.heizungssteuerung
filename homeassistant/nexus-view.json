@@ -1,0 +1,774 @@
+{
+  "title": "NEXUS",
+  "path": "nexus",
+  "icon": "mdi:heat-pump",
+  "type": "sections",
+  "max_columns": 3,
+  "sections": [
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "NEXUS M18"
+        },
+        {
+          "type": "entities",
+          "title": "Heizbetrieb",
+          "show_header_toggle": false,
+          "entities": [
+            "sensor.nexus_water_inlet_temperature",
+            "sensor.nexus_water_outlet_temperature",
+            "number.nexus_r_0091",
+            "sensor.nexus_ambient_temperature",
+            "sensor.nexus_compressor_frequency",
+            "sensor.nexus_faults",
+            "binary_sensor.nexus_flow_switch_closed",
+            "sensor.nexus_last_seen"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "Bedienung",
+          "show_header_toggle": false,
+          "entities": [
+            "switch.nexus_control_enabled",
+            "select.nexus_mode",
+            "switch.nexus_control_silent",
+            "switch.nexus_control_powerful",
+            "switch.nexus_control_weather_compensation",
+            "switch.nexus_control_holiday",
+            "number.nexus_r_008f",
+            "number.nexus_r_0090",
+            "sensor.nexus_last_command"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Pool / Provisorium"
+        },
+        {
+          "type": "entities",
+          "title": "Regelung",
+          "show_header_toggle": false,
+          "entities": [
+            "switch.nexus_pool_enabled",
+            "number.nexus_pool_target_c",
+            "number.nexus_pool_offset_c",
+            "sensor.nexus_pool_reason",
+            "binary_sensor.nexus_oil_isolated",
+            "sensor.nexus_pool_liner"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "Grenzen",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_pool_inlet_limit_c",
+            "number.nexus_pool_outlet_limit_c",
+            "number.nexus_pool_interval_s",
+            "number.nexus_pool_step_k",
+            "number.nexus_pool_write_budget_day",
+            "sensor.nexus_writes_day"
+          ]
+        },
+        {
+          "type": "history-graph",
+          "title": "Wasserkreis",
+          "hours_to_show": 6,
+          "entities": [
+            "sensor.nexus_water_inlet_temperature",
+            "sensor.nexus_water_outlet_temperature",
+            "number.nexus_r_0091"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Antriebe und Kaeltekreis"
+        },
+        {
+          "type": "entities",
+          "title": "Betriebszustand",
+          "show_header_toggle": false,
+          "entities": [
+            "binary_sensor.nexus_enabled",
+            "binary_sensor.nexus_compressor_running",
+            "binary_sensor.nexus_fan_running",
+            "binary_sensor.nexus_pump_running",
+            "binary_sensor.nexus_defrost",
+            "binary_sensor.nexus_evu_contact_closed",
+            "binary_sensor.nexus_sg_contact_closed"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "Messwerte",
+          "show_header_toggle": false,
+          "entities": [
+            "sensor.nexus_tank_temperature",
+            "sensor.nexus_return_gas_temperature",
+            "sensor.nexus_outdoor_coil_temperature",
+            "sensor.nexus_cooling_coil_temperature",
+            "sensor.nexus_discharge_gas_temperature",
+            "sensor.nexus_main_expansion_valve",
+            "sensor.nexus_auxiliary_expansion_valve",
+            "sensor.nexus_dc_bus_voltage",
+            "sensor.nexus_target_frequency",
+            "sensor.nexus_fan_1_speed",
+            "sensor.nexus_dc_pump_speed_raw"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Service"
+        },
+        {
+          "type": "entities",
+          "title": "Parameterfreigabe",
+          "show_header_toggle": false,
+          "entities": [
+            "switch.nexus_service_edit",
+            "sensor.nexus_last_command"
+          ]
+        },
+        {
+          "type": "markdown",
+          "content": "**Service gesperrt im Betrieb.** Bearbeitung nur bei ausgeschaltetem Geraet und Verdichter, ohne aktive Poolaufsicht. Freigabe: 10 Minuten. Reservierte und nicht eindeutig dokumentierte Felder bleiben Rohwerte ohne Schreibzugriff."
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Konfigurationsregister 0000 - 0027"
+        },
+        {
+          "type": "entities",
+          "title": "0000 - 0009",
+          "show_header_toggle": false,
+          "entities": [
+            "sensor.nexus_r_0000",
+            "sensor.nexus_r_0001",
+            "sensor.nexus_r_0002",
+            "sensor.nexus_r_0003",
+            "sensor.nexus_r_0004",
+            "number.nexus_r_0005",
+            "number.nexus_r_0006",
+            "number.nexus_r_0007",
+            "number.nexus_r_0008",
+            "number.nexus_r_0009"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "000A - 0013",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_000a",
+            "number.nexus_r_000b",
+            "number.nexus_r_000c",
+            "number.nexus_r_000d",
+            "number.nexus_r_000e",
+            "number.nexus_r_000f",
+            "number.nexus_r_0010",
+            "number.nexus_r_0011",
+            "number.nexus_r_0012",
+            "number.nexus_r_0013"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "0014 - 001D",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_0014",
+            "number.nexus_r_0015",
+            "number.nexus_r_0016",
+            "number.nexus_r_0017",
+            "number.nexus_r_0018",
+            "number.nexus_r_0019",
+            "number.nexus_r_001a",
+            "number.nexus_r_001b",
+            "number.nexus_r_001c",
+            "number.nexus_r_001d"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "001E - 0027",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_001e",
+            "number.nexus_r_001f",
+            "number.nexus_r_0020",
+            "number.nexus_r_0021",
+            "number.nexus_r_0022",
+            "number.nexus_r_0023",
+            "number.nexus_r_0024",
+            "number.nexus_r_0025",
+            "number.nexus_r_0026",
+            "number.nexus_r_0027"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Konfigurationsregister 0028 - 004F"
+        },
+        {
+          "type": "entities",
+          "title": "0028 - 0031",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_0028",
+            "number.nexus_r_0029",
+            "number.nexus_r_002a",
+            "number.nexus_r_002b",
+            "number.nexus_r_002c",
+            "number.nexus_r_002d",
+            "number.nexus_r_002e",
+            "number.nexus_r_002f",
+            "number.nexus_r_0030",
+            "number.nexus_r_0031"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "0032 - 003B",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_0032",
+            "number.nexus_r_0033",
+            "number.nexus_r_0034",
+            "number.nexus_r_0035",
+            "number.nexus_r_0036",
+            "number.nexus_r_0037",
+            "number.nexus_r_0038",
+            "number.nexus_r_0039",
+            "number.nexus_r_003a",
+            "number.nexus_r_003b"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "003C - 0045",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_003c",
+            "number.nexus_r_003d",
+            "number.nexus_r_003e",
+            "number.nexus_r_003f",
+            "number.nexus_r_0040",
+            "number.nexus_r_0041",
+            "sensor.nexus_r_0042",
+            "sensor.nexus_r_0043",
+            "sensor.nexus_r_0044",
+            "sensor.nexus_r_0045"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "0046 - 004F",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_0046",
+            "number.nexus_r_0047",
+            "number.nexus_r_0048",
+            "number.nexus_r_0049",
+            "number.nexus_r_004a",
+            "number.nexus_r_004b",
+            "sensor.nexus_r_004c",
+            "sensor.nexus_r_004d",
+            "number.nexus_r_004e",
+            "number.nexus_r_004f"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Konfigurationsregister 0050 - 0077"
+        },
+        {
+          "type": "entities",
+          "title": "0050 - 0059",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_0050",
+            "number.nexus_r_0051",
+            "number.nexus_r_0052",
+            "number.nexus_r_0053",
+            "sensor.nexus_r_0054",
+            "sensor.nexus_r_0055",
+            "number.nexus_r_0056",
+            "number.nexus_r_0057",
+            "number.nexus_r_0058",
+            "number.nexus_r_0059"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "005A - 0063",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_005a",
+            "number.nexus_r_005b",
+            "number.nexus_r_005c",
+            "number.nexus_r_005d",
+            "number.nexus_r_005e",
+            "number.nexus_r_005f",
+            "number.nexus_r_0060",
+            "number.nexus_r_0061",
+            "number.nexus_r_0062",
+            "number.nexus_r_0063"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "0064 - 006D",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_0064",
+            "number.nexus_r_0065",
+            "number.nexus_r_0066",
+            "number.nexus_r_0067",
+            "number.nexus_r_0068",
+            "number.nexus_r_0069",
+            "number.nexus_r_006a",
+            "number.nexus_r_006b",
+            "number.nexus_r_006c",
+            "number.nexus_r_006d"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "006E - 0077",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_006e",
+            "number.nexus_r_006f",
+            "number.nexus_r_0070",
+            "number.nexus_r_0071",
+            "number.nexus_r_0072",
+            "number.nexus_r_0073",
+            "number.nexus_r_0074",
+            "number.nexus_r_0075",
+            "number.nexus_r_0076",
+            "number.nexus_r_0077"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Konfigurationsregister 0078 - 009F"
+        },
+        {
+          "type": "entities",
+          "title": "0078 - 0081",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_0078",
+            "number.nexus_r_0079",
+            "number.nexus_r_007a",
+            "number.nexus_r_007b",
+            "number.nexus_r_007c",
+            "number.nexus_r_007d",
+            "number.nexus_r_007e",
+            "number.nexus_r_007f",
+            "number.nexus_r_0080",
+            "number.nexus_r_0081"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "0082 - 008B",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_0082",
+            "number.nexus_r_0083",
+            "number.nexus_r_0084",
+            "number.nexus_r_0085",
+            "number.nexus_r_0086",
+            "number.nexus_r_0087",
+            "number.nexus_r_0088",
+            "number.nexus_r_0089",
+            "number.nexus_r_008a",
+            "number.nexus_r_008b"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "008C - 0095",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_008c",
+            "number.nexus_r_008d",
+            "number.nexus_r_008e",
+            "number.nexus_r_008f",
+            "number.nexus_r_0090",
+            "number.nexus_r_0091",
+            "number.nexus_r_0092",
+            "number.nexus_r_0093",
+            "number.nexus_r_0094",
+            "number.nexus_r_0095"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "0096 - 009F",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_0096",
+            "number.nexus_r_0097",
+            "number.nexus_r_0098",
+            "number.nexus_r_0099",
+            "number.nexus_r_009a",
+            "number.nexus_r_009b",
+            "number.nexus_r_009c",
+            "number.nexus_r_009d",
+            "number.nexus_r_009e",
+            "number.nexus_r_009f"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Konfigurationsregister 00A0 - 00C7"
+        },
+        {
+          "type": "entities",
+          "title": "00A0 - 00A9",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00a0",
+            "number.nexus_r_00a1",
+            "number.nexus_r_00a2",
+            "number.nexus_r_00a3",
+            "number.nexus_r_00a4",
+            "number.nexus_r_00a5",
+            "number.nexus_r_00a6",
+            "number.nexus_r_00a7",
+            "number.nexus_r_00a8",
+            "number.nexus_r_00a9"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "00AA - 00B3",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00aa",
+            "number.nexus_r_00ab",
+            "number.nexus_r_00ac",
+            "number.nexus_r_00ad",
+            "number.nexus_r_00ae",
+            "number.nexus_r_00af",
+            "sensor.nexus_r_00b0",
+            "sensor.nexus_r_00b1",
+            "number.nexus_r_00b2",
+            "number.nexus_r_00b3"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "00B4 - 00BD",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00b4",
+            "number.nexus_r_00b5",
+            "number.nexus_r_00b6",
+            "number.nexus_r_00b7",
+            "number.nexus_r_00b8",
+            "number.nexus_r_00b9",
+            "number.nexus_r_00ba",
+            "number.nexus_r_00bb",
+            "number.nexus_r_00bc",
+            "number.nexus_r_00bd"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "00BE - 00C7",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00be",
+            "number.nexus_r_00bf",
+            "number.nexus_r_00c0",
+            "number.nexus_r_00c1",
+            "number.nexus_r_00c2",
+            "number.nexus_r_00c3",
+            "number.nexus_r_00c4",
+            "number.nexus_r_00c5",
+            "sensor.nexus_r_00c6",
+            "sensor.nexus_r_00c7"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Konfigurationsregister 00C8 - 00EF"
+        },
+        {
+          "type": "entities",
+          "title": "00C8 - 00D1",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00c8",
+            "number.nexus_r_00c9",
+            "number.nexus_r_00ca",
+            "number.nexus_r_00cb",
+            "number.nexus_r_00cc",
+            "number.nexus_r_00cd",
+            "number.nexus_r_00ce",
+            "number.nexus_r_00cf",
+            "sensor.nexus_r_00d0",
+            "number.nexus_r_00d1"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "00D2 - 00DB",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00d2",
+            "number.nexus_r_00d3",
+            "number.nexus_r_00d4",
+            "number.nexus_r_00d5",
+            "number.nexus_r_00d6",
+            "number.nexus_r_00d7",
+            "number.nexus_r_00d8",
+            "number.nexus_r_00d9",
+            "number.nexus_r_00da",
+            "number.nexus_r_00db"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "00DC - 00E5",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00dc",
+            "number.nexus_r_00dd",
+            "number.nexus_r_00de",
+            "number.nexus_r_00df",
+            "number.nexus_r_00e0",
+            "number.nexus_r_00e1",
+            "number.nexus_r_00e2",
+            "number.nexus_r_00e3",
+            "number.nexus_r_00e4",
+            "sensor.nexus_r_00e5"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "00E6 - 00EF",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00e6",
+            "number.nexus_r_00e7",
+            "number.nexus_r_00e8",
+            "number.nexus_r_00e9",
+            "number.nexus_r_00ea",
+            "number.nexus_r_00eb",
+            "number.nexus_r_00ec",
+            "number.nexus_r_00ed",
+            "number.nexus_r_00ee",
+            "number.nexus_r_00ef"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Konfigurationsregister 00F0 - 010E"
+        },
+        {
+          "type": "entities",
+          "title": "00F0 - 00F9",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00f0",
+            "number.nexus_r_00f1",
+            "sensor.nexus_r_00f2",
+            "number.nexus_r_00f3",
+            "number.nexus_r_00f4",
+            "sensor.nexus_r_00f5",
+            "number.nexus_r_00f6",
+            "number.nexus_r_00f7",
+            "number.nexus_r_00f8",
+            "number.nexus_r_00f9"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "00FA - 0103",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_00fa",
+            "number.nexus_r_00fb",
+            "number.nexus_r_00fc",
+            "number.nexus_r_00fd",
+            "number.nexus_r_00fe",
+            "number.nexus_r_00ff",
+            "sensor.nexus_r_0100",
+            "number.nexus_r_0101",
+            "number.nexus_r_0102",
+            "sensor.nexus_r_0103"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "0104 - 010D",
+          "show_header_toggle": false,
+          "entities": [
+            "sensor.nexus_r_0104",
+            "number.nexus_r_0105",
+            "number.nexus_r_0106",
+            "number.nexus_r_0107",
+            "number.nexus_r_0108",
+            "number.nexus_r_0109",
+            "number.nexus_r_010a",
+            "number.nexus_r_010b",
+            "sensor.nexus_r_010c",
+            "number.nexus_r_010d"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "010E - 010E",
+          "show_header_toggle": false,
+          "entities": [
+            "number.nexus_r_010e"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "heading",
+          "heading": "Statusregister 8000 - 802A"
+        },
+        {
+          "type": "entities",
+          "title": "8000 - 8009",
+          "show_header_toggle": false,
+          "entities": [
+            "sensor.nexus_r_8000",
+            "sensor.nexus_r_8001",
+            "sensor.nexus_r_8002",
+            "sensor.nexus_r_8003",
+            "sensor.nexus_r_8004",
+            "sensor.nexus_r_8005",
+            "sensor.nexus_r_8006",
+            "sensor.nexus_r_8007",
+            "sensor.nexus_r_8008",
+            "sensor.nexus_r_8009"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "800A - 8013",
+          "show_header_toggle": false,
+          "entities": [
+            "sensor.nexus_r_800a",
+            "sensor.nexus_r_800b",
+            "sensor.nexus_r_800c",
+            "sensor.nexus_r_800d",
+            "sensor.nexus_r_800e",
+            "sensor.nexus_r_800f",
+            "sensor.nexus_r_8010",
+            "sensor.nexus_r_8011",
+            "sensor.nexus_r_8012",
+            "sensor.nexus_r_8013"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "8014 - 801D",
+          "show_header_toggle": false,
+          "entities": [
+            "sensor.nexus_r_8014",
+            "sensor.nexus_r_8015",
+            "sensor.nexus_r_8016",
+            "sensor.nexus_r_8017",
+            "sensor.nexus_r_8018",
+            "sensor.nexus_r_8019",
+            "sensor.nexus_r_801a",
+            "sensor.nexus_r_801b",
+            "sensor.nexus_r_801c",
+            "sensor.nexus_r_801d"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "801E - 8027",
+          "show_header_toggle": false,
+          "entities": [
+            "sensor.nexus_r_801e",
+            "sensor.nexus_r_801f",
+            "sensor.nexus_r_8020",
+            "sensor.nexus_r_8021",
+            "sensor.nexus_r_8022",
+            "sensor.nexus_r_8023",
+            "sensor.nexus_r_8024",
+            "sensor.nexus_r_8025",
+            "sensor.nexus_r_8026",
+            "sensor.nexus_r_8027"
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "8028 - 802A",
+          "show_header_toggle": false,
+          "entities": [
+            "sensor.nexus_r_8028",
+            "sensor.nexus_r_8029",
+            "sensor.nexus_r_802a"
+          ]
+        }
+      ]
+    }
+  ]
+}
