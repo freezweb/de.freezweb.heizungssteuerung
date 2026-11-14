@@ -1,0 +1,117 @@
+--- a/src/heizung/__main__.py
++++ b/src/heizung/__main__.py
+@@ -21,6 +21,7 @@
+ )
+ from .lib.brunnen_entlueftung import BrunnenEntlueftung
+ from .lib.config import AppConfig, ChannelConfig, ConfigError, IoMap, load_yaml, resolve_config_file
++from .lib.cycle_timing import CycleTiming
+ from .lib.failsafe import FailsafeMonitor, FailsafeState
+ from .lib.flowmeter import FlowmeterModbusClient, FlowmeterModbusConfig
+ from .lib.freigaben import Freigaben
+@@ -293,6 +294,7 @@
+     try:
+         while not stop.is_set():
+             started = time.monotonic()
++            cycle_timing = CycleTiming(started)
+             now_ts = time.time()
+             heating_tick = cycle_count % heating_divider == 0
+             if mqtt.connected and not ha_discovery_published:
+@@ -328,7 +330,9 @@
+                 if diesel_price_task is None and now_ts >= diesel_price_next_poll_ts:
+                     diesel_price_task = asyncio.create_task(asyncio.to_thread(diesel_price_client.fetch))
+ 
++            cycle_timing.mark("vorbereitung")
+             snapshot = await io_backend.read_all()
++            cycle_timing.mark("lokale_eingaenge")
+             if pump_group_task is not None and pump_group_task.done():
+                 try:
+                     pump_group_snapshots = pump_group_task.result()
+@@ -363,6 +367,7 @@
+                     )
+                 else:
+                     snapshot = _merge_prodino_pool_snapshot(controller_config, snapshot, mqtt, pool_prodino_config)
++            cycle_timing.mark("nebenmodule_ergebnisse")
+             if keller_client is not None:
+                 try:
+                     keller_snapshot = await keller_client.read_snapshot()
+@@ -373,6 +378,7 @@
+                     mqtt.peer_online = False
+                     log.warning("Keller-Slave Modbus nicht erreichbar: %s", exc)
+ 
++            cycle_timing.mark("keller_eingaenge")
+             if pump_group_clients:
+                 snapshot = _merge_pump_group_snapshot(controller_config, snapshot, pump_group_snapshots)
+ 
+@@ -627,6 +633,7 @@
+             )
+             if brunnen_event is not None:
+                 _publish_brunnen_event(mqtt, brunnen_event)
++            cycle_timing.mark("befehle_und_regelung")
+             write_only = None if heating_tick else _brunnen_output_ids(controller_config)
+             if write_only is not None and pool_output_tick and purge_valve is not None:
+                 write_only.add(purge_valve.id)
+@@ -645,6 +652,7 @@
+                 keller_fallback_ao=applied_ao,
+                 disabled_physical_output_components=disabled_physical_output_components,
+             )
++            cycle_timing.mark("ausgaenge")
+             applied_do.update(written_do)
+             applied_ao.update(written_ao)
+             brunnen_active = _effective_brunnen_active(controller_config, applied_do, applied_ao, brunnen_state)
+@@ -674,6 +682,7 @@
+                     controller_config, pump_group_clients, dict(applied_do),
+                     dict(applied_ao), dict(pump_group_snapshots),
+                 ))
++            cycle_timing.mark("nebenmodule_start")
+             if heating_tick and keller_relay_client is not None:
+                 try:
+                     await keller_relay_client.write_outputs(
+@@ -690,6 +699,7 @@
+                     keller_relay_online = False
+                     keller_relay_error = str(exc)
+                     log.warning("Keller-R421B16 Relais Schreiben fehlgeschlagen: %s", exc)
++            cycle_timing.mark("keller_relais_schreiben")
+             if heating_tick and keller_relay_client is not None and now_ts >= keller_relay_next_poll_ts:
+                 keller_relay_next_poll_ts = now_ts + keller_relay_config.health_poll_interval_s
+                 try:
+@@ -704,6 +714,7 @@
+                         log.warning("Keller-R421B16 Relais Statuspoll fehlgeschlagen: %s", exc)
+                     keller_relay_online = False
+                     keller_relay_error = str(exc)
++            cycle_timing.mark("keller_relais_status")
+             if keller_client is not None and mqtt.peer_online is not False:
+                 mqtt.peer_last_seen_ts = now_ts
+                 mqtt.peer_online = True
+@@ -720,6 +731,7 @@
+                     if now_ts - rasen_bewaesserung_error_log_ts >= 60:
+                         rasen_bewaesserung_error_log_ts = now_ts
+                         log.warning("Rasenbewaesserung Relaisboard Statuspoll fehlgeschlagen: %s", exc)
++            cycle_timing.mark("rasen_status")
+             if heating_tick and rasen_bewaesserung_controller is not None:
+                 try:
+                     await rasen_bewaesserung_controller.write_applied(
+@@ -739,6 +751,7 @@
+                         rasen_bewaesserung_error_log_ts = now_ts
+                         log.warning("Rasenbewaesserung Schreiben/Update fehlgeschlagen: %s", exc)
+ 
++            cycle_timing.mark("rasen_schreiben")
+             if heating_tick:
+                 _publish_state(
+                     mqtt,
+@@ -789,6 +802,7 @@
+                 last_heartbeat_tick = heartbeat_tick
+                 mqtt.publish_heartbeat(uptime_s)
+ 
++            cycle_timing.mark("status_publizieren")
+             cycle_count += 1
+             await _update_cpu_leds(
+                 io_backend,
+@@ -804,6 +818,8 @@
+                 pool_prodino_online=pool_prodino_online,
+             )
+ 
++            cycle_timing.mark("leds")
++            cycle_timing.report(log, max(0.2, cycle_s * 2))
+             await _sleep_remaining(stop, cycle_s, started)
+     finally:
+         # No outstanding background write may run after the shutdown all-off command.

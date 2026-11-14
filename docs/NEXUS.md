@@ -1,4 +1,4 @@
-# NEXUS M18: isolated bus service and temporary pool supervisor
+# NEXUS M18: isolated bus service
 
 ## Runtime
 
@@ -14,7 +14,7 @@ Credentials remain in the existing protected config/vault, never in this repo.
 No database is created. Dependencies: sunex-nexus-protocol 0.0.3.dev0,
 paho-mqtt 2.1.0 and PyYAML 6.0.3; verify the exact wheel hash in deployment logs.
 
-MQTT namespace: `heizung/nexus`. All decoded data, register values, pool status
+MQTT namespace: `heizung/nexus`. All decoded data, register values, write inhibition
 and command outcome are published in `state`. Commands under `command/+` are
 non-retained; retained or stale commands are rejected. `availability` has an
 offline last will. Sensor entities expire after 45 seconds.
@@ -23,43 +23,53 @@ offline last will. Sensor entities expire after 45 seconds.
 
 The existing heating dashboard has a `nexus` view and a link in the heat-pump-1
 popup. The view includes temperatures, statuses, ordinary operating controls,
-the temporary pool settings, all 271 configuration words and 43 status words.
+all 271 configuration words and 43 status words. The temporary pool controls
+were removed on 2026-11-08, after SUNEX was connected to the house heating circuit.
 
 Normal setpoints are editable with readback. Numeric engineering parameters
-require a 10-minute service authorization, native unit and compressor off,
-and the pool supervisor disabled. Mode changes also require unit/compressor
+require a 10-minute service authorization, native unit and compressor off.
+Mode changes also require unit/compressor
 off. Uncertain or reserved registers remain read-only. The M18 readings at
 0x00B0/0x00B1 contradict the supplied ranges and are explicitly read-only.
 Factory reset, manual compressor/valve bypass and forced defrost are omitted.
-Writes are not retried. An uncertain write latches persistent write inhibition
-and disables pool supervision; inspect native settings and audit evidence
+Writes are not retried. An uncertain write latches persistent write inhibition;
+inspect native settings and audit evidence
 before any manual recovery. Do not clear a latch merely to retry a command.
 
-## Temporary hydraulic arrangement
+## Current hydraulic arrangement and retirement
 
-Pool -> pump -> filter -> storage -> NEXUS -> Steinbach -> pool.
-With the oil pool-loading path inactive, NEXUS inlet is the returning pool
-water. The native heating target controls this inlet, not the hotter outlet.
-The liner-under-foil sensor is shown separately and is not a verified bulk
-water reference. An independent basin-water comparison remains necessary.
+As confirmed by the user on 2026-11-13, the oil boiler is now hydraulically
+removed. SUNEX supplies the common heating circuit, including pool storage
+charging through the existing DO02 / pumpe_bw_lade. The pool valve actuator is
+not installed yet. The former oil-boiler pressure contact remains installed
+for the whole plant: DI12 / I_12, NC_SAFE_HIGH. Do not remove this protection
+when retiring the oil source. Oil-source permission stays disabled.
+The old vl_sammel probe is not a replacement for the house supply measurement;
+house supply is SUNEX water outlet. The native heating target controls inlet
+temperature, not the hotter outlet.
 
-The outer supervisor delegates the fast loop to NEXUS and writes only bounded
-target changes. Defaults: target 38 C, correction 0 K, inlet-target maximum
-40 C, soft outlet operating limit 48 C, 1 K steps, 600-second minimum write
-spacing and 24 writes per rolling 24 hours. The global service cap is 48
-writes per rolling day. These are software operating limits, not independent
-hardware safety cut-outs. There is no oil, circulation-pump or compressor-start
-command in the supervisor. Installation does not enable it automatically.
+On 2026-11-13 the existing main-controller storage cascade was enabled via
+the brauchwasser sink, with pool target 36.5 C unchanged, storage maximum
+45 C and source reserve 5 K. DO02 was returned from Hand-On to Auto only after
+the automatic storage demand was active. Native SUNEX heating setpoint
+0x0091 remains unchanged at 50 C. The separate future pool-mixer sink remains
+disabled. See pool-speicher-kaskade.md for the current control path and limits.
 
-Oil exclusion requires live main-controller heartbeat, pool sink release off,
-DO19/pumpe_pool off and pool heating activity off. These are controller
-indications, not independent proof of hydraulic isolation. Missing indications,
-faults, defrost or missing flow/pump indications inhibit target writes. Native
-manual target/mode/enable changes take priority and suspend supervision.
-On communication loss, the last native target remains in force. Disabling the
-supervisor does not stop the heat pump; use its ordinary enable control.
+The temporary pool supervisor, its settings, floor input, oil-isolation
+subscriptions and automatic target writes are removed, not merely disabled.
+Old pool commands are rejected before bus access. Old settings are discarded
+on state migration while last-write time, rolling write ledger and uncertainty
+latch remain intact. Retained discovery tombstones remove the 16 retired HA
+entities without purging recorder history. All general register entities remain.
 
-## Acceptance and rollback
+The service only executes explicit fresh commands and reads device state; it no
+longer runs a pool target loop. The global limit of 48 writes per rolling day,
+five-second minimum spacing, compare-before-write and verified readback remain.
+Restarting the communication service does not stop the heat pump or change its
+last native target. Separate main-controller routing changes are not implemented
+by this retirement; do not infer independent source dispatch from UI cleanup.
+
+## Historical acceptance, 2026-11-06
 
 2026-11-06: 50 focused tests pass on the RevPi. Live HA target 38 -> 37 -> 38 C
 was echoed and read back; all other 270 configuration words stayed unchanged.
@@ -76,6 +86,8 @@ Rollback: stop/disable only `heizung-nexus.service`, restore the targeted servic
 files/protocol package from the recorded backup, and remove only the added
 NEXUS dashboard view/link if needed. Native settings remain at their last
 confirmed values. Never restart the main controller as part of this rollback.
-For final heat-network integration, disable/remove this temporary supervisor
-before allowing another controller to own its target. Preserve a single bus
-owner and coordinate the main plant's demand interface separately.
+Retirement tests cover legacy-state migration, obsolete commands, read-only
+polling, all 314 register entities and the preserved write/flow/service guards.
+Preserve a single bus owner and coordinate the main plant's demand interface
+separately. Never restore old pool-enabled state as part of a rollback into the
+new physical topology, or clear a newer uncertain-write latch using an old backup.

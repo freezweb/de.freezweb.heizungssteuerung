@@ -1,0 +1,3589 @@
+{
+  "views": [
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Home",
+      "path": "og",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "clock_style": "analog",
+              "clock_size": "medium",
+              "show_seconds": false,
+              "no_background": false,
+              "border": false,
+              "ticks": "hour",
+              "face_style": "markers",
+              "type": "clock"
+            },
+            {
+              "show_state": true,
+              "show_name": true,
+              "camera_view": "auto",
+              "fit_mode": "cover",
+              "type": "picture-entity",
+              "entity": "event.haupteingang_turklingel",
+              "image": {
+                "media_content_id": "https://demo.home-assistant.io/stub_config/bedroom.png"
+              },
+              "camera_image": "camera.haupteingang_high_resolution_channel",
+              "grid_options": {
+                "columns": 6,
+                "rows": "auto"
+              }
+            },
+            {
+              "show_current": true,
+              "show_forecast": true,
+              "type": "weather-forecast",
+              "entity": "weather.lenzen_elbe",
+              "forecast_type": "daily",
+              "forecast_slots": 12,
+              "grid_options": {
+                "columns": 12,
+                "rows": 4
+              }
+            },
+            {
+              "type": "picture-elements",
+              "elements": [],
+              "image": {
+                "media_content_id": "https://demo.home-assistant.io/stub_config/floorplan.png"
+              },
+              "camera_image": "camera.precipitation",
+              "camera_view": "live",
+              "grid_options": {
+                "columns": 12,
+                "rows": 7
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "camera_view": "auto",
+              "fit_mode": "cover",
+              "type": "picture-glance",
+              "image": {
+                "media_content_id": "https://demo.home-assistant.io/stub_config/kitchen.png"
+              },
+              "entities": [],
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-og/1"
+              },
+              "title": "OG",
+              "grid_options": {
+                "columns": 6,
+                "rows": "auto"
+              }
+            },
+            {
+              "camera_view": "auto",
+              "fit_mode": "cover",
+              "type": "picture-glance",
+              "image": {
+                "media_content_id": "https://demo.home-assistant.io/stub_config/kitchen.png"
+              },
+              "entities": [],
+              "title": "EG",
+              "grid_options": {
+                "columns": 6,
+                "rows": "auto"
+              },
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-og/eg"
+              }
+            },
+            {
+              "initial_view": "listWeek",
+              "type": "calendar",
+              "entities": [
+                "calendar.daniel",
+                "calendar.antonia",
+                "calendar.haushalt"
+              ],
+              "grid_options": {
+                "columns": 12,
+                "rows": 8
+              },
+              "visibility": [
+                {
+                  "condition": "user",
+                  "users": [
+                    "f2ec7e1368ce49098e6d7a8c2e6b75c1",
+                    "ebe3d27e1aba4a5d9c64a2d85e4e1e6e",
+                    "0047dbefca374fc183d7c738b6003555"
+                  ]
+                }
+              ]
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "device_tracker.sm_f966b",
+              "name": "Daniel"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "device_tracker.oneplus",
+              "name": "Antonia"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Waschmaschine"
+            },
+            {
+              "display_order": "none",
+              "type": "todo-list",
+              "entity": "todo.personal",
+              "hide_completed": true,
+              "visibility": [
+                {
+                  "condition": "user",
+                  "users": [
+                    "f2ec7e1368ce49098e6d7a8c2e6b75c1",
+                    "ebe3d27e1aba4a5d9c64a2d85e4e1e6e",
+                    "0047dbefca374fc183d7c738b6003555"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_anhalten"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_waschmaschine"
+            },
+            {
+              "type": "heading",
+              "heading": "DWD weather maps"
+            },
+            {
+              "display_order": "none",
+              "type": "todo-list",
+              "entity": "todo.personal_2",
+              "hide_completed": true,
+              "hide_section_headers": true,
+              "visibility": [
+                {
+                  "condition": "user",
+                  "users": [
+                    "f2ec7e1368ce49098e6d7a8c2e6b75c1",
+                    "ebe3d27e1aba4a5d9c64a2d85e4e1e6e",
+                    "0047dbefca374fc183d7c738b6003555"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Heizungen OG",
+              "heading_style": "title"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.shellyblutrv_f844772ca365_valve_position"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.shellyblutrv_f8447705cec4_valve_position"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.shellyblutrv_f844772c4513_valve_position"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.shellyblutrv_f844772c36fd_valve_position"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.shellyblutrv_f8447705cec4_valve_position_2"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.shellyblutrv_f844772090fd_valve_position"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading_style": "title",
+              "heading": "Heizungen EG"
+            },
+            {
+              "type": "tile",
+              "entity": "number.wohnzimmer_1_ventilstellung"
+            },
+            {
+              "type": "tile",
+              "entity": "number.wohnzimmer_2_ventilstellung"
+            },
+            {
+              "type": "tile",
+              "entity": "number.wohnzimmer_3_ventilstellung"
+            },
+            {
+              "type": "tile",
+              "entity": "number.heizung_kuche_ventilstellung",
+              "vertical": false,
+              "features_position": "bottom"
+            },
+            {
+              "type": "tile",
+              "entity": "number.heizung_eg_bad_ventilstellung",
+              "vertical": false,
+              "features_position": "bottom"
+            },
+            {
+              "type": "tile",
+              "entity": "number.heizung_flur_eg_ventilstellung",
+              "vertical": false,
+              "features_position": "bottom"
+            },
+            {
+              "type": "tile",
+              "entity": "automation.wohnzimmer_heizung_pid_ventilstellung"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sonoff_snzb_02d_luftfeuchtigkeit"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sonoff_snzb_02d_temperatur"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sonoff_snzb_02d_luftfeuchtigkeit_3"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sonoff_snzb_02d_temperatur_3"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.kuche_temperatur_luftfeuchtigkeit"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.kuche_temperatur_temperatur"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.flur_eg_temperatur_luftfeuchtigkeit"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.flur_eg_temperatur_temperatur"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.aussentemperatur_luftfeuchtigkeit"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.aussentemperatur_temperatur"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.hauswitschaftsraum_luftfeuchtigkeit"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.hauswitschaftsraum_temperatur"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Einkaufen",
+              "heading_style": "title"
+            },
+            {
+              "type": "tile",
+              "entity": "todo.bring_einkaufsliste",
+              "vertical": false,
+              "features_position": "bottom",
+              "visibility": [
+                {
+                  "condition": "user",
+                  "users": [
+                    "f2ec7e1368ce49098e6d7a8c2e6b75c1",
+                    "ebe3d27e1aba4a5d9c64a2d85e4e1e6e",
+                    "0047dbefca374fc183d7c738b6003555"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Internetauslastung",
+              "heading_style": "title"
+            },
+            {
+              "type": "gauge",
+              "entity": "sensor.pfsense_lanz_interface_0_wan_inbytes_kilobytes_per_second",
+              "max": 125000,
+              "needle": false,
+              "severity": {
+                "green": 1,
+                "yellow": 80000,
+                "red": 100000
+              },
+              "name": "WAN Download"
+            },
+            {
+              "type": "gauge",
+              "entity": "sensor.pfsense_lanz_interface_0_wan_outbytes_kilobytes_per_second",
+              "max": 125000,
+              "needle": false,
+              "severity": {
+                "green": 1,
+                "yellow": 80000,
+                "red": 100000
+              },
+              "name": "WAN Upload"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "tile",
+              "grid_options": {
+                "columns": 9,
+                "rows": 5
+              },
+              "entity": "sensor.diefreezwebs",
+              "show_entity_picture": true,
+              "hide_state": false,
+              "state_content": [
+                "viewers",
+                "last_updated",
+                "followers",
+                "game",
+                "title"
+              ],
+              "vertical": true,
+              "features_position": "bottom"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Pv ost garten"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.shellyplugsg3_e4b063e4e6ac_energie"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.shellyplugsg3_e4b063e4e6ac_energieeinspeisung"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.shellyplugsg3_e4b063e4e6ac_leistung"
+            }
+          ]
+        },
+        {
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Verlauf"
+            },
+            {
+              "title": "Verlauf",
+              "type": "history-graph",
+              "hours_to_show": 1,
+              "entities": [
+                "sensor.shellyplugsg3_e4b063e4e6ac_leistung"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "17Track"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.17track_abgelaufen"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.17track_bereit_zur_abholung"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.17track_nicht_gefunden"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.17track_nicht_zugestellt"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.17track_unterwegs"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.17track_warnmeldung"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.17track_zugestellt"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Scheinwerfer Ost"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.scheinwerfer_ost"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Terassenlicht decke"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.terassenlicht_decke"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Navimow i105"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.navimow_i105_akku"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Polestar 4 (LAU A 470E)"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_air_quality_index"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_any_door_open"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_at_charge_location"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_available"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_average_consumption"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_battery_level"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_charger_connection"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_charging"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_charging_current"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_charging_power"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_charging_status"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_charging_voltage"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_climate_active"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_climate_running_status"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_connected"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_days_to_service"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_distance_to_service"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_front_left_door"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_front_left_tyre_pressure"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_front_left_window"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_front_right_door"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_front_right_tyre_pressure"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_front_right_window"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_hood"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_light_failure"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_locked"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_low_voltage_battery"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_odometer"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_outside_temperature"
+            },
+            {
+              "type": "tile",
+              "entity": "calendar.polestar_4_lau_a_470e_parking_climate_timer_1",
+              "visibility": [
+                {
+                  "condition": "user",
+                  "users": [
+                    "f2ec7e1368ce49098e6d7a8c2e6b75c1",
+                    "ebe3d27e1aba4a5d9c64a2d85e4e1e6e",
+                    "0047dbefca374fc183d7c738b6003555"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "calendar.polestar_4_lau_a_470e_parking_climate_timer_2",
+              "visibility": [
+                {
+                  "condition": "user",
+                  "users": [
+                    "f2ec7e1368ce49098e6d7a8c2e6b75c1",
+                    "ebe3d27e1aba4a5d9c64a2d85e4e1e6e",
+                    "0047dbefca374fc183d7c738b6003555"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "calendar.polestar_4_lau_a_470e_parking_climate_timer_3",
+              "visibility": [
+                {
+                  "condition": "user",
+                  "users": [
+                    "f2ec7e1368ce49098e6d7a8c2e6b75c1",
+                    "ebe3d27e1aba4a5d9c64a2d85e4e1e6e",
+                    "0047dbefca374fc183d7c738b6003555"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_plugged_in"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_pm2_5"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_pre_cleaning_running"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_range"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_rear_left_door"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_rear_left_tyre_pressure"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_rear_left_window"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_rear_right_door"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_rear_right_tyre_pressure"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_rear_right_window"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_service_required"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_service_warning"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_software_version"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_sunroof"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_tailgate"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_tank_lid"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_time_to_full_charge"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_trip_meter_auto"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.polestar_4_lau_a_470e_trip_meter_manual"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.polestar_4_lau_a_470e_tyre_warning"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Küche presänz"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.kuche_presanz_belegung"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.kuche_presanz_bewegungsdistanz"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.kuche_presanz"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Ventil"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.ventil"
+            }
+          ]
+        }
+      ],
+      "cards": [],
+      "badges": [
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.waschmaschine_verbleibende_zeit",
+          "name": "Waschmaschine Restzeit"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.trockner_verbleibende_zeit",
+          "name": "Trockner Restzeit"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.geschirrspuler_programm_endzeit",
+          "name": "Spülmaschine"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.strom_eg_leistung",
+          "name": "Strom EG"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.stromverbrauch_og_leistung",
+          "show_entity_picture": true,
+          "name": "Strom OG"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.aussentemperatur_temperatur",
+          "name": "Außentemperatur"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.pfsense_lanz_gateway_wg0_if_delay",
+          "name": "WG Ping"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.pfsense_lanz_gateway_wg0_if_loss",
+          "name": "WG Loss"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.pfsense_lanz_gateway_wg0_if_status",
+          "name": "WG Status"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.pfsense_lanz_gateway_wan_pppoe_status",
+          "name": "WAN Status"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.pfsense_lanz_gateway_wan_pppoe_loss",
+          "name": "WAN Loss"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.pfsense_lanz_gateway_wan_pppoe_delay",
+          "name": "WAN Ping"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.pfsense_lanz_gateway_lte_8_dhcp_delay",
+          "name": "LTE Ping"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.pfsense_lanz_gateway_lte_8_dhcp_loss",
+          "name": "LTE Loss"
+        },
+        {
+          "type": "entity",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true,
+          "entity": "sensor.pfsense_lanz_gateway_lte_8_dhcp_status",
+          "name": "LTE Status"
+        },
+        {
+          "type": "entity",
+          "entity": "sensor.daniel_eschenlohr_glucose_level"
+        }
+      ]
+    },
+    {
+      "title": "OG",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "picture",
+              "type": "area",
+              "area": "buro",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "navigation_path": "/dashboard-og/buro"
+            },
+            {
+              "camera_view": "live",
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "camera",
+              "type": "area",
+              "area": "schlafzimmer",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-og/schlafzimmer"
+              }
+            },
+            {
+              "camera_view": "auto",
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "camera",
+              "type": "area",
+              "area": "kinderzimmer",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-og/kinderzimmer"
+              }
+            },
+            {
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "picture",
+              "type": "area",
+              "area": "og_bad",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "navigation_path": "/dashboard-og/og-bad"
+            },
+            {
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "picture",
+              "type": "area",
+              "area": "sauna",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "navigation_path": "/dashboard-og/sauna"
+            },
+            {
+              "camera_view": "live",
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "camera",
+              "type": "area",
+              "area": "og_flur",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-og/og-flur"
+              }
+            }
+          ]
+        }
+      ],
+      "type": "sections",
+      "max_columns": 4,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "EG",
+      "path": "eg",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "picture",
+              "type": "area",
+              "area": "eg_bad",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "navigation_path": "/dashboard-og/eg-bad"
+            },
+            {
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "picture",
+              "type": "area",
+              "area": "hauswirtschaftsraum",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "navigation_path": "/dashboard-og/hwr"
+            },
+            {
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "picture",
+              "type": "area",
+              "area": "kuche",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "navigation_path": "/dashboard-og/kuche"
+            },
+            {
+              "camera_view": "live",
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "camera",
+              "type": "area",
+              "area": "wohnzimmer",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-og/wohnzimmer"
+              }
+            },
+            {
+              "alert_classes": [
+                "motion",
+                "moisture"
+              ],
+              "sensor_classes": [
+                "temperature",
+                "humidity"
+              ],
+              "display_type": "picture",
+              "type": "area",
+              "features_position": "bottom",
+              "color": "",
+              "vertical": false,
+              "area": "eg_flur",
+              "navigation_path": "/dashboard-og/eg-flur"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sections",
+      "path": "buro",
+      "title": "Büro",
+      "cards": [],
+      "badges": [],
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.weihnachten_buro",
+              "icon": "mdi:pine-tree",
+              "show_state": true
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.shellyblutrv_f844772090fd"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.sbtr_eu90fd_90fd_temperature_2",
+              "detail": 1,
+              "unit": "C°"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.burolicht",
+              "show_state": true
+            }
+          ]
+        }
+      ],
+      "max_columns": 4,
+      "subview": true
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Schlafzimmer ",
+      "path": "schlafzimmer",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "light",
+              "entity": "light.schlafzimmer_licht"
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.shellyblutrv_f844772ca365"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.sbtr_eua365_a365_temperature_2",
+              "detail": 1
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Wecker"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.wecker"
+            },
+            {
+              "type": "tile",
+              "entity": "light.wecker"
+            }
+          ]
+        }
+      ],
+      "subview": true,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "OG Bad",
+      "path": "og-bad",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.shellyblutrv_f844772c36fd"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.sbtr_eu36fd_36fd_temperature_2",
+              "detail": 1
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            }
+          ]
+        }
+      ],
+      "subview": true,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Og Flur",
+      "path": "og-flur",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.shellyblutrv_f844772c4513"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.sbtr_eu4513_4513_temperature_2",
+              "detail": 1
+            },
+            {
+              "type": "tile",
+              "entity": "vacuum.wallee"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.flur_og_licht"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.treppe_licht"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Treppe"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.treppe_licht"
+            },
+            {
+              "type": "tile",
+              "entity": "timer.treppenlicht"
+            },
+            {
+              "type": "custom:petkit-device",
+              "device_id": "5d05ef351a047f61b092b84322735f03"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Flur OG"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.og_flur_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.treppe_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.flur_og_bewegungsmelder_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.flur_og_licht"
+            },
+            {
+              "type": "tile",
+              "entity": "button.shellywalldisplay_00a90b80e530_bildschirm_ausschalten"
+            },
+            {
+              "type": "tile",
+              "entity": "button.shellywalldisplay_00a90b80e530_bildschirm_einschalten"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "input_boolean.flutlicht_og_bewegungsmelderschaltung"
+            },
+            {
+              "type": "tile",
+              "entity": "timer.flurlicht_og"
+            }
+          ]
+        }
+      ],
+      "subview": true,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Kinderzimmer",
+      "path": "kinderzimmer",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.shellyblutrv_f844770521bf"
+            },
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "light",
+              "entity": "light.kinderzimmer_licht"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.streamlicht"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "light.wled"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Streamingsetup"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.streamingsetup"
+            }
+          ]
+        }
+      ],
+      "subview": true,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Sauna",
+      "path": "sauna",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.shellyblutrv_f8447705cec4"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.sbtr_eucec4_cec4_temperature_2",
+              "detail": 1
+            }
+          ]
+        }
+      ],
+      "subview": true,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Hauswirtschaftsraum",
+      "path": "hwr",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Waschmaschine"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_1_spulgang"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_2_spulgange"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_3_spulgange"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_acquaplus"
+            },
+            {
+              "type": "tile",
+              "entity": "select.waschmaschine_dampfstufe"
+            },
+            {
+              "type": "tile",
+              "entity": "number.waschmaschine_einschaltverzogerung"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_gute_nacht"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_hygiene_plus"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_knitterschutz"
+            },
+            {
+              "type": "tile",
+              "entity": "number.waschmaschine_lang"
+            },
+            {
+              "type": "tile",
+              "entity": "select.waschmaschine_programm"
+            },
+            {
+              "type": "tile",
+              "entity": "select.waschmaschine_schleudern"
+            },
+            {
+              "type": "tile",
+              "entity": "select.waschmaschine_temperatur"
+            },
+            {
+              "type": "tile",
+              "entity": "select.waschmaschine_verschmutzungsgrad"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.waschmaschine_vorspulen"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Trockner"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.trockner_anhalten"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.trockner_trockner"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Trockner"
+            },
+            {
+              "type": "tile",
+              "entity": "number.trockner_einschaltverzogerung"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.trockner_knitterschutz"
+            },
+            {
+              "type": "tile",
+              "entity": "select.trockner_programm"
+            },
+            {
+              "type": "tile",
+              "entity": "select.trockner_trocknungsdauer"
+            },
+            {
+              "type": "tile",
+              "entity": "number.trockner_trocknungsdauer"
+            },
+            {
+              "type": "tile",
+              "entity": "select.trockner_trocknungsstufe"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "sensor.shopping_list_with_grocy_product_v2_44",
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "grocy.consume_product_from_stock",
+                "target": {},
+                "data": {
+                  "spoiled": false,
+                  "allow_subproduct_substitution": false,
+                  "transaction_type": "CONSUME",
+                  "product_id": "44",
+                  "amount": 1
+                }
+              },
+              "show_state": true,
+              "icon": "mdi:dishwasher",
+              "hold_action": {
+                "action": "perform-action",
+                "perform_action": "grocy.add_product_to_stock",
+                "target": {},
+                "data": {
+                  "amount": 1,
+                  "product_id": "44"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Navimow i105"
+            },
+            {
+              "type": "tile",
+              "entity": "lawn_mower.navimow_i105"
+            }
+          ]
+        }
+      ],
+      "cards": [],
+      "subview": true
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Smartspeaker",
+      "path": "smartspeaker",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.daniels_echo_dot_max"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.schlafzimmer_tv"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.daniels_echo_pop"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.hw_treppenhaus"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.schlafzimmer"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.uberall"
+            }
+          ]
+        }
+      ],
+      "subview": true,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Wohnzimmer",
+      "path": "wohnzimmer",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.shellyhtg3_8cbfeaa5466c_temperature",
+              "detail": 1
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.wohnzimmer_pid_output",
+              "detail": 2
+            },
+            {
+              "type": "gauge",
+              "entity": "number.wohnzimmer_1_ventilstellung",
+              "grid_options": {
+                "columns": 3,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "gauge",
+              "entity": "number.wohnzimmer_2_ventilstellung",
+              "grid_options": {
+                "columns": 3,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "gauge",
+              "entity": "number.wohnzimmer_3_ventilstellung",
+              "grid_options": {
+                "columns": 3,
+                "rows": "auto"
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "number.wohnzimmer_setpoint",
+              "vertical": false,
+              "features": [
+                {
+                  "style": "slider",
+                  "type": "numeric-input"
+                }
+              ],
+              "features_position": "inline"
+            },
+            {
+              "type": "custom:mini-graph-card",
+              "name": "SERVER",
+              "icon": "mdi:server",
+              "entities": [
+                {
+                  "entity": "sensor.wohnzimmer_pid_output",
+                  "name": "PID",
+                  "y_axis": "secondary"
+                },
+                "sensor.shellyhtg3_8cbfeaa5466c_temperature",
+                "number.wohnzimmer_setpoint"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.wohnzimmer_fenster"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.shelly1pmminig4_7c2c677afaf4"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.wohnzimmer_esstisch"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "light.wohnzimmer_sofa"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "custom:petkit-device",
+              "device_id": "f81623a9afd2bd0019a08f2ff164d298",
+              "features": [
+                "cute_lil_kitty"
+              ]
+            },
+            {
+              "type": "custom:petkit-device",
+              "device_id": "952f6ffda9a8e23b2a4f9f0b28966ab7",
+              "features": [
+                "cute_lil_kitty"
+              ]
+            }
+          ]
+        }
+      ],
+      "subview": true,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Küche",
+      "path": "kuche",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.heizung_kuche"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.kuche_temperatur_temperatur",
+              "detail": 1
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.kuche_temperatur_luftfeuchtigkeit",
+              "detail": 1
+            },
+            {
+              "type": "gauge",
+              "entity": "number.heizung_kuche_ventilstellung"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.kuche_pid_output",
+              "detail": 1
+            },
+            {
+              "type": "tile",
+              "entity": "number.kuche_setpoint",
+              "vertical": false,
+              "features_position": "inline",
+              "features": [
+                {
+                  "type": "numeric-input",
+                  "style": "buttons"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Spülmaschine"
+            },
+            {
+              "type": "tile",
+              "entity": "select.geschirrspuler_aktives_programm"
+            },
+            {
+              "type": "tile",
+              "entity": "select.geschirrspuler_ausgewahltes_programm"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.geschirrspuler_einschalter"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.geschirrspuler_extra_trocken"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.geschirrspuler_halbe_beladung"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.geschirrspuler_hygiene"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.geschirrspuler_intensivzone"
+            },
+            {
+              "type": "tile",
+              "entity": "button.geschirrspuler_programm_stoppen"
+            },
+            {
+              "type": "tile",
+              "entity": "number.geschirrspuler_start_in_relativ"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.geschirrspuler_stille_auf_abruf"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.geschirrspuler_vario_speed"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.licht_kuchenschrank"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.kuchenlicht"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Pflanztower"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.shellyplugsg3_e4b063e4f0f0"
+            }
+          ]
+        }
+      ],
+      "subview": true,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "EG Bad",
+      "path": "eg-bad",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.heizung_eg_bad"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.bthome_sensor_f8a9_temperatur",
+              "detail": 1
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.bthome_sensor_f8a9_luftfeuchtigkeit",
+              "detail": 1
+            },
+            {
+              "type": "gauge",
+              "entity": "number.heizung_eg_bad_ventilstellung"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.bad_eg_pid_output",
+              "detail": 1
+            },
+            {
+              "type": "tile",
+              "entity": "number.bad_eg_setpoint",
+              "vertical": false,
+              "features_position": "inline",
+              "features": [
+                {
+                  "type": "numeric-input",
+                  "style": "buttons"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Badlicht eg"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.badlicht_eg"
+            }
+          ]
+        }
+      ],
+      "dense_section_placement": false,
+      "subview": true,
+      "cards": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "EG Flur",
+      "path": "eg-flur",
+      "subview": true,
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.eg_eingang_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.eg_flur_wanddisplay"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.eg_terasseneingang_motion",
+              "vertical": false,
+              "features_position": "bottom"
+            },
+            {
+              "type": "tile",
+              "entity": "button.eg_flur_wanddisplay_bildschirm_ausschalten"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.eg_kuchentur_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "button.eg_flur_wanddisplay_bildschirm_einschalten"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.eg_flurlicht_power"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.eg_flurlicht"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "input_boolean.flutlicht_bewegungsmelderschaltung"
+            },
+            {
+              "type": "tile",
+              "entity": "timer.flurlicht"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "thermostat",
+              "entity": "climate.heizung_flur_eg"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.flur_eg_temperatur_temperatur",
+              "detail": 1
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.flur_eg_temperatur_luftfeuchtigkeit",
+              "detail": 1
+            },
+            {
+              "type": "gauge",
+              "entity": "number.heizung_flur_eg_ventilstellung"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.flur_eg_pid_output",
+              "detail": 1
+            },
+            {
+              "type": "tile",
+              "entity": "number.flur_eg_setpoint",
+              "vertical": false,
+              "features": [
+                {
+                  "type": "numeric-input",
+                  "style": "buttons"
+                }
+              ],
+              "features_position": "inline"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.flur_eg_temperatur_luftfeuchtigkeit"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.flur_eg_temperatur_temperatur"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.eingangsture_fenster"
+            }
+          ]
+        }
+      ],
+      "badges": []
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Medien",
+      "path": "medien",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.schlafzimmer"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.hw_treppenhaus"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.schlafzimmer_dot"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.daniels_echo_pop"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.uberall"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "media-control",
+              "entity": "media_player.spotify_freezweb"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "4"
+            },
+            {
+              "type": "tile",
+              "entity": "media_player.daniels_echo_pop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Haustechnik",
+      "path": "haustechnik",
+      "sections": [
+        {
+          "type": "grid",
+          "_freezweb_marker": "hoftor_status_und_kameraauswertung",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Hoftor",
+              "heading_style": "title"
+            },
+            {
+              "type": "vertical-stack",
+              "cards": [
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.g3_bullet_high_resolution_channel_4",
+                  "name": "Hoftor - Livebild",
+                  "camera_view": "live",
+                  "show_state": false,
+                  "show_name": true
+                },
+                {
+                  "type": "entities",
+                  "title": "Hoftor - Zustand und lokale Bildauswertung",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "sensor.heizung_hauptsteuerung_tor_status",
+                      "name": "Virtueller Torzustand"
+                    },
+                    {
+                      "entity": "sensor.hoftor_kameraauswertung_hoftor_kamera_position",
+                      "name": "Letzte bestätigte Kameraposition"
+                    },
+                    {
+                      "entity": "sensor.hoftor_kameraauswertung_hoftor_kamera_auswertungsgrund",
+                      "name": "Auswertung"
+                    },
+                    {
+                      "entity": "sensor.hoftor_kameraauswertung_hoftor_kamera_abstand_offen",
+                      "name": "Abstand Referenz offen"
+                    },
+                    {
+                      "entity": "sensor.hoftor_kameraauswertung_hoftor_kamera_abstand_geschlossen",
+                      "name": "Abstand Referenz geschlossen"
+                    },
+                    {
+                      "entity": "sensor.hoftor_kameraauswertung_hoftor_kamera_referenzabstand",
+                      "name": "Trennung der Referenzbilder"
+                    },
+                    {
+                      "entity": "sensor.hoftor_kameraauswertung_hoftor_kamera_ausgewertete_bilder",
+                      "name": "Ausgewertete Bilder"
+                    },
+                    {
+                      "entity": "sensor.hoftor_kameraauswertung_hoftor_kamera_verworfene_bilder",
+                      "name": "Verworfene Bilder"
+                    },
+                    {
+                      "entity": "sensor.hoftor_kameraauswertung_hoftor_kamera_letzte_pruefung",
+                      "name": "Letzte lokale Prüfung"
+                    },
+                    {
+                      "entity": "binary_sensor.g3_bullet_bewegung_4",
+                      "name": "Bewegung im Kamerabild"
+                    },
+                    {
+                      "entity": "binary_sensor.hoftor_kameraauswertung_hoftor_schliesswunsch_ausstehend",
+                      "name": "Schließen vorgemerkt"
+                    },
+                    {
+                      "entity": "binary_sensor.g3_bullet_ist_dunkel_4",
+                      "name": "Kamerabild dunkel"
+                    }
+                  ]
+                },
+                {
+                  "type": "horizontal-stack",
+                  "cards": [
+                    {
+                      "type": "button",
+                      "entity": "button.heizung_hauptsteuerung_tor_oeffnen_ganz",
+                      "name": "Ganz öffnen",
+                      "icon": "mdi:gate-open",
+                      "show_state": false,
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "button.press",
+                        "target": {
+                          "entity_id": "button.heizung_hauptsteuerung_tor_oeffnen_ganz"
+                        },
+                        "confirmation": {
+                          "text": "Hoftor ganz öffnen? Die Kamera prüft vorher die Position."
+                        }
+                      },
+                      "hold_action": {
+                        "action": "more-info"
+                      }
+                    },
+                    {
+                      "type": "button",
+                      "entity": "button.heizung_hauptsteuerung_tor_schliessen",
+                      "name": "Schließen",
+                      "icon": "mdi:gate",
+                      "show_state": false,
+                      "tap_action": {
+                        "action": "perform-action",
+                        "perform_action": "button.press",
+                        "target": {
+                          "entity_id": "button.heizung_hauptsteuerung_tor_schliessen"
+                        },
+                        "confirmation": {
+                          "text": "Hoftor schließen? Die Kamera prüft vorher die Position."
+                        }
+                      },
+                      "hold_action": {
+                        "action": "more-info"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Keller",
+              "heading_style": "title"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.umwalzpumpe_warmwasser"
+            },
+            {
+              "type": "tile",
+              "entity": "automation.umwaelzpumpe_ausschalten_nach_ablauf"
+            },
+            {
+              "type": "tile",
+              "entity": "automation.umwaelzpumpe_einschalten_bei_bewegung"
+            },
+            {
+              "type": "tile",
+              "entity": "timer.umwaelzpumpe_bad"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.umwalzpumpe_warmwasser_leistung"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.hauswasserwerk_ug"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.wasserverbrauch_pumpe_wasserdurchfluss"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.wasserverbrauch_pumpe_wasserverbrauch_gesamt"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pool_pool_temperatur"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Heizung",
+              "heading_style": "title"
+            },
+            {
+              "type": "picture-elements",
+              "elements": [
+                {
+                  "type": "state-label",
+                  "style": {
+                    "left": "6%",
+                    "top": "50%"
+                  },
+                  "entity": "sensor.tasmota_ds18b20_temperature"
+                },
+                {
+                  "type": "state-label",
+                  "style": {
+                    "left": "57%",
+                    "top": "17%"
+                  },
+                  "entity": "sensor.fussbodenheizung_eg_temperature"
+                },
+                {
+                  "type": "state-label",
+                  "style": {
+                    "left": "87%",
+                    "top": "57%"
+                  },
+                  "entity": "switch.umwalzpumpe_warmwasser"
+                },
+                {
+                  "type": "state-label",
+                  "entity": "sensor.heizung_keller_vorlauf_heizung",
+                  "style": {
+                    "left": "52%",
+                    "top": "85%"
+                  }
+                },
+                {
+                  "type": "state-label",
+                  "entity": "sensor.heizung_keller_ruecklauf_heizung",
+                  "style": {
+                    "left": "52%",
+                    "top": "80%"
+                  }
+                },
+                {
+                  "type": "state-label",
+                  "entity": "sensor.heizung_keller_vorlauf_fussbodenheizung",
+                  "style": {
+                    "left": "56%",
+                    "top": "45%",
+                    "transform": "translate(-50%, -50%) rotate(-90deg)",
+                    "transform-origin": "center"
+                  }
+                },
+                {
+                  "type": "state-label",
+                  "entity": "sensor.heizung_keller_ruecklauf_fussbodenheizung",
+                  "style": {
+                    "left": "62%",
+                    "top": "45%",
+                    "transform": "translate(-50%, -50%) rotate(-90deg)",
+                    "transform-origin": "center"
+                  }
+                },
+                {
+                  "type": "state-label",
+                  "entity": "sensor.heizung_keller_vorlauf_heizkorper",
+                  "style": {
+                    "left": "68%",
+                    "top": "45%",
+                    "transform": "translate(-50%, -50%) rotate(-90deg)",
+                    "transform-origin": "center"
+                  }
+                },
+                {
+                  "type": "state-label",
+                  "entity": "sensor.heizung_keller_ruecklauf_heizkorper",
+                  "style": {
+                    "left": "74%",
+                    "top": "45%",
+                    "transform": "translate(-50%, -50%) rotate(-90deg)",
+                    "transform-origin": "center"
+                  }
+                },
+                {
+                  "type": "state-label",
+                  "entity": "sensor.heizung_keller_kaltwasser",
+                  "style": {
+                    "left": "87%",
+                    "top": "45%",
+                    "transform": "translate(-50%, -50%) rotate(-90deg)",
+                    "transform-origin": "center"
+                  }
+                },
+                {
+                  "type": "state-label",
+                  "entity": "sensor.heizung_keller_vorlauf_warmwasser",
+                  "style": {
+                    "left": "96%",
+                    "top": "45%",
+                    "transform": "translate(-50%, -50%) rotate(-90deg)",
+                    "transform-origin": "center"
+                  }
+                },
+                {
+                  "type": "state-label",
+                  "entity": "sensor.heizung_keller_ruecklauf_warmwasser",
+                  "style": {
+                    "left": "91%",
+                    "top": "45%",
+                    "transform": "translate(-50%, -50%) rotate(-90deg)",
+                    "transform-origin": "center"
+                  }
+                }
+              ],
+              "image": {
+                "media_content_id": "https://demo.home-assistant.io/stub_config/floorplan.png"
+              },
+              "dark_mode_image": {
+                "media_content_id": "media-source://image_upload/bfe98b5e1d2278c13275070563ec8c03",
+                "media_content_type": "image/png",
+                "metadata": {
+                  "title": "Generisches Netzwerkdiagramm.png",
+                  "thumbnail": "/api/image/serve/bfe98b5e1d2278c13275070563ec8c03/256x256",
+                  "media_class": "image",
+                  "navigateIds": [
+                    {},
+                    {
+                      "media_content_type": "app",
+                      "media_content_id": "media-source://image_upload"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Hezungstemperaturen",
+              "heading_style": "title"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.tasmota_ds18b20_temperature",
+              "detail": 2,
+              "unit": "°C",
+              "limits": {
+                "max": 70,
+                "min": 0
+              }
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.fussbodenheizung_eg_temperature",
+              "detail": 1,
+              "unit": "°C"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.heizung_keller_ruecklauf_heizung",
+              "detail": 2,
+              "unit": "°C"
+            },
+            {
+              "graph": "line",
+              "type": "sensor",
+              "entity": "sensor.heizung_keller_vorlauf_heizung",
+              "detail": 2,
+              "unit": "°C"
+            },
+            {
+              "chart_type": "line",
+              "period": "hour",
+              "type": "statistics-graph",
+              "entities": [
+                "sensor.heizung_keller_kaltwasser",
+                "sensor.heizung_keller_ruecklauf_fussbodenheizung",
+                "sensor.heizung_keller_ruecklauf_heizkorper",
+                "sensor.heizung_keller_ruecklauf_heizung",
+                "sensor.heizung_keller_ruecklauf_warmwasser",
+                "sensor.heizung_keller_vorlauf_fussbodenheizung",
+                "sensor.heizung_keller_vorlauf_heizkorper",
+                "sensor.heizung_keller_vorlauf_heizung",
+                "sensor.heizung_keller_vorlauf_warmwasser"
+              ],
+              "stat_types": [
+                "mean"
+              ],
+              "title": "Heizung Keller",
+              "min_y_axis": 0,
+              "max_y_axis": 60
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Galaxy Watch8 Classic (1T0Z)"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.galaxy_watch8_classic_1t0z_battery_level"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.galaxy_watch8_classic_1t0z_battery_state"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.galaxy_watch8_classic_1t0z_charger_type"
+            },
+            {
+              "type": "tile",
+              "entity": "device_tracker.galaxy_watch8_classic_1t0z"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "SM-F966B"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_battery_level"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_battery_state"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_charger_type"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_data_network_type_sim_1"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_mobile_rx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_mobile_tx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_network_type"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_public_ip_address"
+            },
+            {
+              "type": "tile",
+              "entity": "device_tracker.sm_f966b"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_total_rx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_total_tx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.sm_f966b_wi_fi_bssid"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Nuki Haustüre"
+            },
+            {
+              "type": "tile",
+              "entity": "lock.nuki_359651cd"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "UPS"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.ups_ac_power"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_alarms_present"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_battery_charge"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_battery_status"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_battery_temperature"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_battery_voltage"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_bypass_frequency"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_bypass_line_count"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_input_frequency"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_input_line_count"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_input_voltage"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.ups_on_battery"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.ups_on_bypass"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_output_frequency"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_output_line_count"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_output_load"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_output_source"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_runtime_remaining"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ups_seconds_on_battery"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Ventil"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ventil_endzeit_der_bewasserung"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ventil_letzte_bewasserungsdauer"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ventil_sofortiger_bedarf"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ventil_startzeit_der_bewasserung"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.ventil_summe_verbraucht"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Pixel 10 Pro"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_app_rx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_app_tx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_battery_cycle_count"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_battery_health"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_battery_level"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_battery_power"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_battery_state"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_battery_temperature"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_beacon_monitor"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_ble_transmitter"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_bluetooth_state"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_charger_type"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_data_network_type_sim_1"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_device_locked"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_device_secure"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_do_not_disturb_sensor"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_hotspot_state"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_interactive"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_ipv6_addresses"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_is_charging"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_keyguard_locked"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_keyguard_secure"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_last_reboot"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_mobile_data"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_mobile_data_roaming"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_mobile_rx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_mobile_tx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_network_type"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_nfc_state"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_os_version"
+            },
+            {
+              "type": "tile",
+              "entity": "device_tracker.pixel_10_pro"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_power_save"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_proximity_sensor"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_public_ip_address"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_remaining_charge_time"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_security_patch"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_signal_strength_sim_1"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_sim_1"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_total_rx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_total_tx_gb"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_volume_level_accessibility"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_volume_level_alarm"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_volume_level_call"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_volume_level_dtmf"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_volume_level_music"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_volume_level_notification"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_volume_level_ringer"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_volume_level_system"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_wi_fi_bssid"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_wi_fi_connection"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_wi_fi_frequency"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_wi_fi_ip_address"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_wi_fi_link_speed"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.pixel_10_pro_wi_fi_signal_strength"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.pixel_10_pro_wi_fi_state"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Weihnachten",
+      "path": "weihnachten",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.weihnachten_buro"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.weihnachten_kinderzimmer"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.shellyplugsg3_28372f36e920"
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "entity": "switch.weihnachten_zaun"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "tile",
+              "entity": "automation.sonnenaufgang"
+            },
+            {
+              "type": "tile",
+              "entity": "automation.sonnenuntergang"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Bewegungsmelder",
+      "path": "bewegungsmelder",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.flur_og_bewegungsmelder_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.og_flur_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.og_bad_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.treppe_motion"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Neuer Abschnitt"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.eg_terasseneingang_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.eg_kuchentur_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.eg_bad_motion"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.eg_eingang_motion"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "Heizung",
+      "path": "heizung",
+      "cards": [
+        {
+          "type": "picture-elements",
+          "elements": [
+            {
+              "type": "state-label",
+              "style": {
+                "left": "6%",
+                "top": "50%"
+              },
+              "entity": "sensor.tasmota_ds18b20_temperature"
+            },
+            {
+              "type": "state-label",
+              "style": {
+                "left": "57%",
+                "top": "17%"
+              },
+              "entity": "sensor.fussbodenheizung_eg_temperature"
+            },
+            {
+              "type": "state-label",
+              "style": {
+                "left": "87%",
+                "top": "57%"
+              },
+              "entity": "switch.umwalzpumpe_warmwasser"
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizung_keller_vorlauf_heizung",
+              "style": {
+                "left": "52%",
+                "top": "85%"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizung_keller_ruecklauf_heizung",
+              "style": {
+                "left": "52%",
+                "top": "80%"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizung_keller_vorlauf_fussbodenheizung",
+              "style": {
+                "left": "56%",
+                "top": "45%",
+                "transform": "translate(-50%, -50%) rotate(-90deg)",
+                "transform-origin": "center"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizung_keller_ruecklauf_fussbodenheizung",
+              "style": {
+                "left": "62%",
+                "top": "45%",
+                "transform": "translate(-50%, -50%) rotate(-90deg)",
+                "transform-origin": "center"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizung_keller_vorlauf_heizkorper",
+              "style": {
+                "left": "68%",
+                "top": "45%",
+                "transform": "translate(-50%, -50%) rotate(-90deg)",
+                "transform-origin": "center"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizung_keller_ruecklauf_heizkorper",
+              "style": {
+                "left": "74%",
+                "top": "45%",
+                "transform": "translate(-50%, -50%) rotate(-90deg)",
+                "transform-origin": "center"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizung_keller_kaltwasser",
+              "style": {
+                "left": "87%",
+                "top": "45%",
+                "transform": "translate(-50%, -50%) rotate(-90deg)",
+                "transform-origin": "center"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizung_keller_vorlauf_warmwasser",
+              "style": {
+                "left": "96%",
+                "top": "45%",
+                "transform": "translate(-50%, -50%) rotate(-90deg)",
+                "transform-origin": "center"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizung_keller_ruecklauf_warmwasser",
+              "style": {
+                "left": "91%",
+                "top": "45%",
+                "transform": "translate(-50%, -50%) rotate(-90deg)",
+                "transform-origin": "center"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizanforderung_eg_prozent",
+              "prefix": "Bedarf EG: ",
+              "suffix": " %",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "style": {
+                "left": "8%",
+                "top": "6%",
+                "font-size": "20px",
+                "font-weight": "bold",
+                "color": "white",
+                "background-color": "rgba(220,120,0,0.85)",
+                "padding": "4px 10px",
+                "border-radius": "6px",
+                "box-shadow": "0 2px 6px rgba(0,0,0,0.4)"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "binary_sensor.umwaelzpumpe_eg",
+              "prefix": "Pumpe EG: ",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "style": {
+                "left": "8%",
+                "top": "14%",
+                "font-size": "14px",
+                "font-weight": "bold",
+                "color": "white",
+                "background-color": "rgba(60,60,60,0.85)",
+                "padding": "3px 8px",
+                "border-radius": "6px"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "sensor.heizanforderung_og_prozent",
+              "prefix": "Bedarf OG: ",
+              "suffix": " %",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "style": {
+                "left": "8%",
+                "top": "23%",
+                "font-size": "20px",
+                "font-weight": "bold",
+                "color": "white",
+                "background-color": "rgba(80,140,200,0.85)",
+                "padding": "4px 10px",
+                "border-radius": "6px",
+                "box-shadow": "0 2px 6px rgba(0,0,0,0.4)"
+              }
+            },
+            {
+              "type": "state-label",
+              "entity": "binary_sensor.umwaelzpumpe_og",
+              "prefix": "Pumpe OG: ",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "style": {
+                "left": "8%",
+                "top": "31%",
+                "font-size": "14px",
+                "font-weight": "bold",
+                "color": "white",
+                "background-color": "rgba(60,60,60,0.85)",
+                "padding": "3px 8px",
+                "border-radius": "6px"
+              }
+            }
+          ],
+          "image": {
+            "media_content_id": "https://demo.home-assistant.io/stub_config/floorplan.png"
+          },
+          "dark_mode_image": {
+            "media_content_id": "media-source://image_upload/bfe98b5e1d2278c13275070563ec8c03",
+            "media_content_type": "image/png",
+            "metadata": {
+              "title": "Generisches Netzwerkdiagramm.png",
+              "thumbnail": "/api/image/serve/bfe98b5e1d2278c13275070563ec8c03/256x256",
+              "media_class": "image",
+              "navigateIds": [
+                {},
+                {
+                  "media_content_type": "app",
+                  "media_content_id": "media-source://image_upload"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "sections",
+      "max_columns": 4,
+      "title": "Garage",
+      "path": "garage",
+      "icon": "mdi:garage-variant",
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "tile",
+              "entity": "switch.garage_stadl_licht"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.stromverbrauch_scheunenit_leistung",
+              "features": [
+                {
+                  "type": "trend-graph"
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "switch.garten_hoflicht_heizung"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.garage_hoflicht_gemuse"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.garten_hoflicht_mull"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "_freezweb_marker": "hoflicht_bewegungsmelder_freigaben",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Hoflicht Bewegungsmelder",
+              "heading_style": "title"
+            },
+            {
+              "type": "entities",
+              "title": "Gemeinsame Hoflicht-Automatik",
+              "show_header_toggle": false,
+              "entities": [
+                {
+                  "entity": "input_boolean.hoflicht_bewegungsmelder_freigabe",
+                  "name": "Bewegungsmelder-Freigabe"
+                },
+                {
+                  "entity": "input_number.hoflicht_nachlauf_sollzeit",
+                  "name": "Nachlauf Sollzeit"
+                },
+                {
+                  "entity": "timer.hoflicht_bewegungsmelder_nachlauf",
+                  "name": "Nachlauf Restzeit"
+                },
+                {
+                  "entity": "automation.hoflicht_gemeinsame_bewegungsschaltung",
+                  "name": "Gemeinsame Bewegungsschaltung"
+                }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "switch.garten_hoflicht_mull",
+              "name": "Hoflicht Müll",
+              "icon": "mdi:light-flood-down"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.garten_hoflicht_mull_eingang_0",
+              "name": "Müll Bewegungsmelder",
+              "icon": "mdi:motion-sensor"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.garten_hoflicht_heizung",
+              "name": "Hoflicht Heizung",
+              "icon": "mdi:light-flood-down"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.garten_hoflicht_heizung_eingang_0",
+              "name": "Heizung Bewegungsmelder",
+              "icon": "mdi:motion-sensor"
+            },
+            {
+              "type": "tile",
+              "entity": "switch.garage_hoflicht_gemuse",
+              "name": "Hoflicht Gemüse",
+              "icon": "mdi:light-flood-down"
+            },
+            {
+              "type": "tile",
+              "entity": "binary_sensor.garage_hoflicht_gemuse_eingang_0",
+              "name": "Gemüse Bewegungsmelder",
+              "icon": "mdi:motion-sensor"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

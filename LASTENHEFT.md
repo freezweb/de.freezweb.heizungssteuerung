@@ -12,7 +12,7 @@ Visualisierung und Verlaufsdaten komplett in Home Assistant via MQTT-Discovery.
 Autarker Failsafe-Betrieb mit witterungsgefuhrter Heizkurve bei MQTT-/HA-Ausfall.
 Jeder Ausgang Hand/Auto schaltbar mit pro Kanal konfigurierbarem Hand-Timeout.
 
-Vorbereitet fur den Umbau auf 2x 16 kW Monoblock-Warmepumpe + separate
+Vorbereitet fur den Umbau auf 2x 18 kW Monoblock-Warmepumpe + separate
 Brauchwasser-WP + Brunnenkuhlung + Pool ganzjahrig 35 Grad + Klima-OG +
 Nebengebaude + Hoftor.
 
@@ -20,8 +20,10 @@ Nebengebaude + Hoftor.
 
 | Standort | Inhalt | Anbindung |
 |---|---|---|
-| Heizungsraum (separat) | Hauptsteuerung RevPi #1, Olbrenner (uebergangsweise), Warmwasserspeicher; spater 2x Monoblock-WP, Brauchwasser-WP, Pool-Hydraulik, Brunnenkuhlung-WT, Nebengebaude-Strang | direkte I/O |
-| Hauptkeller (~12 m entfernt) | Slave-RevPi #2 (spater), 2x 3-Wege-Mischer + Umwalzpumpen, 3 Strange: FBH-EG, Klimakreis-OG, Heizkorper-Backup OG; optional Gewaechshaus-Lufterhitzer als zusaetzlicher Niedertemperaturkreis | LAN/VLAN 25, Modbus-TCP |
+| Heizungsraum / VB-B | Hauptsteuerung RevPi #1, Oelbrenner uebergangsweise, Warmwasserspeicher, Pool-Hydraulik, Nebengebaeude und Zufuehrung Wohnhaus | direkte I/O und Modbus |
+| WP-/Gewaechshausbereich / VB-C | 2x 18-kW-Monoblock-WP und Zufuehrung zum Gewaechshausverteiler; Verbindung zu VB-B ueber ca. 22 m VL/RL | Modbus und dezentrale Pumpengruppen |
+| Hauptkeller / VB-A | 3 Mischer-Pumpengruppen: FBH-EG, Klimakreis-OG, Heizkoerper-Backup OG | LAN/VLAN 25, Modbus-TCP/RTU |
+| Gewaechshaus / VB-D | 5 getrennte Mischer-Pumpengruppen: 3 Pflanztische, Fussbodenheizung und Lufterhitzer; sechster Verteilerabgang Reserve | Modbus, dezentrale Pumpengruppen |
 | EG | Heizkreisverteiler FBH + Shelly-Funkventile (von HA gesteuert) | nur HA |
 | OG | Aktuell 6 Heizkorper mit Shelly-TRV -> spater 5 Klima-Innengerate (Kind, Buro, Schlaf, Bad, Flur) + Heizkorper-Backup | Modbus RTU |
 | Hoftor | 2 Antriebsausgange (ganz/halb) + 2 Endschalter + 1 Lichtschranke | Haupt-CPU |
@@ -110,7 +112,7 @@ zurueckfallen.
 
 ### 2.4 WP-Dimensionierungs-Empfehlung
 - 2x 11 kW war urspruenglich zu knapp gerechnet.
-- **Empfehlung: 2x 16 kW Monoblock** (gesamt 32 kW, Modulationsbereich typ. 5-16 kW/Stueck)
+- **Auswahl: 2x 18 kW Monoblock** (gesamt 36 kW nominal; Teillast und Parallelbetrieb nach realer Leistungskennlinie)
   - Damit immer mind. eine WP im Optimalbereich (5-8 kW) fuer Teillast
   - Bei Volllast beide parallel
   - Bei Abtauen einer WP uebernimmt die andere
@@ -176,10 +178,10 @@ nur an den 2 RTD-Kanaelen pro Modul bereit; die 4 AI sind Spannungs-/Stromeingae
 | Waveshare RS485-to-ETH | Modbus-Gateway WP-Bus | 1 | 50 EUR |
 | Waveshare RS485-to-ETH | Modbus-Gateway Klima-OG-Bus | 1 | 50 EUR |
 | Waveshare RS485-to-ETH | Modbus-Gateway BW-WP/Pool-/Filterperipherie | 1 | 50 EUR |
-| Dezentrale RS485-Pumpengruppen-Platine | je Mischerkreis: 3WV Auf/Zu, Pumpe, VL/RL-RTD, ESP32 OTA | 4+ inkl. optional Gewaechshaus | Eigenentwicklung |
+| Dezentrale RS485-Pumpengruppen-Platine | je Mischerkreis: 3WV Auf/Zu, Pumpe, VL/RL-RTD, ESP32 OTA | 14 | Eigenentwicklung |
 | Koppelrelais 24V -> 230V/16A | Pumpen, WP-Freigaben, Brunnen, Tor | ~20 | je 8-12 EUR |
 | Hutschienen-Netzteil 24V/5A | I/O-Versorgung Slave-Schrank | 1 | 40 EUR |
-| PT1000 Anlegefuehler | neue Sensoren erganzend | ~8 inkl. optional Gewaechshaus | je 15 EUR |
+| PT1000 Anlegefuehler | je Pumpengruppe VL/RL plus 4 Reserve | 32 | je 15 EUR |
 | Schaltschrank Slave | Hauptkeller | 1 | 200 EUR |
 | Endschalter Hoftor (mechanisch, NO) | Tor zu-Position | 2 | 30 EUR |
 | Lichtschranke Tor (Reflex, 24V) | Sicherheit Tor | 1 | 80 EUR |
@@ -211,8 +213,8 @@ Physische Klemmenlogik fuer die Hauptsteuerung:
 | DO02 | DO2.2 | Ladepumpe Brauchwasserspeicher am gemeinsamen Waermekreis | A -> entfaellt B |
 | DO03 | DO2.3 | WP1 Freigabe (potentialfrei) | B |
 | DO04 | DO2.4 | WP2 Freigabe (potentialfrei) | B |
-| DO05 | DO2.5 | Brauchwasser-WP Freigabe | B |
-| DO06 | DO2.6 | Brunnenpumpe Magnetventil | C |
+| DO05 | DO2.5 | aroSTOR Kontakt 1 `PV WP` ueber 24-V-Koppelrelais, Kontakt potentialfrei | B |
+| DO06 | DO2.6 | Sicherheitsfreigabe Brunnen-Regelventil (24-V-Versorgung, stromlos geschlossen) | C |
 | DO07 | DO2.7 | Pool-Filterpumpe Freigabe | E |
 | DO08 | DO2.8 | WP1 in Sammel-/Gesamtwaermekreis AUF | B |
 | DO09 | DO2.9 | WP1 in Sammel-/Gesamtwaermekreis ZU | B |
@@ -228,7 +230,7 @@ Physische Klemmenlogik fuer die Hauptsteuerung:
 | DO19 | DO1.5 | Pumpe Pool-Heizkreis | E |
 | DO20 | DO1.6 | Tor "ganz" Impuls (1000 ms via Koppelrelais) | A |
 | DO21 | DO1.7 | Tor "halb" Impuls (1000 ms via Koppelrelais) | A |
-| DO22 | DO1.8 | Reserve | - |
+| DO22 | DO1.8 | aroSTOR Kontakt 2 `PV WP+EL` ueber 24-V-Koppelrelais, Kontakt potentialfrei | B |
 | DO23 | DO1.9 | Reserve | - |
 | DO24 | DO1.10 | Reserve | - |
 | DO25 | DO1.11 | Reserve | - |
@@ -238,12 +240,14 @@ Physische Klemmenlogik fuer die Hauptsteuerung:
 
 Klima-OG Kuehlmodus: Wenn die Klima-OG-Senke eine niedrigere Temperatur
 fordert, aber der Heizungsmischer bereits geschlossen bleiben muss, kann die
-Steuerung in den Brunnen-/Waermetauscherbetrieb wechseln. Dann wird DO06
-`Brunnenpumpe Magnetventil` zusammen mit K-DO02 `Pumpe Klimakreis-OG`,
-K-DO04 `FU Brunnenpumpe Freigabe` und K-AO01 `FU-Sollwert` aktiviert; K-AO03
-`Mischer Klima-OG` wird auf `0 %` gesetzt. Die Funktion bleibt per Default
-deaktiviert (`klima_og.kuehlung_enabled: false`), bis Magnetventil bzw.
-spaeter ein regelbares Ventil hydraulisch sicher eingebaut sind.
+Steuerung in den Brunnen-/Waermetauscherbetrieb wechseln. Dann wird DO06 als
+Sicherheitsfreigabe fuer das stromlos geschlossene Brunnen-Regelventil zusammen
+mit K-DO02 `Pumpe Klimakreis-OG`, K-DO04 `FU Brunnenpumpe Freigabe` und K-AO01
+`FU-Sollwert` aktiviert. AO10 gibt dem Brunnen-Regelventil den modulierenden
+2-10-V-Sollwert von 0-100 % vor; K-AO03 `Mischer Klima-OG` wird auf `0 %`
+gesetzt. Die Funktion bleibt per Default deaktiviert
+(`klima_og.kuehlung_enabled: false`), bis das Regelventil hydraulisch sicher
+eingebaut und abgeglichen ist.
 
 **Digitale Eingange (DI):**
 
@@ -264,7 +268,7 @@ spaeter ein regelbares Ventil hydraulisch sicher eingebaut sind.
 | DI13 | DI2.13 | Oelbrenner Betriebsmeldung | A |
 | DI14 | DI2.14 | Oelbrenner Stoermeldung | A |
 | DI15 | DI1.1 | Oelbrenner Sicherheitstemperaturbegrenzer STB (NC: 1=OK, 0=Stoerung) | A |
-| DI16 | DI1.2 | Reserve | - |
+| DI16 | DI1.2 | aroSTOR Ausgang 14/15: externe Heizgeraeteanforderung, potentialfrei schaltet eigene 24 V | B |
 
 Sicherheitswirkung Oelbrenner Bestand:
 
@@ -302,7 +306,7 @@ Physische AIO-Karten der Hauptsteuerung:
 | RTD07 | RTD6.1 | 4 | RTD1 | Brunnenwasser-Austritt WT |
 | RTD08 | RTD6.2 | 4 | RTD2 | Kuehlkreis-Vorlauf (kalte Seite WT zum OG) |
 | RTD09 | RTD7.1 | 5 | RTD1 | Kuehlkreis-Ruecklauf vom OG |
-| RTD10 | RTD7.2 | 5 | RTD2 | Pool-Wassertemperatur |
+| RTD10 | RTD7.2 | 5 | RTD2 | Pool-Wassertemperatur (optionaler lokaler Rueckfallwert; primaer ESPHome-Bodensensor per MQTT) |
 | RTD11 | RTD8.1 | 6 | RTD1 | Pool-WT Vorlauf |
 | RTD12 | RTD8.2 | 6 | RTD2 | Pool-WT Ruecklauf |
 | RTD13 | RTD9.1 | 7 | RTD1 | Vorlauf Nebengebaude |
@@ -353,14 +357,14 @@ Physische AIO-Karten der Hauptsteuerung:
 |---|---|---|---|---|
 | AO01 | AO3.1 | 1 | AO1 | WP1 VL-Sollwert |
 | AO02 | AO3.2 | 1 | AO2 | WP2 VL-Sollwert |
-| AO03 | AO4.1 | 2 | AO1 | BW-WP VL-Sollwert |
+| AO03 | AO4.1 | 2 | AO1 | Reserve; aroSTOR besitzt keinen analogen Sollwerteingang |
 | AO04 | AO4.2 | 2 | AO2 | 3WV Nebengebaude (zukuenftig 0-10V) |
 | AO05 | AO5.1 | 3 | AO1 | Reserve (HK-Backup-Mischer sitzt am Keller-Slave) |
 | AO06 | AO5.2 | 3 | AO2 | WP1 in Sammel-/Gesamtwaermekreis (zukuenftig 0-10V) |
 | AO07 | AO6.1 | 4 | AO1 | WP2 in Sammel-/Gesamtwaermekreis (zukuenftig 0-10V) |
 | AO08 | AO6.2 | 4 | AO2 | Pool-Senke am Gesamtwaermekreis (zukuenftig 0-10V) |
 | AO09 | AO7.1 | 5 | AO1 | Filterpumpe Pool Drehzahl |
-| AO10 | AO7.2 | 5 | AO2 | Reserve |
+| AO10 | AO7.2 | 5 | AO2 | Brunnen-Regelventil 0-100 %, 2-10 V |
 | AO11 | AO8.1 | 6 | AO1 | Reserve |
 | AO12 | AO8.2 | 6 | AO2 | Reserve |
 | AO13 | AO9.1 | 7 | AO1 | Reserve |
@@ -377,18 +381,15 @@ lokal Pumpe, 3WV AUF und 3WV ZU, misst VL/RL per RTD und berechnet die
 Mischer-Laufzeit aus der per Modbus vorgegebenen Zielposition selbst. Details:
 [docs/pumpengruppe-rs485-platine.md](docs/pumpengruppe-rs485-platine.md).
 
-Optionaler Zusatzkreis: Gewaechshaus-Lufterhitzer als Niedertemperatur-Senke
-mit ca. 35 Grad Vorlauf. Dieser Kreis soll bevorzugt ebenfalls eine eigene
-RS485-Pumpengruppen-Platine bekommen, damit Pumpe, Mischer und VL/RL-Fuehler
-lokal am Abgang sitzen. Damit bleibt die Haupt-/Keller-RevPi-I/O-Belegung frei
-und der Kreis kann spaeter ohne Umbau der bestehenden drei Mischerkreise
-nachgeruestet werden.
+Der Gewaechshausbereich D ist fest mit fuenf getrennten Niedertemperaturkreisen
+geplant: drei Pflanztische, Fussbodenheizung und Lufterhitzer. Jeder Kreis
+bekommt eine eigene RS485-Pumpengruppen-Platine, weil die benoetigten
+Vorlauftemperaturen voneinander abweichen. Der Lufterhitzer startet mit einem
+Planwert von etwa 35 Grad; die vier Flaechenkreise erhalten eigene Sollwerte.
 
-Die folgende RevPi-I/O-Planung bleibt als Rueckfall-/Reservevariante bestehen,
-falls einzelne Kreise direkt auf den Keller-RevPi gelegt werden. Sie deckt nur
-die drei Hauptkeller-Mischerkreise ab; der Gewaechshauskreis benoetigt bei
-direkter RevPi-Verdrahtung zusaetzliche RTD-Kanaele oder bleibt bei der
-dezentralen Pumpengruppen-Platine.
+Die folgende RevPi-I/O-Planung bleibt als Rueckfall-/Reservevariante bestehen.
+Sie deckt nur die drei Hauptkeller-Mischerkreise ab. Die elf weiteren Gruppen
+bleiben dezentral, weil die direkte RevPi-I/O-Kapazitaet dafuer nicht ausreicht.
 
 Geplante physische Klemmenlogik fuer den Keller-Slave:
 
@@ -468,7 +469,17 @@ Geplante physische Klemmenlogik fuer den Keller-Slave:
 - Slave 30: Pumpengruppe FBH-EG
 - Slave 31: Pumpengruppe Klimakreis-OG
 - Slave 32: Pumpengruppe Heizkoerper-Backup OG
-- Slave 33: Pumpengruppe Gewaechshaus-Lufterhitzer (optional, VL-Soll ca. 35 Grad)
+- Slave 33: Pumpengruppe B1 Zufuehrung Wohnhaus
+- Slave 34: Pumpengruppe B2 Pool-Primaer
+- Slave 35: Pumpengruppe B3 Nebengebaeude
+- Slave 36: Pumpengruppe C1 WP1
+- Slave 37: Pumpengruppe C2 WP2
+- Slave 38: Pumpengruppe C3 Zufuehrung Gewaechshaus
+- Slave 39: Pumpengruppe D1 Pflanztisch 1
+- Slave 40: Pumpengruppe D2 Pflanztisch 2
+- Slave 41: Pumpengruppe D3 Pflanztisch 3
+- Slave 42: Pumpengruppe D4 Gewaechshaus-Fussboden
+- Slave 43: Pumpengruppe D5 Gewaechshaus-Lufterhitzer, VL-Soll ca. 35 Grad
 - Registerentwurf siehe `docs/pumpengruppe-rs485-platine.md`
 
 **Inter-CPU-Kommunikation:**
@@ -526,6 +537,10 @@ Siehe [docs/hydraulik.md](docs/hydraulik.md).
 5. **Mischer-Regelung** (an Slave-CPU):
    - PI-Regler auf Mischer-Vorlauf zu Soll
    - Soll vom Master per Modbus-TCP uebergeben
+   - Pool als Fuehrungs-/Folgeregelung: einstellbare Pool-Zieltemperatur und
+     Pool-Ist bilden ein dynamisches, begrenztes Vorlaufsoll; die
+     Pool-Pumpengruppe regelt dieses mit Pumpe und 0-100-%-Mischer aus
+   - Pool- oder VL-Sensor unplausibel: Pool-Pumpe aus und Mischer geschlossen
 6. **Hand-Override**: Pro Kanal vor Schreib-Aktion pruefen
 7. **MQTT-Publish**: State raus
 8. **Failsafe-Watchdog**: HA-Last-Seen Timestamp pruefen
@@ -674,7 +689,7 @@ Verlaufskurven & History: nativ ueber HA-Recorder + InfluxDB-Add-on.
 | **A - Ist-Migration Brenner** | Brenner+BW-Pumpe+Tor 1:1 auf RevPi, HA-Anforderung als Auto-Trigger | Phase 0 |
 | **B - Slave-Steuerung Keller** | RevPi #2 in Hauptkeller, Mischer FBH/OG-Klima, Modbus-TCP | A stabil |
 | **C - Brunnen-Kuhlung** | Brunnenpumpe + WT-Sensoren, Sommerkuhlung freigegeben | B |
-| **D - WP-Umbau (Hardware-Tag)** | Brenner raus, 2x 16 kW WP rein, BW-WP rein, alle 3WV-Selektoren, Modbus-RTU zu WPs | WPs beschafft + Heizungsbauer |
+| **D - WP-Umbau (Hardware-Tag)** | Brenner raus, 2x 18 kW WP rein, BW-WP rein, alle 3WV-Selektoren, Modbus-RTU zu WPs | WPs beschafft + Heizungsbauer |
 | **E - Klima-OG + Pool** | Klima-Innengerate + Pool-Hydraulik + WT + Filter | D, Klima-Modelle beschafft |
 | **F - PV-Integration** | HA/MQTT-Signale, PV-Uberschuss-Logik | PV in Betrieb |
 | **G - Tuning** | Heizkurve fein, COP-Monitoring, Hand-Timeouts final | im Betrieb |
@@ -692,7 +707,7 @@ Verlaufskurven & History: nativ ueber HA-Recorder + InfluxDB-Add-on.
 | O7 | HK-Backup OG: Eigener Strang oder ueber Klimakreis-OG? | Vor Phase E |
 | O8 | Pool-Filterpumpen-Modell (Inverter oder klassisch)? | Vor Phase E |
 | O9 | Lichtschranke Modell + Spannung (24V DC bevorzugt) | Vor Phase A |
-| O10 | Gewaechshaus-Heizkreis: Lufterhitzer-Leistung, Frostschutzstrategie, Rohrweg und Pumpengruppenposition festlegen | Vor Umsetzung Gewaechshaus |
+| O10 | Heizlast, Rohrlaenge und Solltemperatur fuer D1-D5 einzeln festlegen; VB-D und fuenf Pumpengruppen sind gesetzt | Vor Umsetzung Gewaechshaus |
 
 ## 12. Verifikation pro Phase
 

@@ -827,7 +827,13 @@ Empfehlung:
 - Falls belegt wird: eher flach/parallel zur Dachflaeche, keine teure
   Aufstaenderung fuer Nord; eigene MPPT-Gruppe wegen anderer Kennlinie.
 
-### Option: PV-Zaun, ca. 30 m hochkant, davon ca. 20 m Sued und 10 m West
+### Option: PV-Zaun Sued, West und Ost
+
+Der bisher vermessene Teil umfasst ca. 30 m hochkant, davon ca. 20 m Sued
+und 10 m West. Zusaetzlich ist ein Ost-Zaun vorgesehen; dessen genaue
+nutzbare Laenge muss noch aufgenommen werden. Kuenftige Modul- und
+Wirtschaftlichkeitsrechnungen duerfen deshalb nicht nur den Suedteil oder
+nur die bisher dokumentierten 30 m betrachten.
 
 Ein senkrechter PV-Zaun ist fuer den Winter deutlich interessanter als ein
 Norddach. Bei senkrechten Modulen ist der Sommerertrag geringer, aber der
@@ -841,8 +847,17 @@ Grobe Flaechenannahme:
   geplant mit 16 Modulen = 2x 8er-String.
 - 10 m Westanteil: geometrisch ca. 8 Module, geplant mit 8 Modulen =
   1x 8er-String.
-- Mit 500-W-Modulen ergibt das ca. 8,0 kWp Sued und 4,0 kWp West,
-  zusammen ca. 12,0 kWp.
+- Je weiteren ca. 10 m Ostanteil ebenfalls geometrisch ca. 8 Module =
+  ca. 4,0 kWp; endgueltige Zahl erst nach Aufmass.
+- Mit 500-W-Modulen ergibt der bisher dokumentierte Teil ca. 8,0 kWp Sued
+  und 4,0 kWp West, zusammen ca. 12,0 kWp. Bei zusaetzlich 10 m Ost waeren
+  es 16,0 kWp aus 32 Modulen.
+- Bei gebrauchten Modulen moeglichst 10 baugleiche Ersatzmodule aus derselben
+  Charge beschaffen. Falls nur 2 bis 3 Module eine zusaetzliche Fahrt ausloesen
+  wuerden, darf die Reserve wirtschaftlich auf 7 bis 8 Module sinken. Diese
+  Reserve zaehlt zu Kaufpreis, Transportmenge und Gewicht, aber nicht zur
+  installierten kWp-Leistung. Keine geplante Ueberladung; reale Nutzlast und
+  Achslasten des konkreten Transporters bleiben die Grenze.
 
 PVGIS-Grobrechnung fuer senkrechte Module, 14 % Systemverluste:
 
@@ -851,6 +866,8 @@ PVGIS-Grobrechnung fuer senkrechte Module, 14 % Systemverluste:
 | 16 Module Sued-Zaun | ca. 8,0 kWp | ca. 5.886 kWh/Jahr | 10,3 kWh/Tag | 7,3 kWh/Tag | 8,2 kWh/Tag | 14,4 kWh/Tag | 18,8 kWh/Tag |
 | 8 Module West-Zaun | ca. 4,0 kWp | ca. 2.033 kWh/Jahr | 1,7 kWh/Tag | 1,0 kWh/Tag | 1,2 kWh/Tag | 2,9 kWh/Tag | 5,3 kWh/Tag |
 | Zaun gesamt Sued + West | ca. 12,0 kWp | ca. 7.919 kWh/Jahr | 12,0 kWh/Tag | 8,3 kWh/Tag | 9,4 kWh/Tag | 17,3 kWh/Tag | 24,1 kWh/Tag |
+| Zusaetzlicher 10-m-Ost-Zaun, vorlaeufig symmetrisch zu West | ca. 4,0 kWp | ca. 2.033 kWh/Jahr | 1,7 kWh/Tag | 1,0 kWh/Tag | 1,2 kWh/Tag | 2,9 kWh/Tag | 5,3 kWh/Tag |
+| Beispiel Zaun gesamt bei 20 m Sued + 10 m West + 10 m Ost | ca. 16,0 kWp | ca. 9.952 kWh/Jahr | 13,7 kWh/Tag | 9,3 kWh/Tag | 10,6 kWh/Tag | 20,2 kWh/Tag | 29,4 kWh/Tag |
 
 Bewertung:
 
@@ -859,6 +876,9 @@ Bewertung:
   deutlich wertvoller als die komplette 14-kWp-Nordseite vom Schuppen.
 - Die 10 m West-Zaun bringen im Dezember nur ca. 1 kWh/Tag, helfen aber in
   Uebergangszeit und beim Nachmittags-/Abendprofil.
+- Ein Ost-Zaun ergaenzt entsprechend das Morgen-/Vormittagsprofil. Die
+  vorlaeufig symmetrische West-Ertragsannahme muss nach Aufmass, exaktem
+  Azimut und Verschattung mit PVGIS neu gerechnet werden.
 - Bifaziale Glas-Glas-Module koennen am Zaun sinnvoll sein, wenn Rueckseitenlicht
   nicht verschattet wird und der Untergrund hell/reflektierend ist.
 - Schnee ist beim Zaun weniger problematisch als auf flachen Daechern.
@@ -869,6 +889,8 @@ Empfehlung:
 
 - 20 m Sued-Zaun ernsthaft einplanen, wenn die Mechanik bezahlbar ist.
 - Die restlichen 10 m West-Zaun mit 8 Modulen als eigenen 8er-String planen.
+- Ost-Zaun vermessen und je ca. 10 m vorlaeufig mit weiteren 8 Modulen als
+  eigenem String/Tracker rechnen.
 - Fuer Winterautarkie ist der Sued-Zaun deutlich hilfreicher als die
   Schuppen-Nordseite.
 - Eigener MPPT/Stringplan fuer den Zaun, weil senkrechte Module ein anderes
@@ -914,9 +936,16 @@ Annahmen:
   gewertet.
 - Schuppen-Nordseite: ca. 14 x 5 m, rechnerisch 28 Module ohne harte
   Rand-/Hindernisreserve.
-- PV-Zaun: 30 m hochkant, davon 20 m Sued und 10 m West. Fuer saubere
-  Victron-Strings werden 16 Module Sued und 8 Module West als erste
-  Planungsvariante angesetzt.
+- PV-Zaun: bisher dokumentiert 30 m hochkant, davon 20 m Sued und 10 m West;
+  zusaetzlich ist ein Ost-Zaun geplant, dessen Laenge noch vermessen werden
+  muss. Fuer den dokumentierten Teil werden 16 Module Sued und 8 Module West
+  als erste Planungsvariante angesetzt; je weiteren ca. 10 m Ost kommen
+  vorlaeufig 8 Module hinzu.
+- Bei gebrauchten Modulen kommen zur installierten Zahl vorzugsweise 10,
+  mindestens 7 bis 8 baugleiche Ersatzmodule hinzu. Fuer Preis pro installiertem
+  Watt werden die Kosten der Reserve mitgerechnet, ihre Wattzahl aber nicht als
+  Erzeugungsleistung. Eine Reduzierung von 10 auf 7 bis 8 ist sinnvoll, wenn
+  damit legal eine zusaetzliche Transporterfahrt vermieden wird.
 | Szenario | Modulplaetze | 455 W Bestand | 500 W bei gleicher Plaetzezahl | Mehrleistung 500 W vs. 455 W | Mehrkosten Module | Grober Mehrertrag/Jahr | Amortisation Mehrkosten bei 25 ct/kWh |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Dach laut Angebot | 65 | 29,575 kWp | 32,50 kWp | +2,925 kWp | ca. +455 EUR | ca. +2.989 kWh/a | ca. 0,6 Jahre |
@@ -1319,8 +1348,12 @@ ueberbrueckt dann teure Zeitfenster.
    Kaltspannung pruefen, Gaubenverschattung separat bewerten.
 5. Schuppen-Nordseite als Option pruefen: echte Neigung, Verschattung,
    Modulanzahl, Mehrpreis pro kWp, eigener MPPT/Stringplan.
-6. PV-Zaun pruefen: 20 m Sued priorisieren, restliche 10 m nach Ausrichtung
-   bewerten, Windlast/Fundament/Beruehrschutz, bifaziale Module, eigener MPPT.
+6. PV-Zaun komplett pruefen: 20 m Sued, 10 m West und den zusaetzlichen
+   Ost-Zaun vermessen und getrennt bewerten; Windlast/Fundament/Beruehrschutz,
+   bifaziale Module und eigener MPPT je Ausrichtung. Bei Gebrauchtmodulen
+   vorzugsweise 10, bei Transportvorteil mindestens 7 bis 8 baugleiche
+   Ersatzmodule in Kaufpreis, Gewicht und Abholung einrechnen; Nutzlast und
+   Achslasten nicht ueberschreiten.
 7. Zielvariante 6x MultiPlus-II 48/8000 pruefen: je 2 Geraete pro Phase,
    Haus dauerhaft auf AC-out, AC-out 63 A, manueller Bypass- und
    Wartungsumschalter.

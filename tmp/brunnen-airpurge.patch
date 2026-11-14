@@ -1,0 +1,153 @@
+--- a/src/heizung/__main__.py
++++ b/src/heizung/__main__.py
+@@ -19,6 +19,7 @@
+     brunnen_low_pressure_no_flow_timer_armed,
+     compute_brunnen_pressure,
+ )
++from .lib.brunnen_entlueftung import BrunnenEntlueftung
+ from .lib.config import AppConfig, ChannelConfig, ConfigError, IoMap, load_yaml, resolve_config_file
+ from .lib.failsafe import FailsafeMonitor, FailsafeState
+ from .lib.flowmeter import FlowmeterModbusClient, FlowmeterModbusConfig
+@@ -214,6 +215,8 @@
+     brunnen_runtime_fault_active = False
+     brunnen_runtime_fault_retry_running = False
+     brunnen_runtime_fault_retry_count = 0
++    brunnen_entlueftung = BrunnenEntlueftung(StateStore(app_config.root_dir / "state/brunnen_entlueftung.json"))
++    brunnen_purge_was_open = False
+     brunnen_control_last_monotonic: float | None = None
+     flowmeter_next_poll_ts = 0.0
+     flowmeter_task: asyncio.Task | None = None
+@@ -508,6 +511,43 @@
+                     auto_ao,
+                     klima_og_cooling_active,
+                 )
++            purge_allowed = bool(controller_config.setting("brunnen.entlueftung.enabled", False))
++            purge_valve = controller_config.io_map.by_component(pool_prodino_config.valve_component)
++            purge_allowed = bool(
++                purge_allowed and pool_controller is not None and pool_prodino_client is not None
++                and pool_prodino_online and pool_prodino_last_ok_ts is not None
++                and now_ts - pool_prodino_last_ok_ts <= 10
++                and brunnen_flow_last_seen_ts is not None and now_ts - brunnen_flow_last_seen_ts <= 15
++                and purge_valve is not None
++                and not hand_auto.snapshot().get(purge_valve.id, {}).get("hand")
++                and not _brunnen_hand_active(controller_config, hand_auto)
++            )
++            purge = brunnen_entlueftung.update(
++                now=now_ts, pressure=brunnen_state.pressure_bar, flow=brunnen_flow_l_min,
++                speed=brunnen_speed_pct, allowed=purge_allowed,
++                locked=brunnen_runtime_fault_active and not brunnen_runtime_fault_retry_running,
++                detect_s=float(controller_config.setting("brunnen.entlueftung.detect_s", 15)),
++                max_s=float(controller_config.setting("brunnen.entlueftung.max_s", 60)),
++            )
++            pool_output_tick = heating_tick or purge.valve_open or brunnen_purge_was_open
++            if pool_state is not None:
++                _set_do_by_component(controller_config, auto_do, pool_prodino_config.valve_component,
++                                     pool_state.valve_open or purge.valve_open)
++            if purge.valve_open:
++                brunnen_state = replace(brunnen_state, reason="entlueftung_poolventil")
++            elif purge.failed:
++                brunnen_state = _ramp_brunnen_fault_stop(brunnen_state, regler, brunnen_speed_pct, brunnen_cycle_s)
++            if purge.event:
++                messages = {
++                    "start": "Brunnenpumpe: Luftblasenverdacht, Poolventil zur Entlüftung geöffnet (max. 60 Sekunden)",
++                    "ok": "Brunnenpumpe: Entlüftung erfolgreich, Druck stabil über 1 bar; Poolventil zurück im Normalbetrieb",
++                    "timeout": "Brunnenpumpe: Entlüftung ohne Druckaufbau abgebrochen; Pumpe fährt herunter",
++                    "abgebrochen": "Brunnenpumpe: Entlüftung wegen Handbetrieb, Sensor- oder Kommunikationsfehler abgebrochen",
++                }
++                _publish_brunnen_event(mqtt, _brunnen_event_payload(
++                    "ok" if purge.event == "ok" else "retry" if purge.event == "start" else "fault",
++                    brunnen_state, len(brunnen_entlueftung.attempts), now_ts, messages[purge.event]))
++            brunnen_purge_was_open = purge.valve_open
+             (
+                 brunnen_state,
+                 brunnen_runtime_fault_lockout_until_ts,
+@@ -527,10 +567,14 @@
+                 brunnen_runtime_fault_retry_running,
+                 brunnen_runtime_fault_retry_count,
+                 now_ts,
++                previous_speed_pct=brunnen_speed_pct,
++                cycle_s=brunnen_cycle_s,
+             )
+             if brunnen_event is not None:
+                 _publish_brunnen_event(mqtt, brunnen_event)
+             write_only = None if heating_tick else _brunnen_output_ids(controller_config)
++            if write_only is not None and pool_output_tick and purge_valve is not None:
++                write_only.add(purge_valve.id)
+             written_do, written_ao = await _write_outputs(
+                 controller_config,
+                 app_config.io_map,
+@@ -558,7 +602,7 @@
+                 brunnen_speed_pct,
+             )
+             _publish_brunnen_state(mqtt, controller_config, brunnen_state, brunnen_meter_total_l)
+-            if heating_tick and pool_controller is not None:
++            if pool_output_tick and pool_controller is not None:
+                 if pool_prodino_client is not None:
+                     try:
+                         await _write_prodino_pool_modbus_outputs(
+@@ -1993,6 +2037,8 @@
+     retry_running: bool,
+     retry_count: int,
+     now_ts: float,
++    previous_speed_pct: float | None = None,
++    cycle_s: float = 1.0,
+ ) -> tuple[BrunnenPressureState, float | None, bool, bool, int, dict[str, Any] | None]:
+     event: dict[str, Any] | None = None
+     fault_reason = _brunnen_runtime_fault_reason(brunnen_state.reason)
+@@ -2000,6 +2046,13 @@
+     if fault_active and _brunnen_runtime_fault_ok(app_config, regler, brunnen_state):
+         event = _brunnen_event_payload("ok", brunnen_state, retry_count, now_ts, "Brunnenpumpe wieder OK")
+         return brunnen_state, None, False, False, retry_count, event
++
++    # Once a fault stop begins, dropping below the arming speed must not restart it.
++    if fault_active and not retry_running and lockout_until_ts is None and previous_speed_pct is not None:
++        brunnen_state = _ramp_brunnen_fault_stop(brunnen_state, regler, previous_speed_pct, cycle_s)
++        fault_reason = _brunnen_runtime_fault_reason(brunnen_state.reason)
++        _set_do_by_component(app_config, auto_do, "brunnen_pumpe_freigabe", brunnen_state.active)
++        _set_ao_by_component(app_config, auto_ao, "brunnen_fu_soll", brunnen_state.speed_pct)
+ 
+     if lockout_until_ts is not None and now_ts < lockout_until_ts:
+         remaining_s = max(0.0, lockout_until_ts - now_ts)
+@@ -2026,6 +2079,9 @@
+         )
+ 
+     if fault_reason is not None:
++        if previous_speed_pct is not None:
++            _set_do_by_component(app_config, auto_do, "brunnen_pumpe_freigabe", brunnen_state.active)
++            _set_ao_by_component(app_config, auto_ao, "brunnen_fu_soll", brunnen_state.speed_pct)
+         if not fault_active:
+             event = _brunnen_event_payload(
+                 "fault",
+@@ -2035,7 +2091,7 @@
+                 "Brunnenpumpe Fehler: Wassersaeule abgebrochen, kein Druck und kein Durchfluss",
+             )
+         fault_active = True
+-        retry_running = False if fault_reason == "stopped" else retry_running
++        retry_running = False
+         if fault_reason == "stopped":
+             retry_interval_s = float(
+                 app_config.setting(
+@@ -2058,6 +2114,14 @@
+     return None
+ 
+ 
++def _ramp_brunnen_fault_stop(
++    state: BrunnenPressureState, regler: ReglerParameter, previous_speed_pct: float, cycle_s: float,
++) -> BrunnenPressureState:
++    speed = max(0.0, previous_speed_pct - max(0.0, regler.brunnen_fu_stop_ramp_down_pct_s) * max(0.0, cycle_s))
++    return replace(state, active=speed > 0, speed_pct=speed,
++                   reason="kein_druck_kein_durchfluss_stop" + ("_rampe_runter" if speed > 0 else ""))
++
++
+ def _brunnen_fault_active_from_state(brunnen_state: BrunnenPressureState) -> bool:
+     return brunnen_state.reason in {
+         "start_kein_durchfluss_stop",
+@@ -2078,7 +2142,7 @@
+     if pressure is not None and pressure >= float(regler.brunnen_min_druck_bar):
+         return True
+     flow = brunnen_state.flow_l_min
+-    return flow is not None and flow > float(regler.brunnen_flow_min_l_min)
++    return pressure is not None and pressure > 1.0 and flow is not None and flow > float(regler.brunnen_flow_min_l_min)
+ 
+ 
+ def _brunnen_event_payload(

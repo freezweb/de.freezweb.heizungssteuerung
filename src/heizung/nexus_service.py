@@ -1,4 +1,4 @@
-"""Single Modbus owner, HA MQTT facade and temporary pool supervisor.
+"""Single Modbus owner and HA MQTT facade.
 
 Runs beside the main controller. Does not import or restart its I/O runtime.
 No command is retained or replayed. A write failure latches a manual-review
@@ -9,23 +9,20 @@ import argparse
 import asyncio
 from dataclasses import asdict
 from datetime import datetime, timezone
-import fcntl
 import json
 import logging
-import math
 import os
 from pathlib import Path
 import queue
 import signal
+import threading
 import time
 import yaml
 import paho.mqtt.client as mqtt
 from sunex_nexus_protocol import NexusTransport, decode, ProtocolError
 from sunex_nexus_protocol.catalog import CATALOG, BY_ADDRESS
 from sunex_nexus_protocol.registers import MODES, signed
-from .lib.nexus_discovery import BASE, entities
-from .lib.nexus_pool import LIMITS, decide, validate_setting, oil_circuit_idle
-from .lib.pool_storage import PoolStorageController
+from .lib.nexus_discovery import BASE, RETIRED_ENTITIES, entities
 
 log = logging.getLogger(__name__)
 
@@ -36,25 +33,19 @@ class NexusService:
         self.state_path=Path(config['state_path'])
         self.state_path.parent.mkdir(parents=True,exist_ok=True)
         self.audit_path=self.state_path.with_suffix('.jsonl')
-        self.settings={key:spec[3] for key,spec in LIMITS.items()}
-        self.settings['enabled']=False
-        self.expected=None
         self.last_write=0.0
         self.writes=[]
         self.write_interlock=False
         if self.state_path.exists():
             saved=json.loads(self.state_path.read_text())
-            for key,value in saved.get('settings',{}).items():
-                if key=='enabled':
-                    if type(value) is not bool:raise ValueError('Invalid persisted enable')
-                    self.settings[key]=value
-                else:self.settings[key]=validate_setting(key,value)
-            self.expected=saved.get('expected')
             self.last_write=float(saved.get('last_write',0))
             self.writes=saved.get('writes',[])
             self.write_interlock=bool(saved.get('write_interlock',False))
+            # Retire pool state without clearing the durable write-safety ledger.
+            if 'settings' in saved or 'expected' in saved:self.save()
         self.commands=queue.Queue(maxsize=32)
-        self.signals={}
+        self.command_lock=threading.Lock()
+        self.command_status={'pending':False, 'message':'Bereit'}
         self.connected=False
         self.republish=True
         self.stop=False
@@ -62,11 +53,8 @@ class NexusService:
         self.data={}
         self.last_good=0
         self.last_command='Kein Befehl seit Dienststart'
-        self.reason='Start - warte auf frische Daten'
         self.service_until=0
-        self.floor_controller=PoolStorageController()
-        self.floor_demand=None
-        self.floor_integral=0.0
+        self.circulation_status=None
         self.client=mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,client_id='heizung-nexus-owner')
         broker=yaml.safe_load(Path(config['mqtt_config']).read_text())['broker']
         if broker.get('user'):self.client.username_pw_set(broker['user'],broker.get('passwort'))
@@ -80,34 +68,39 @@ class NexusService:
     def on_connect(self, client, userdata, flags, reason, properties):
         if reason.is_failure:return
         self.connected=True
-        self.signals.clear()
         self.republish=True
-        for topic in [BASE+'/command/+', 'homeassistant/status', 'heizung/status', 'heizung/heartbeat',
-                      'heizung/freigabe/state', 'heizung/do/pumpe_pool/state',
-                      'heizung/pool/heizung/aktiv',
-                      'heizung/pool/temperatur/state']:
+        for topic in [BASE+'/command/+', BASE+'/circulation/state', 'homeassistant/status']:
             client.subscribe(topic,1)
 
     def on_disconnect(self, client, userdata, flags, reason, properties):
         self.connected=False
-        self.signals.clear()
 
     def on_message(self, client, userdata, message):
         if len(message.payload)>4096:return
         try:payload=message.payload.decode('utf-8')
         except UnicodeDecodeError:return
+        if message.topic==BASE+'/circulation/state':
+            try:self.circulation_status=json.loads(payload)
+            except (ValueError,TypeError):self.circulation_status=None
+            return
         if message.topic.startswith(BASE+'/command/'):
             if message.retain:return
-            try:self.commands.put_nowait((message.topic.rsplit('/',1)[1],payload,time.time()))
-            except queue.Full:log.warning('Command queue full; command rejected')
+            key=message.topic.rsplit('/',1)[1]
+            with self.command_lock:
+                try:
+                    self.commands.put_nowait((key,payload,time.time()))
+                except queue.Full:
+                    self.audit('command_rejected',key=key,reason='Befehlswarteschlange voll')
+                    self.command_status={'pending':True, 'message':'Abgelehnt: Befehlswarteschlange voll'}
+                else:
+                    self.audit('command_received',key=key,payload=payload)
+                    self.command_status={'pending':True, 'message':'Empfangen: '+key+' '+payload}
+                self.publish(BASE+'/command_status',self.command_status)
         elif message.topic=='homeassistant/status':
             if payload=='online':self.republish=True
-        elif message.topic in ('heizung/heartbeat','heizung/pool/temperatur/state') and message.retain:
-            return
-        else:self.signals[message.topic]=(payload,time.time())
 
     def save(self):
-        body={'settings':self.settings,'expected':self.expected,'last_write':self.last_write,
+        body={'schema_version':2,'last_write':self.last_write,
               'writes':self.writes,'write_interlock':self.write_interlock}
         temp=self.state_path.with_suffix('.new')
         with temp.open('w',encoding='utf-8') as f:
@@ -123,17 +116,6 @@ class NexusService:
         payload=value if isinstance(value,str) else json.dumps(value,allow_nan=False)
         self.client.publish(topic,payload,qos=1,retain=retain)
 
-    def isolated(self):
-        return oil_circuit_idle(self.signals,self.connected,time.time())
-
-    def floor_sample(self):
-        try:
-            value,at=self.signals['heizung/pool/temperatur/state']
-            parsed=float(value)
-            if 0<=time.time()-at<=120 and math.isfinite(parsed) and 0<=parsed<=45:return parsed
-        except (KeyError,TypeError,ValueError):pass
-        return None
-
     async def read(self):
         raw={}
         for start,count in ((0,120),(120,120),(240,31),(0x8000,43)):
@@ -144,7 +126,7 @@ class NexusService:
         self.last_good=time.time()
 
     def service_allowed(self):
-        return (self.service_until>time.time() and not self.settings['enabled']
+        return (self.service_until>time.time()
                 and self.data.get('enabled') is False and self.data.get('compressor_running') is False
                 and time.time()-self.last_good<30 and not self.write_interlock)
 
@@ -160,7 +142,6 @@ class NexusService:
         try:
             result=await getattr(self.transport,operation)(*args,**kwargs)
         except BaseException as exc:
-            self.settings['enabled']=False
             self.save()
             self.audit('write_unconfirmed',error=type(exc).__name__)
             raise
@@ -174,31 +155,15 @@ class NexusService:
         return result
 
     async def command(self, key, payload, received):
+        if key.startswith('pool_'):raise ValueError('Provisorische Poolregelung entfernt')
         if time.time()-received>15:raise ValueError('Befehl ist veraltet')
         if not self.connected or time.time()-self.last_good>30:raise ValueError('Keine frischen Busdaten')
         await self.read()
-        if key=='pool_enabled':
+        if key=='service_edit':
             if payload not in ('ON','OFF'):raise ValueError('ON/OFF erwartet')
-            if payload=='ON':
-                if self.floor_sample() is None:raise ValueError('Frischer Bodenfuehler fehlt')
-                if self.write_interlock or not self.isolated():raise ValueError('Oelkreis nicht getrennt oder Schreibsperre')
-                if self.data['mode']!='heating' or not self.data['enabled'] or self.data['faults']:
-                    raise ValueError('Heizbetrieb muss am Geraet fehlerfrei freigegeben sein')
-                if not self.data['flow_switch_closed'] or not self.data['pump_running']:raise ValueError('Stroemung fehlt')
-                self.expected=self.raw[145]
-                self.service_until=0
-            self.settings['enabled']=payload=='ON'
-            self.save()
-        elif key=='service_edit':
-            if payload not in ('ON','OFF'):raise ValueError('ON/OFF erwartet')
-            if payload=='ON' and (self.data['enabled'] or self.data['compressor_running'] or self.settings['enabled']):
-                raise ValueError('Service nur bei ausgeschaltetem Geraet/Verdichter und Poolregler')
+            if payload=='ON' and (self.data['enabled'] or self.data['compressor_running']):
+                raise ValueError('Service nur bei ausgeschaltetem Geraet/Verdichter')
             self.service_until=time.time()+600 if payload=='ON' else 0
-        elif key.startswith('pool_'):
-            setting=key[5:]
-            value=validate_setting(setting,float(payload))
-            self.settings[setting]=value
-            self.save()
         elif key.startswith('r_'):
             address=int(key[2:],16)
             row=BY_ADDRESS[address]
@@ -208,80 +173,80 @@ class NexusService:
                 if not row['bounds'][0]<=observed<=row['bounds'][1]:
                     raise ValueError('Registerwert widerspricht Dokumentation: Schreibzugriff gesperrt')
             if row['access']=='setpoint':
-                if self.settings['enabled'] and address==145:raise ValueError('Poolregler aktiv: Pool Zieltemperatur verwenden')
                 mode={143:'hot_water',144:'cooling',145:'heating'}[address]
                 await self.write('set_setpoint',mode,value,expected=self.raw[address])
             elif row['access']=='service' and self.service_allowed():
                 await self.write('change_parameter',address,value,expected=self.raw[address])
             else:raise ValueError('Servicebearbeitung gesperrt oder Register nicht beschreibbar')
         elif key=='mode':
-            if self.settings['enabled']:raise ValueError('Poolregler zuerst deaktivieren')
             reverse={v:k for k,v in MODES.items()}
             await self.write('change_operating','mode',reverse[payload],expected=self.raw[4])
         elif key.startswith('control_'):
             field=key[8:]
             if payload not in ('ON','OFF'):raise ValueError('ON/OFF erwartet')
-            if self.settings['enabled']:
-                if field=='enabled' and payload=='OFF':
-                    self.settings['enabled']=False;self.save()
-                else:raise ValueError('Poolregler zuerst deaktivieren')
             if field=='enabled' and payload=='ON':
-                if self.data['faults'] or not self.data['flow_switch_closed']:raise ValueError('Fehler oder Stroemung fehlt')
+                if self.data['faults']:raise ValueError('Fehler oder Stroemung fehlt')
+                if self.config.get('external_circulation_required') is True:
+                    await self.ensure_circulation()
+                if not self.data['flow_switch_closed']:raise ValueError('Fehler oder Stroemung fehlt')
             address={'enabled':0,'silent':1,'powerful':1,'weather_compensation':1,'holiday':2}[field]
             await self.write('change_operating',field,int(payload=='ON'),expected=self.raw[address])
         else:raise ValueError('Unbekannter Befehl')
-        self.last_command=key+': bestaetigt'
+        self.last_command=key+' '+payload+': bestaetigt'
         self.audit('command_accepted',key=key,payload=payload)
 
-    async def regulate(self):
-        now=time.time()
-        self.writes=[t for t in self.writes if now-t<86400]
-        if self.write_interlock:
-            self.reason='Schreibsperre: manuelle Pruefung erforderlich'
-            return
-        floor=self.floor_sample()
-        permitted=(self.settings['enabled'] and self.isolated() and now-self.last_good<30
-                   and self.data.get('faults')==() and self.data.get('mode')=='heating'
-                   and self.data.get('enabled') is True and not self.data.get('defrost')
-                   and self.data.get('flow_switch_closed') and self.data.get('pump_running')
-                   and self.raw.get(145)==self.expected
-                   and isinstance(self.data.get('water_inlet_temperature'),(int,float))
-                   and isinstance(self.data.get('water_outlet_temperature'),(int,float))
-                   and self.data['water_inlet_temperature']<self.settings['water_limit_c']
-                   and self.data['water_outlet_temperature']<self.settings['outlet_limit_c']-2)
-        self.floor_controller.integral_time_s=self.settings['integral_time_s']
-        demand=self.floor_controller.update(now_s=time.monotonic(),permitted=permitted,
-            enabled=self.settings['enabled'],mode='Auto',actual_c=floor,
-            target_c=self.settings['target_c'],maximum_c=max(self.settings['target_c'],self.settings['inlet_limit_c']),
-            gain=self.settings['gain'],manual_target_c=self.raw.get(145,38))
-        self.floor_demand=(min(demand.storage_target_c+self.settings['offset_c'],
-                               self.settings['inlet_limit_c'],50) if demand.storage_target_c is not None else None)
-        self.floor_integral=demand.integral_k
-        decision=decide(self.settings,self.data,oil_isolated=self.isolated(),fresh=now-self.last_good<30,
-                        current=self.raw.get(145),expected=self.expected,now=now,last_write=self.last_write,
-                        writes_day=len(self.writes),floor_c=floor,floor_fresh=floor is not None,
-                        demand_c=demand.storage_target_c)
-        self.reason=decision.reason
-        if decision.suspend:
-            self.settings['enabled']=False;self.save()
-        if decision.target is not None:
-            result=await self.write('set_setpoint','heating',decision.target,expected=self.raw[145])
-            self.expected=result.requested;self.save()
-            self.last_command='Poolregler: '+str(result.requested)+' C bestaetigt'
+    async def ensure_circulation(self):
+        sent=time.time()
+        self.publish(BASE+'/pump_start',{'at':sent,'until':sent+45})
+        self.command_status={'pending':True,'message':'Warte auf Umwaelzpumpe und Durchfluss'}
+        self.publish(BASE+'/command_status',self.command_status)
+        deadline=time.monotonic()+15
+        while time.monotonic()<deadline:
+            status=self.circulation_status
+            stamp=status.get('at') if isinstance(status,dict) else None
+            if (type(stamp) in (int,float) and sent<=stamp<=time.time()
+                    and time.time()-stamp<5 and status.get('on') is True
+                    and status.get('pressure_ok') is True):
+                await self.read()
+                if self.data['faults']:raise ValueError('SUNEX Fehler beim Startvorlauf')
+                if self.data['flow_switch_closed'] is True:return
+            await asyncio.sleep(.5)
+        raise ValueError('Umwaelzpumpe/Druck/Durchfluss nicht bestaetigt; keine Freigabe geschrieben')
+
+    async def process_command(self, command):
+        key,payload,received=command
+        try:
+            if key!='service_edit':
+                delay=max(0.0, 5-(time.time()-self.last_write))
+                if delay:
+                    with self.command_lock:
+                        self.command_status={'pending':True, 'message':'Warte auf Schreibabstand: '+key}
+                        self.publish(BASE+'/command_status',self.command_status)
+                    await asyncio.sleep(delay)
+            # Re-read and re-check freshness, flow, faults and write guards after waiting.
+            await self.command(key,payload,received)
+        except (ValueError,KeyError,ProtocolError,OSError) as exc:
+            self.last_command='Abgelehnt: '+str(exc)
+            self.audit('command_rejected',key=key,reason=str(exc))
+        finally:
+            with self.command_lock:
+                pending=not self.commands.empty()
+                self.command_status={'pending':pending, 'message':self.last_command[:250]}
+                # Only device-confirmed state, never the requested switch position.
+                self.publish(BASE+'/state',self.state())
+                self.publish(BASE+'/command_status',self.command_status)
 
     def state(self):
-        liner=self.floor_sample()
+        self.writes=[t for t in self.writes if time.time()-t<86400]
         controls={key:('ON' if self.raw.get(a,0)&mask else 'OFF') for key,a,mask in
                   [('enabled',0,1),('silent',1,32),('powerful',1,16),('weather_compensation',1,64),('holiday',2,2)]}
         return {'at':datetime.fromtimestamp(self.last_good,timezone.utc).isoformat(),
             'data':self.data,'registers':{str(r['address']):signed(self.raw[r['address']]) if r['signed'] else self.raw[r['address']]
                                          for r in CATALOG if r['address'] in self.raw},
             'controls':controls,'fault_text':', '.join(self.data.get('faults') or ()) or 'Keine gemeldeten Fehler',
-            'last_command':self.last_command[:250],'oil_isolated':self.isolated(),'writes_day':len(self.writes),
+            'last_command':self.last_command[:250],'writes_day':len(self.writes),
             'service_edit':'ON' if self.service_allowed() else 'OFF',
-            'pool':{'enabled':'ON' if self.settings['enabled'] else 'OFF','reason':self.reason,
-                    'settings':self.settings,'liner':liner,'demand_c':self.floor_demand,
-                    'integral_k':self.floor_integral}, 'write_interlock':self.write_interlock}
+            'write_interlock':self.write_interlock}
 
     async def run(self):
         self.client.loop_start()
@@ -291,6 +256,8 @@ class NexusService:
                     await asyncio.sleep(1);continue
                 if self.republish:
                     self.republish=False
+                    for component,key in RETIRED_ENTITIES:
+                        self.publish('homeassistant/'+component+'/heizung_nexus_'+key+'/config','',True)
                     for component,key,payload in entities():
                         self.publish('homeassistant/'+component+'/heizung_nexus_'+key+'/config',payload,True)
                         await asyncio.sleep(.01)
@@ -298,17 +265,14 @@ class NexusService:
                     await self.read()
                     while not self.commands.empty():
                         command=self.commands.get_nowait()
-                        try:await self.command(*command)
-                        except (ValueError,KeyError,ProtocolError) as exc:
-                            self.last_command='Abgelehnt: '+str(exc)
-                            self.audit('command_rejected',key=command[0],reason=str(exc))
-                    await self.regulate()
+                        await self.process_command(command)
                     self.publish(BASE+'/state',self.state())
+                    with self.command_lock:
+                        self.publish(BASE+'/command_status',self.command_status)
                     self.publish(BASE+'/availability','online',True)
                     self.publish(BASE+'/service_available','online' if self.service_allowed() else 'offline',True)
                 except (ProtocolError,ValueError,OSError) as exc:
                     self.publish(BASE+'/availability','offline',True)
-                    self.reason='Kommunikation gestoert: letzter Geraetesollwert bleibt bestehen'
                     log.warning('NEXUS cycle failed: %s',type(exc).__name__)
                 for _ in range(10):
                     if self.stop or not self.commands.empty():break
@@ -320,6 +284,7 @@ class NexusService:
 
 
 def main():
+    import fcntl
     parser=argparse.ArgumentParser()
     parser.add_argument('--config',required=True)
     args=parser.parse_args()

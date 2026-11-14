@@ -1,0 +1,16 @@
+[Unit]
+Description=Transfer Grocy pool canister consumption to Home Assistant inventory
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/bin/pool_grocy_sync.py
+TimeoutStartSec=180
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pool-grocy-sync
+

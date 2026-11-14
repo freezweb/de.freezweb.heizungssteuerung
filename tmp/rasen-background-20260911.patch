@@ -1,0 +1,166 @@
+--- a/src/heizung/__main__.py
++++ b/src/heizung/__main__.py
+@@ -234,6 +234,7 @@
+     pump_group_task: asyncio.Task | None = None
+     pool_prodino_task: asyncio.Task | None = None
+     keller_relay_task: asyncio.Task | None = None
++    rasen_relay_task: asyncio.Task | None = None
+     keller_relay_last_ok_ts: float | None = None
+     keller_relay_online: bool | None = None
+     keller_relay_next_poll_ts = 0.0
+@@ -334,6 +335,16 @@
+             cycle_timing.mark("vorbereitung")
+             snapshot = await io_backend.read_all()
+             cycle_timing.mark("lokale_eingaenge")
++            if rasen_relay_task is not None and rasen_relay_task.done():
++                try:
++                    rasen_relay_task.result()
++                except Exception as exc:
++                    rasen_bewaesserung_controller.relay_online = False
++                    rasen_bewaesserung_controller.relay_error = str(exc)
++                    if now_ts - rasen_bewaesserung_error_log_ts >= 60:
++                        rasen_bewaesserung_error_log_ts = now_ts
++                        log.warning("Rasenbewaesserung Hintergrund-I/O fehlgeschlagen: %s", exc)
++                rasen_relay_task = None
+             if keller_relay_task is not None and keller_relay_task.done():
+                 try:
+                     status_ts = keller_relay_task.result()
+@@ -717,39 +728,23 @@
+                 mqtt.peer_last_seen_ts = now_ts
+                 mqtt.peer_online = True
+ 
+-            if heating_tick and rasen_bewaesserung_controller is not None and now_ts >= rasen_bewaesserung_next_poll_ts:
+-                rasen_bewaesserung_next_poll_ts = (
+-                    now_ts + rasen_bewaesserung_config.relay_board.health_poll_interval_s
+-                )
+-                try:
+-                    await rasen_bewaesserung_controller.poll_status()
+-                except Exception as exc:
+-                    rasen_bewaesserung_controller.relay_online = False
+-                    rasen_bewaesserung_controller.relay_error = str(exc)
+-                    if now_ts - rasen_bewaesserung_error_log_ts >= 60:
+-                        rasen_bewaesserung_error_log_ts = now_ts
+-                        log.warning("Rasenbewaesserung Relaisboard Statuspoll fehlgeschlagen: %s", exc)
+-            cycle_timing.mark("rasen_status")
+             if heating_tick and rasen_bewaesserung_controller is not None:
+-                try:
+-                    await rasen_bewaesserung_controller.write_applied(
++                if rasen_relay_task is None:
++                    read_status = now_ts >= rasen_bewaesserung_next_poll_ts
++                    if read_status:
++                        rasen_bewaesserung_next_poll_ts = (
++                            now_ts + rasen_bewaesserung_config.relay_board.health_poll_interval_s
++                        )
++                    rasen_relay_task = asyncio.create_task(_exchange_rasen_relays(
++                        rasen_bewaesserung_controller,
+                         _applied_do_by_component(
+-                            controller_config,
+-                            applied_do,
+-                            rasen_bewaesserung_config.component,
+-                        )
+-                    )
+-                    await rasen_bewaesserung_controller.update_comm_blink(now_ts)
+-                    rasen_bewaesserung_state = rasen_bewaesserung_controller.snapshot(now_ts)
+-                except Exception as exc:
+-                    rasen_bewaesserung_controller.relay_online = False
+-                    rasen_bewaesserung_controller.relay_error = str(exc)
+-                    rasen_bewaesserung_state = rasen_bewaesserung_controller.snapshot(now_ts)
+-                    if now_ts - rasen_bewaesserung_error_log_ts >= 60:
+-                        rasen_bewaesserung_error_log_ts = now_ts
+-                        log.warning("Rasenbewaesserung Schreiben/Update fehlgeschlagen: %s", exc)
+-
+-            cycle_timing.mark("rasen_schreiben")
++                            controller_config, applied_do, rasen_bewaesserung_config.component,
++                        ),
++                        now_ts, read_status=read_status,
++                    ))
++                rasen_bewaesserung_state = rasen_bewaesserung_controller.snapshot(now_ts)
++
++            cycle_timing.mark("rasen_start")
+             if heating_tick:
+                 _publish_state(
+                     mqtt,
+@@ -822,7 +817,7 @@
+             cycle_timing.report(log, max(0.2, cycle_s * 2))
+     finally:
+         # No outstanding background write may run after the shutdown all-off command.
+-        await _cancel_io_tasks(pool_prodino_task, pump_group_task, keller_relay_task)
++        await _cancel_io_tasks(pool_prodino_task, pump_group_task, keller_relay_task, rasen_relay_task)
+         await io_backend.set_cpu_leds({"A1": "off", "A2": "off", "A3": "off", "A4": "off", "A5": "off"})
+         if keller_relay_client is not None:
+             try:
+@@ -1029,6 +1024,13 @@
+         await client.poll_status()
+         return time.time()
+     return None
++
++
++async def _exchange_rasen_relays(controller, applied_on, now_ts, *, read_status):
++    await controller.write_applied(applied_on)
++    await controller.update_comm_blink(now_ts)
++    if read_status:
++        await controller.poll_status()
+ 
+ 
+ async def _exchange_prodino_pool(client, app_config, applied_do, config, *, read_status):
+@@ -1346,14 +1348,14 @@
+                 duration_min = None
+                 if command.payload not in (None, ""):
+                     duration_min = _extract_float(command.payload, "duration_min", "dauer_min")
+-                await rasen_bewaesserung_controller.start(now_ts, duration_min, reason="mqtt_start")
++                await rasen_bewaesserung_controller.start(now_ts, duration_min, reason="mqtt_start", apply_output=False)
+             continue
+ 
+         if command.typ == "rasen_bewaesserung_stop":
+             if rasen_bewaesserung_controller is None:
+                 log.warning("MQTT-Rasenbewaesserung Stop ignoriert: Controller ist nicht aktiv")
+             else:
+-                await rasen_bewaesserung_controller.stop(now_ts, reason="mqtt_stop")
++                await rasen_bewaesserung_controller.stop(now_ts, reason="mqtt_stop", apply_output=False)
+             continue
+ 
+         if command.typ == "mischer_runtime_set":
+--- a/src/heizung/lib/rasen_bewaesserung.py
++++ b/src/heizung/lib/rasen_bewaesserung.py
+@@ -415,9 +415,10 @@
+         self.relay_online = True
+         self.relay_error = ""
+ 
+-    async def start(self, now_ts: float, duration_min: float | None = None, *, reason: str = "manuell") -> None:
++    async def start(self, now_ts: float, duration_min: float | None = None, *, reason: str = "manuell", apply_output: bool = True) -> None:
+         self._start_internal(now_ts, duration_min, reason=reason)
+-        await self._write_relay(True)
++        if apply_output:
++            await self._write_relay(True)
+ 
+     def _start_internal(self, now_ts: float, duration_min: float | None = None, *, reason: str = "manuell") -> None:
+         duration = _clamp(
+@@ -432,8 +433,8 @@
+         self._active_until_ts = now_ts + duration * 60.0
+         self._persist()
+ 
+-    async def stop(self, now_ts: float, *, reason: str = "manuell_stopp") -> None:
+-        await self._set_active(False, now_ts, reason)
++    async def stop(self, now_ts: float, *, reason: str = "manuell_stopp", apply_output: bool = True) -> None:
++        await self._set_active(False, now_ts, reason, apply_output=apply_output)
+ 
+     def set_parameter(self, name: str, value: Any) -> bool:
+         if name == "auto":
+@@ -498,14 +499,15 @@
+         self._last_relay_on = False
+         self._persist()
+ 
+-    async def _set_active(self, active: bool, now_ts: float, reason: str) -> None:
++    async def _set_active(self, active: bool, now_ts: float, reason: str, *, apply_output: bool = True) -> None:
+         self._active = active
+         if not active:
+             self._active_until_ts = None
+             self.last_stop_ts = now_ts
+         self.last_reason = reason
+         self._persist()
+-        await self._write_relay(active)
++        if apply_output:
++            await self._write_relay(active)
+ 
+     async def _write_relay(self, on: bool) -> None:
+         if self._last_relay_on is on:

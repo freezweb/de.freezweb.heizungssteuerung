@@ -1,137 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Hydraulikplan Gesamtwaermekreis">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="Hydraulikplan Gesamtanlage mit Bereichen A bis D">
   <defs>
     <style>
-      .bg { fill: #18222b; }
-      .panel { fill: #23313d; stroke: #5d7182; stroke-width: 2; }
-      .box { fill: #2d3d4a; stroke: #8ea3b5; stroke-width: 2; rx: 8; }
-      .source { fill: #345744; stroke: #9bd38a; stroke-width: 3; }
-      .sink { fill: #3d4d64; stroke: #9bb7e7; stroke-width: 3; }
-      .storage { fill: #4a4158; stroke: #c8a8ff; stroke-width: 3; }
-      .pipe-hot { fill: none; stroke: #d94b3d; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
-      .pipe-cold { fill: none; stroke: #3d7bd9; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
-      .pipe-warm { fill: none; stroke: #caa64b; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-      .pipe-dhw { fill: none; stroke: #d48bd8; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-      .txt { font-family: Arial, Helvetica, sans-serif; fill: #f5f7fa; font-size: 22px; font-weight: 700; }
-      .small { font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 500; fill: #d7e0e8; }
-      .tiny { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 500; fill: #c7d2dd; }
-      .label { font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: 700; fill: #ffffff; }
-      .valve { fill: #5a4d2f; stroke: #ffd26c; stroke-width: 2.5; }
-      .pump { fill: #2f5561; stroke: #78d7f0; stroke-width: 2.5; }
-      .pump-off { fill: #34434c; stroke: #7890a0; stroke-width: 2; }
-      .arrow { fill: none; stroke: #f5f7fa; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .bg{fill:#111820}.zone{fill:#1b2630;stroke:#566b7c;stroke-width:2}.zone-d{fill:#172832;stroke:#2892c7;stroke-width:2}
+      .title{font:700 22px Arial,sans-serif;fill:#f4f7fa}.sub{font:500 13px Arial,sans-serif;fill:#aebdca}
+      .block{fill:#243541;stroke:#91a7b8;stroke-width:2}.source{fill:#274a38;stroke:#80c99a;stroke-width:2}
+      .sink{fill:#273b50;stroke:#79aee8;stroke-width:2}.planned{fill:#252d35;stroke:#8a99a5;stroke-width:2;stroke-dasharray:7 5}
+      .name{font:700 17px Arial,sans-serif;fill:#fff}.meta{font:500 12px Arial,sans-serif;fill:#c4d0d9}.tag{font:700 12px Arial,sans-serif;fill:#77c7ef}
+      .vl{fill:none;stroke:#e04b42;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.rl{fill:none;stroke:#347fce;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+      .well{fill:none;stroke:#39ae82;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.pool{fill:none;stroke:#18a0a6;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+      .pump{fill:#1d2d38;stroke:#8ddaf2;stroke-width:3}.mix{fill:#594e2f;stroke:#ffd26c;stroke-width:2}.sensor{fill:#111820;stroke:#e6edf3;stroke-width:2}
     </style>
   </defs>
+  <rect class="bg" width="1600" height="1000"/>
 
-  <rect class="bg" width="1600" height="900"/>
-  <rect class="panel" x="32" y="50" width="350" height="800" rx="8"/>
-  <rect class="panel" x="420" y="50" width="740" height="800" rx="8"/>
-  <rect class="panel" x="1200" y="50" width="368" height="800" rx="8"/>
+  <rect class="zone" x="24" y="24" width="480" height="520" rx="6"/>
+  <rect class="zone" x="520" y="24" width="520" height="520" rx="6"/>
+  <rect class="zone" x="1056" y="24" width="520" height="520" rx="6"/>
+  <rect class="zone-d" x="24" y="560" width="480" height="416" rx="6"/>
+  <rect class="zone" x="520" y="560" width="1056" height="416" rx="6"/>
 
-  <text class="txt" x="62" y="92">Quellen</text>
-  <text class="txt" x="450" y="92">Gesamtwaermekreis</text>
-  <text class="txt" x="1230" y="92">Abgaenge</text>
+  <text class="title" x="46" y="58">C · WP / Gewächshaus</text><text class="sub" x="46" y="80">WP1 · WP2 · Zuleitung Bereich D</text>
+  <text class="title" x="542" y="58">B · Heizungsraum</text><text class="sub" x="542" y="80">Haus · Pool · Nebengebäude</text>
+  <text class="title" x="1078" y="58">A · Hauptkeller / Wohnhaus</text><text class="sub" x="1078" y="80">FBH · HK Backup · Klima</text>
+  <text class="title" x="46" y="594">D · Gewächshaus</text><text class="sub" x="46" y="616">fünf unabhängig geregelte Pumpengruppen</text>
+  <text class="title" x="542" y="594">Sonderkreise / Bestand / Sicherheit</text>
 
-  <path class="pipe-hot" d="M585 142 V780"/>
-  <path class="pipe-cold" d="M1020 142 V780"/>
-  <text class="small" x="535" y="125">VL</text>
-  <text class="small" x="997" y="125">RL</text>
-  <rect class="box" x="650" y="210" width="300" height="112" rx="8"/>
-  <text class="label" x="690" y="252">Sammelkreis</text>
-  <text class="small" x="690" y="282">gemeinsamer VL/RL</text>
+  <!-- paired manifolds and roof links -->
+  <path class="vl" d="M450 110V510 M972 110V510 M1102 110V510"/><path class="rl" d="M476 110V510 M998 110V510 M1128 110V510"/>
+  <path class="vl" d="M450 110H630L740 92H862L972 110 M972 145H1102"/><path class="rl" d="M476 130H646L752 116H850L998 130 M998 165H1128"/>
+  <text class="tag" x="433" y="102">VB-C</text><text class="tag" x="955" y="102">VB-B</text><text class="tag" x="1085" y="102">VB-A</text>
 
-  <rect class="source" x="72" y="125" width="205" height="95" rx="8"/>
-  <text class="label" x="112" y="164">Oelbrenner</text>
-  <text class="tiny" x="112" y="190">Kessel / Bestand</text>
-  <path class="pipe-hot" d="M277 157 H585"/>
-  <path class="pipe-cold" d="M1020 205 H310 V205 H277"/>
-  <circle class="pump" cx="330" cy="157" r="20"/>
+  <!-- C1 WP1 -->
+  <rect class="source" x="50" y="120" width="170" height="76" rx="5"/><text class="name" x="76" y="151">C1 · WP1</text><text class="meta" x="76" y="174">18 kW · Frostschutz</text>
+  <path class="vl" d="M220 145H450"/><path class="rl" d="M476 180H220"/><circle class="pump" cx="350" cy="180" r="16"/><polygon class="mix" points="394,130 428,145 394,160"/>
+  <!-- C2 WP2 -->
+  <rect class="planned" x="50" y="238" width="170" height="76" rx="5"/><text class="name" x="76" y="269">C2 · WP2</text><text class="meta" x="76" y="292">18 kW · vorbereitet</text>
+  <path class="vl" d="M220 263H450" stroke-dasharray="8 5"/><path class="rl" d="M476 298H220" stroke-dasharray="8 5"/><circle class="pump" cx="350" cy="298" r="16"/><polygon class="mix" points="394,248 428,263 394,278"/>
+  <!-- C3 feed to D -->
+  <rect class="sink" x="50" y="356" width="170" height="76" rx="5"/><text class="name" x="76" y="387">C3 · Zuleitung D</text><text class="meta" x="76" y="410">Gewächshaus</text>
+  <path class="vl" d="M450 381H220"/><path class="rl" d="M220 416H476"/><circle class="pump" cx="350" cy="381" r="16"/><polygon class="mix" points="394,366 428,381 394,396"/>
+  <path class="vl" d="M238 381V640H470"/><path class="rl" d="M264 416V662H492"/>
 
-  <rect class="source" x="72" y="258" width="205" height="105" rx="8"/>
-  <text class="label" x="122" y="298">WP1</text>
-  <text class="tiny" x="112" y="326">Monoblock</text>
-  <path class="pipe-hot" d="M277 295 H360 M420 295 H585"/>
-  <path class="pipe-cold" d="M1020 342 H310 V342 H277"/>
-  <circle class="pump" cx="325" cy="295" r="20"/>
-  <polygon class="valve" points="370,270 420,295 370,320"/>
+  <!-- B groups -->
+  <rect class="sink" x="548" y="120" width="172" height="76" rx="5"/><text class="name" x="572" y="151">B1 · Haus</text><text class="meta" x="572" y="174">Zuführung zu VB-A</text>
+  <path class="vl" d="M972 145H720"/><path class="rl" d="M720 180H998"/><circle class="pump" cx="842" cy="145" r="16"/><polygon class="mix" points="886,130 920,145 886,160"/>
+  <rect class="sink" x="548" y="238" width="172" height="76" rx="5"/><text class="name" x="572" y="269">B2 · Pool</text><text class="meta" x="572" y="292">Primärkreis WT-01</text>
+  <path class="vl" d="M972 263H720"/><path class="rl" d="M720 298H998"/><circle class="pump" cx="842" cy="263" r="16"/><polygon class="mix" points="886,248 920,263 886,278"/>
+  <rect class="sink" x="548" y="356" width="172" height="76" rx="5"/><text class="name" x="572" y="387">B3 · Nebengeb.</text><text class="meta" x="572" y="410">Bestandsleitung</text>
+  <path class="vl" d="M972 381H720"/><path class="rl" d="M720 416H998"/><circle class="pump" cx="842" cy="381" r="16"/><polygon class="mix" points="886,366 920,381 886,396"/>
 
-  <rect class="source" x="72" y="400" width="205" height="105" rx="8"/>
-  <text class="label" x="122" y="440">WP2</text>
-  <text class="tiny" x="112" y="468">Monoblock</text>
-  <path class="pipe-hot" d="M277 437 H360 M420 437 H585"/>
-  <path class="pipe-cold" d="M1020 485 H310 V485 H277"/>
-  <circle class="pump" cx="325" cy="437" r="20"/>
-  <polygon class="valve" points="370,412 420,437 370,462"/>
+  <!-- A groups -->
+  <rect class="sink" x="1328" y="120" width="210" height="76" rx="5"/><text class="name" x="1352" y="151">A1 · FBH EG</text><text class="meta" x="1352" y="174">gemischter Heizkreis</text>
+  <path class="vl" d="M1102 145H1328"/><path class="rl" d="M1328 180H1128"/><circle class="pump" cx="1242" cy="145" r="16"/><polygon class="mix" points="1176,130 1210,145 1176,160"/>
+  <rect class="sink" x="1328" y="238" width="210" height="76" rx="5"/><text class="name" x="1352" y="269">A2 · HK Backup OG</text><text class="meta" x="1352" y="292">Heizkörperkreis</text>
+  <path class="vl" d="M1102 263H1328"/><path class="rl" d="M1328 298H1128"/><circle class="pump" cx="1242" cy="263" r="16"/><polygon class="mix" points="1176,248 1210,263 1176,278"/>
+  <rect class="sink" x="1328" y="356" width="210" height="76" rx="5"/><text class="name" x="1352" y="387">A3 · Klima OG</text><text class="meta" x="1352" y="410">WT-02 · Heizen / Kühlen</text>
+  <path class="vl" d="M1102 381H1328"/><path class="rl" d="M1328 416H1128"/><circle class="pump" cx="1242" cy="381" r="16"/><polygon class="mix" points="1176,366 1210,381 1176,396"/><rect class="sensor" x="1275" y="365" width="28" height="32"/>
 
-  <rect class="source" x="72" y="543" width="205" height="105" rx="8"/>
-  <text class="label" x="106" y="583">BWWP</text>
-  <text class="tiny" x="112" y="611">spaeter separat</text>
-  <path class="pipe-warm" d="M277 580 H585"/>
-  <circle class="pump-off" cx="325" cy="580" r="20"/>
+  <!-- D groups -->
+  <path class="vl" d="M470 640V948"/><path class="rl" d="M492 662V948"/>
+  <g><rect class="planned" x="48" y="630" width="180" height="52" rx="4"/><text class="name" x="66" y="653">D1 · Tisch 1</text><text class="meta" x="66" y="672">eigener VL-Sollwert</text><path class="vl" d="M228 646H470"/><path class="rl" d="M492 670H228"/><circle class="pump" cx="360" cy="646" r="13"/><polygon class="mix" points="400,634 426,646 400,658"/></g>
+  <g><rect class="planned" x="48" y="700" width="180" height="52" rx="4"/><text class="name" x="66" y="723">D2 · Tisch 2</text><text class="meta" x="66" y="742">eigener VL-Sollwert</text><path class="vl" d="M228 716H470"/><path class="rl" d="M492 740H228"/><circle class="pump" cx="360" cy="716" r="13"/><polygon class="mix" points="400,704 426,716 400,728"/></g>
+  <g><rect class="planned" x="48" y="770" width="180" height="52" rx="4"/><text class="name" x="66" y="793">D3 · Tisch 3</text><text class="meta" x="66" y="812">eigener VL-Sollwert</text><path class="vl" d="M228 786H470"/><path class="rl" d="M492 810H228"/><circle class="pump" cx="360" cy="786" r="13"/><polygon class="mix" points="400,774 426,786 400,798"/></g>
+  <g><rect class="planned" x="48" y="840" width="180" height="52" rx="4"/><text class="name" x="66" y="863">D4 · Fußboden</text><text class="meta" x="66" y="882">eigener VL-Sollwert</text><path class="vl" d="M228 856H470"/><path class="rl" d="M492 880H228"/><circle class="pump" cx="360" cy="856" r="13"/><polygon class="mix" points="400,844 426,856 400,868"/></g>
+  <g><rect class="planned" x="48" y="910" width="180" height="52" rx="4"/><text class="name" x="66" y="933">D5 · Lufterhitzer</text><text class="meta" x="66" y="952">eigener VL-Sollwert</text><path class="vl" d="M228 926H470"/><path class="rl" d="M492 950H228"/><circle class="pump" cx="360" cy="926" r="13"/><polygon class="mix" points="400,914 426,926 400,938"/></g>
 
-  <rect class="storage" x="72" y="702" width="205" height="105" rx="8"/>
-  <text class="label" x="105" y="742">BW Speicher</text>
-  <text class="tiny" x="112" y="770">aktuell Abgang</text>
-  <path class="pipe-dhw" d="M585 740 H352 M310 740 H277"/>
-  <path class="pipe-cold" d="M277 790 H310 V790 H1020"/>
-  <circle class="pump" cx="330" cy="740" r="20"/>
-
-  <g id="abgang-fbh">
-    <rect class="sink" x="1325" y="112" width="195" height="84" rx="8"/>
-    <text class="label" x="1372" y="146">FBH EG</text>
-    <text class="tiny" x="1360" y="172">Keller-Slave</text>
-    <path class="pipe-hot" d="M585 154 H1110 M1170 154 H1325"/>
-    <path class="pipe-cold" d="M1325 190 H1020"/>
-    <polygon class="valve" points="1120,130 1170,154 1120,178"/>
-    <circle class="pump-off" cx="1235" cy="154" r="20"/>
-  </g>
-
-  <g id="abgang-klima">
-    <rect class="sink" x="1325" y="228" width="195" height="84" rx="8"/>
-    <text class="label" x="1360" y="262">Klima OG</text>
-    <text class="tiny" x="1360" y="288">Heizen/Kuehlen</text>
-    <path class="pipe-hot" d="M585 270 H1110 M1170 270 H1325"/>
-    <path class="pipe-cold" d="M1325 306 H1020"/>
-    <polygon class="valve" points="1120,246 1170,270 1120,294"/>
-    <circle class="pump-off" cx="1235" cy="270" r="20"/>
-  </g>
-
-  <g id="abgang-hk">
-    <rect class="sink" x="1325" y="344" width="195" height="84" rx="8"/>
-    <text class="label" x="1352" y="378">HK Backup</text>
-    <text class="tiny" x="1360" y="404">OG Heizkoerper</text>
-    <path class="pipe-hot" d="M585 386 H1110 M1170 386 H1325"/>
-    <path class="pipe-cold" d="M1325 422 H1020"/>
-    <polygon class="valve" points="1120,362 1170,386 1120,410"/>
-    <circle class="pump-off" cx="1235" cy="386" r="20"/>
-  </g>
-
-  <g id="abgang-nebengeb">
-    <rect class="sink" x="1325" y="460" width="195" height="84" rx="8"/>
-    <text class="label" x="1348" y="494">Nebengeb.</text>
-    <text class="tiny" x="1360" y="520">3WM + Pumpe</text>
-    <path class="pipe-hot" d="M585 502 H1110 M1170 502 H1325"/>
-    <path class="pipe-cold" d="M1325 538 H1020"/>
-    <polygon class="valve" points="1120,478 1170,502 1120,526"/>
-    <circle class="pump" cx="1235" cy="502" r="20"/>
-  </g>
-
-  <g id="abgang-pool">
-    <rect class="sink" x="1325" y="576" width="195" height="84" rx="8"/>
-    <text class="label" x="1382" y="610">Pool</text>
-    <text class="tiny" x="1360" y="636">WT + Filter</text>
-    <path class="pipe-hot" d="M585 618 H1110 M1170 618 H1325"/>
-    <path class="pipe-cold" d="M1325 654 H1020"/>
-    <polygon class="valve" points="1120,594 1170,618 1120,642"/>
-    <circle class="pump" cx="1235" cy="618" r="20"/>
-    <circle class="pump" cx="1285" cy="618" r="16"/>
-  </g>
-
-  <g id="abgang-brauchwasser">
-    <rect class="storage" x="1325" y="720" width="195" height="84" rx="8"/>
-    <text class="label" x="1360" y="754">BW aktuell</text>
-    <text class="tiny" x="1360" y="780">Pumpe, kein 3WM</text>
-    <path class="pipe-dhw" d="M585 762 H1325"/>
-    <path class="pipe-cold" d="M1325 798 H1020"/>
-    <circle class="pump" cx="1235" cy="762" r="20"/>
-  </g>
+  <!-- Sonderkreise -->
+  <path class="vl" d="M972 510V700"/><path class="rl" d="M998 510V875"/>
+  <rect class="block" x="790" y="760" width="190" height="86" rx="5"/><text class="name" x="816" y="793">BW-Speicher</text><text class="meta" x="816" y="818">Versorgung SUNEX</text>
+  <path class="vl" d="M972 700H885V760"/><path class="rl" d="M885 846V875H998"/><circle class="pump" cx="930" cy="700" r="16"/>
+  <rect class="block" x="1040" y="646" width="170" height="74" rx="5"/><text class="name" x="1066" y="676">Sicherheitsgruppe</text><text class="meta" x="1066" y="699">1 Stichanschluss VL</text><path class="vl" d="M1040 684H1015V510"/>
+  <rect class="block" x="1245" y="646" width="90" height="74" rx="5"/><text class="name" x="1268" y="676">MAG</text><text class="meta" x="1260" y="699">am RL</text><path class="rl" d="M1290 646V600H998"/>
+  <path class="well" d="M558 910H1500"/><text class="meta" x="566" y="898">Brunnen Ost → Regelventil 0–100 % → WT-02 → Brunnen West</text>
+  <path class="pool" d="M558 872H760"/><rect class="sensor" x="760" y="850" width="34" height="44"/><text class="meta" x="566" y="856">Pool 18 m³ · WT-01</text>
 </svg>

@@ -1,0 +1,45 @@
+{
+    "id":  "hoftor_pending_close_retry_v1",
+    "alias":  "Hoftor - vorgemerktes Schliessen nachholen",
+    "description":  "Holt einen wegen Kamerabewegung vorgemerkten Schliesswunsch genau nach acht bewegungsfreien Sekunden nach; keine periodischen Folgeimpulse.",
+    "triggers":  [
+                     {
+                         "trigger":  "state",
+                         "entity_id":  "binary_sensor.g3_bullet_bewegung_4",
+                         "from":  "on",
+                         "to":  "off",
+                         "for":  "00:00:08",
+                         "id":  "bewegungsfrei"
+                     }
+                 ],
+    "conditions":  [
+                       {
+                           "condition":  "state",
+                           "entity_id":  "binary_sensor.hoftor_kameraauswertung_hoftor_schliesswunsch_ausstehend",
+                           "state":  "on"
+                       },
+                       {
+                           "condition":  "state",
+                           "entity_id":  "binary_sensor.g3_bullet_bewegung_4",
+                           "state":  "off",
+                           "for":  "00:00:08"
+                       },
+                       {
+                           "condition":  "state",
+                           "entity_id":  "sensor.heizung_hauptsteuerung_tor_status",
+                           "state":  "Tor Offen"
+                       }
+                   ],
+    "actions":  [
+                    {
+                        "action":  "mqtt.publish",
+                        "data":  {
+                                     "topic":  "heizung/tor/schliessen/cmd",
+                                     "payload":  "1",
+                                     "qos":  1
+                                 }
+                    }
+                ],
+    "mode":  "single",
+    "max_exceeded":  "silent"
+}

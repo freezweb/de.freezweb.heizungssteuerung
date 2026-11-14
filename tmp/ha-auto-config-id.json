@@ -1,0 +1,141 @@
+﻿{
+    "id":  "1766657268817",
+    "alias":  "HaustÃ¼rklingel",
+    "description":  "Robuste Klingelmeldung: UniFi Event und Binary-Sensor als Trigger; Telegram, Alexa und SIP-Anruf laufen getrennt, damit ein einzelner Fehler die anderen Meldungen nicht blockiert.",
+    "triggers":  [
+                     {
+                         "trigger":  "state",
+                         "entity_id":  "event.haupteingang_turklingel",
+                         "id":  "unifi_event"
+                     },
+                     {
+                         "trigger":  "state",
+                         "entity_id":  "binary_sensor.haupteingang_turklingel",
+                         "from":  "off",
+                         "to":  "on",
+                         "id":  "unifi_binary"
+                     }
+                 ],
+    "conditions":  [
+
+                   ],
+    "actions":  [
+                    {
+                        "variables":  {
+                                          "klingel_text":  "Es hat an der TÃ¼r geklingelt.",
+                                          "klingel_bild":  "/config/klingel.jpg"
+                                      }
+                    },
+                    {
+                        "parallel":  [
+                                         {
+                                             "sequence":  [
+                                                              {
+                                                                  "action":  "camera.snapshot",
+                                                                  "continue_on_error":  true,
+                                                                  "target":  {
+                                                                                 "entity_id":  "camera.haupteingang_high_resolution_channel"
+                                                                             },
+                                                                  "data":  {
+                                                                               "filename":  "{{ klingel_bild }}"
+                                                                           }
+                                                              },
+                                                              {
+                                                                  "delay":  "00:00:01"
+                                                              },
+                                                              {
+                                                                  "action":  "telegram_bot.send_photo",
+                                                                  "continue_on_error":  true,
+                                                                  "data":  {
+                                                                               "file":  "{{ klingel_bild }}",
+                                                                               "caption":  "ð \u003cb\u003eHaustÃ¼rklingel\u003c/b\u003e\n\nEs hat an der TÃ¼r geklingelt. ð",
+                                                                               "chat_id":  [
+                                                                                               "-4649956506"
+                                                                                           ],
+                                                                               "parse_mode":  "html"
+                                                                           }
+                                                              }
+                                                          ]
+                                         },
+                                         {
+                                             "sequence":  [
+                                                              {
+                                                                  "action":  "notify.alexa_media_uberall",
+                                                                  "continue_on_error":  true,
+                                                                  "data":  {
+                                                                               "message":  "{{ klingel_text }}",
+                                                                               "data":  {
+                                                                                            "type":  "announce",
+                                                                                            "method":  "all"
+                                                                                        }
+                                                                           }
+                                                              },
+                                                              {
+                                                                  "delay":  "00:00:02"
+                                                              },
+                                                              {
+                                                                  "action":  "tts.cloud_say",
+                                                                  "continue_on_error":  true,
+                                                                  "data":  {
+                                                                               "cache":  false,
+                                                                               "entity_id":  "media_player.uberall",
+                                                                               "message":  "{{ klingel_text }}"
+                                                                           }
+                                                              },
+                                                              {
+                                                                  "action":  "tts.cloud_say",
+                                                                  "continue_on_error":  true,
+                                                                  "data":  {
+                                                                               "cache":  false,
+                                                                               "entity_id":  "media_player.daniels_2_echo_dot_max",
+                                                                               "message":  "{{ klingel_text }}"
+                                                                           }
+                                                              },
+                                                              {
+                                                                  "action":  "tts.cloud_say",
+                                                                  "continue_on_error":  true,
+                                                                  "data":  {
+                                                                               "cache":  false,
+                                                                               "entity_id":  "media_player.daniels_echo_pop",
+                                                                               "message":  "{{ klingel_text }}"
+                                                                           }
+                                                              },
+                                                              {
+                                                                  "action":  "tts.cloud_say",
+                                                                  "continue_on_error":  true,
+                                                                  "data":  {
+                                                                               "cache":  false,
+                                                                               "entity_id":  "media_player.daniels_echo_dot_max",
+                                                                               "message":  "{{ klingel_text }}"
+                                                                           }
+                                                              }
+                                                          ]
+                                         },
+                                         {
+                                             "sequence":  [
+                                                              {
+                                                                  "action":  "hassio.addon_stdin",
+                                                                  "continue_on_error":  true,
+                                                                  "data":  {
+                                                                               "addon":  "c7744bff_ha-sip",
+                                                                               "input":  {
+                                                                                             "command":  "dial",
+                                                                                             "number":  "sip:6000@10.2.0.122",
+                                                                                             "sip_account":  1,
+                                                                                             "menu":  {
+                                                                                                          "message":  "Es hat an der TÃ¼r geklingelt.",
+                                                                                                          "cache_audio":  true,
+                                                                                                          "wait_for_audio_to_finish":  true,
+                                                                                                          "post_action":  "hangup"
+                                                                                                      }
+                                                                                         }
+                                                                           }
+                                                              }
+                                                          ]
+                                         }
+                                     ]
+                    }
+                ],
+    "mode":  "queued",
+    "max":  5
+}

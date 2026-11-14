@@ -27,6 +27,9 @@ class RelayGroupConfig:
     direction_relay: int
     runtime_s: float = 120.0
     tolerance_pct: float = 1.0
+    endstop_reference_enabled: bool = False
+    endstop_reference_interval_s: float = 86400.0
+    opening_reference_pct: float = 95.0
 
 
 @dataclass(frozen=True)
@@ -105,6 +108,9 @@ class KellerRelayConfig:
                 ),
                 runtime_s=max(1.0, float(group_raw.get("runtime_s", raw.get("runtime_s", 120.0)))),
                 tolerance_pct=max(0.1, float(group_raw.get("tolerance_pct", raw.get("tolerance_pct", 1.0)))),
+                endstop_reference_enabled=bool(group_raw.get("endstop_reference_enabled", False)),
+                endstop_reference_interval_s=max(300.0, float(group_raw.get("endstop_reference_interval_s", 86400.0))),
+                opening_reference_pct=max(95.0, min(100.0, float(group_raw.get("opening_reference_pct", 95.0)))),
             )
 
         test_raw = raw.get("test_mode", {})
@@ -153,6 +159,12 @@ class KellerRelayClient:
         }
         self._moving: dict[str, int] = {name: 0 for name in config.groups}
         self._manual_move: dict[str, bool] = {name: False for name in config.groups}
+        # Persisted positions are estimates, never proof of an end stop.
+        self._reference_target: dict[str, float] = {}
+        self._reference_remaining: dict[str, float] = {}
+        self._reference_last_update: dict[str, float] = {}
+        self._referenced_endpoint: dict[str, float] = {}
+        self._reference_time: dict[str, float] = {}
         self._last_relay_states: dict[int, bool] = {}
         self._last_desired_states: dict[int, bool] = {}
         self._last_status_states: dict[int, bool] = {}
@@ -168,8 +180,6 @@ class KellerRelayClient:
     ) -> None:
         now = time.monotonic()
         previous_positions = dict(self.positions)
-        previous_moving = dict(self._moving)
-        previous_update = self._last_update_monotonic
         try:
             self._advance_positions(now)
             desired: dict[int, bool] = {}
@@ -193,6 +203,29 @@ class KellerRelayClient:
                 else:
                     direction = 0
 
+                if group.endstop_reference_enabled:
+                    endpoint = (100.0 if target_pct >= group.opening_reference_pct
+                                else 0.0 if target_pct == 0.0 else None)
+                    if self._reference_target.get(group.name) != endpoint:
+                        self._reference_target.pop(group.name, None)
+                        self._reference_remaining.pop(group.name, None)
+                        self._reference_last_update.pop(group.name, None)
+                    if endpoint is not None:
+                        fresh = (self._referenced_endpoint.get(group.name) == endpoint
+                                 and now - self._reference_time.get(group.name, 0.0)
+                                 < group.endstop_reference_interval_s)
+                        if not fresh:
+                            if group.name not in self._reference_target:
+                                self._reference_target[group.name] = endpoint
+                                self._reference_remaining[group.name] = self.runtimes_s[group.name]
+                            direction = 1 if endpoint == 100.0 else -1
+                        else:
+                            # The upper demand band means fully open, not hunting
+                            # between the reference end stop and e.g. 97 percent.
+                            direction = 0
+                    elif direction:
+                        self._invalidate_reference(group.name)
+
                 self._moving[group.name] = direction
                 desired[group.pump_relay] = pump_on
                 desired[group.direction_relay] = direction > 0
@@ -201,12 +234,14 @@ class KellerRelayClient:
 
             self._last_desired_states = dict(desired)
             await self._write_changed(desired)
+            for name in self._reference_target:
+                self._reference_last_update.setdefault(name, time.monotonic())
             self._last_status_states = dict(desired)
             self._persist_if_needed(force=any(direction == 0 for direction in self._moving.values()))
-        except Exception:
+        except (Exception, asyncio.CancelledError):
             self.positions = previous_positions
-            self._moving = previous_moving
-            self._last_update_monotonic = previous_update
+            self._invalidate_motion()
+            self._last_relay_states.clear()
             raise
 
     async def all_off(self) -> None:
@@ -217,12 +252,26 @@ class KellerRelayClient:
                 for relay in (group.pump_relay, group.enable_relay, group.direction_relay)
             }
         )
-        await self._write_changed({relay: False for relay in used_relays}, force=True)
-        self._persist_if_needed(force=True)
+        try:
+            await self._write_changed({relay: False for relay in used_relays}, force=True)
+            self._persist_if_needed(force=True)
+        finally:
+            self._invalidate_motion()
 
     async def poll_status(self) -> dict[int, bool]:
         """Liest den R421B16-Relaisstatus zyklisch per Modbus FC03."""
-        states = await self._read_relay_states()
+        try:
+            states = await self._read_relay_states()
+        except Exception:
+            self._invalidate_motion()
+            self._last_relay_states.clear()
+            raise
+        for group in self.config.groups.values():
+            if any(relay in self._last_desired_states and
+                   states.get(relay) != self._last_desired_states[relay]
+                   for relay in (group.enable_relay, group.direction_relay)):
+                self._invalidate_reference(group.name)
+                self._moving[group.name] = 0
         self._last_status_states = dict(states)
         self._last_relay_states = dict(states)
         return states
@@ -237,6 +286,10 @@ class KellerRelayClient:
                 "runtime_s": round(self.runtimes_s.get(group.name, group.runtime_s), 1),
                 "moving": direction != 0,
                 "direction": "auf" if direction > 0 else "zu" if direction < 0 else "stopp",
+                "position_source": "runtime_estimate",
+                "referencing": group.name in self._reference_target,
+                "reference_remaining_s": round(self._reference_remaining.get(group.name, 0.0), 1),
+                "referenced_endpoint": self._referenced_endpoint.get(group.name, -1.0),
             }
         return payload
 
@@ -248,6 +301,7 @@ class KellerRelayClient:
         except (TypeError, ValueError):
             return False
         self.runtimes_s[group_name] = value
+        self._invalidate_reference(group_name)
         self._persist_if_needed(force=True)
         return True
 
@@ -261,6 +315,28 @@ class KellerRelayClient:
             if direction == 0:
                 continue
             runtime_s = self.runtimes_s.get(group.name, group.runtime_s)
+            if group.name in self._reference_target:
+                # Count acknowledged energized travel only, not a restored estimate.
+                actual_direction = self._last_relay_states.get(group.direction_relay)
+                if self._last_relay_states.get(group.enable_relay) is not True or actual_direction != (direction > 0):
+                    self._invalidate_reference(group.name)
+                    self._moving[group.name] = 0
+                    continue
+                elapsed = max(0.0, now - self._reference_last_update.get(group.name, now))
+                self._reference_last_update[group.name] = now
+                remaining = self._reference_remaining[group.name] - elapsed
+                self.positions[group.name] = _clamp_pct(self.positions[group.name] + elapsed / runtime_s * 100.0 * direction)
+                if remaining <= 0:
+                    endpoint = self._reference_target.pop(group.name)
+                    self._reference_remaining.pop(group.name, None)
+                    self._reference_last_update.pop(group.name, None)
+                    self.positions[group.name] = endpoint
+                    self._referenced_endpoint[group.name] = endpoint
+                    self._reference_time[group.name] = now
+                    self._moving[group.name] = 0
+                else:
+                    self._reference_remaining[group.name] = remaining
+                continue
             delta_pct = dt / runtime_s * 100.0 * direction
             next_pct = _clamp_pct(self.positions[group.name] + delta_pct)
             if self._manual_move.get(group.name):
@@ -278,16 +354,36 @@ class KellerRelayClient:
             self.positions[group.name] = _clamp_pct(next_pct)
 
     async def _write_changed(self, desired: dict[int, bool], *, force: bool = False) -> None:
-        changed = {
-            relay: state
-            for relay, state in sorted(desired.items())
-            if force or self._last_relay_states.get(relay) is not state
-        }
-        for relay, state in changed.items():
+        async def write(relay: int, state: bool) -> None:
             await self._write_single_relay(relay, state)
             self._last_relay_states[relay] = state
             if self.config.command_delay_s > 0:
                 await asyncio.sleep(self.config.command_delay_s)
+
+        enables = {group.enable_relay for group in self.config.groups.values()}
+        # Break before changing direction; an unknown relay state is not OFF.
+        for group in self.config.groups.values():
+            direction_changes = self._last_relay_states.get(group.direction_relay) != desired.get(group.direction_relay)
+            enable_state = self._last_relay_states.get(group.enable_relay)
+            if force or enable_state is None or (direction_changes and enable_state):
+                await write(group.enable_relay, False)
+        for relay, state in sorted(desired.items(), key=lambda item: (item[0] in enables, item[0])):
+            if force or self._last_relay_states.get(relay) is not state:
+                await write(relay, state)
+
+    def _invalidate_reference(self, name: str) -> None:
+        self._reference_target.pop(name, None)
+        self._reference_remaining.pop(name, None)
+        self._reference_last_update.pop(name, None)
+        self._referenced_endpoint.pop(name, None)
+        self._reference_time.pop(name, None)
+
+    def _invalidate_motion(self) -> None:
+        for name in self.config.groups:
+            self._invalidate_reference(name)
+            self._moving[name] = 0
+            self._manual_move[name] = False
+        self._last_update_monotonic = time.monotonic()
 
     def relay_component_states(self) -> dict[str, bool]:
         states: dict[str, bool] = {}
@@ -318,6 +414,7 @@ class KellerRelayClient:
             desired[group.direction_relay] = manual_overrides[components["direction"]]
 
         if components["enable"] in manual_overrides or components["direction"] in manual_overrides:
+            self._invalidate_reference(group.name)
             if desired.get(group.enable_relay, False):
                 self._moving[group.name] = 1 if desired.get(group.direction_relay, False) else -1
                 self._manual_move[group.name] = True
@@ -332,6 +429,8 @@ class KellerRelayClient:
         response = await self._request_rtu(pdu, expected_len=8)
         if response[1] & 0x80:
             raise RuntimeError(f"R421B16 Modbus Exception {response[2]}")
+        if response[1:] != pdu:
+            raise RuntimeError("R421B16 Schreibantwort bestaetigt nicht den gesendeten Relaisbefehl")
 
     async def _read_relay_states(self) -> dict[int, bool]:
         count = 16
@@ -414,6 +513,15 @@ class KellerRelayClient:
                 "positions": {name: round(value, 2) for name, value in sorted(self.positions.items())},
                 "targets": {name: round(value, 2) for name, value in sorted(self.targets.items())},
                 "runtimes_s": {name: round(value, 2) for name, value in sorted(self.runtimes_s.items())},
+                "reference": {
+                    name: {
+                        "in_progress": name in self._reference_target,
+                        "remaining_s": round(self._reference_remaining.get(name, 0.0), 2),
+                        "endpoint": self._referenced_endpoint.get(name),
+                        "method": "timed_not_measured",
+                    }
+                    for name in self.config.groups
+                },
                 "updated_ts": int(time.time()),
             }
         )

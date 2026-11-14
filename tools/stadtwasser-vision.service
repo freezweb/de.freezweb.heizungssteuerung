@@ -1,0 +1,21 @@
+[Unit]
+Description=Stadtwasser 10-second VM vision validator
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/stadtwasser-vision.env
+ExecStart=/opt/stadtwasser-vision/venv/bin/python /opt/stadtwasser-vision/stadtwasser_vision.py
+Restart=always
+RestartSec=5
+Nice=5
+User=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/stadtwasser-vision
+
+[Install]
+WantedBy=multi-user.target

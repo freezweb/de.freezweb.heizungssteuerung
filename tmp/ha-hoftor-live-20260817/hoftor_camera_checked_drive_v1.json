@@ -1,0 +1,254 @@
+{
+    "id":  "hoftor_camera_checked_drive_v1",
+    "alias":  "Hoftor - Fahrt nur nach lokaler Kamerapruefung",
+    "description":  "Prueft jeden normalen Fahrwunsch lokal. Nach genau einer erfolgreichen RevPi-Freigabe wird ein vorgemerkter Schliesswunsch quittiert, damit kein Impuls- oder Telegram-Minutenloop entsteht.",
+    "triggers":  [
+                     {
+                         "topic":  "heizung/tor/fahrwunsch",
+                         "id":  "fahrwunsch",
+                         "trigger":  "mqtt"
+                     }
+                 ],
+    "conditions":  [
+
+                   ],
+    "actions":  [
+                    {
+                        "variables":  {
+                                          "ziel":  "{{ \u0027offen\u0027 if trigger.payload_json.command == \u0027oeffnen_ganz\u0027 else \u0027geschlossen\u0027 if trigger.payload_json.command == \u0027schliessen\u0027 else \u0027ungueltig\u0027 }}",
+                                          "command":  "{{ trigger.payload_json.command | default(\u0027\u0027) }}"
+                                      }
+                    },
+                    {
+                        "continue_on_timeout":  true,
+                        "timeout":  "00:02:00",
+                        "wait_template":  "{{ command == \u0027oeffnen_ganz\u0027 or is_state(\u0027binary_sensor.g3_bullet_bewegung_4\u0027, \u0027off\u0027) }}"
+                    },
+                    {
+                        "response_variable":  "vision",
+                        "data":  {
+                                     "entity_id":  "camera.g3_bullet_high_resolution_channel_4"
+                                 },
+                        "action":  "hoftor_vision.classify"
+                    },
+                    {
+                        "variables":  {
+                                          "reason":  "{{ vision.reason | default(\u0027keine_auswertung\u0027) }}",
+                                          "position":  "{{ vision.position | default(\u0027unklar\u0027) | lower }}"
+                                      }
+                    },
+                    {
+                        "data":  {
+                                     "retain":  true,
+                                     "payload":  "{{ reason }}",
+                                     "qos":  1,
+                                     "topic":  "heizung/tor/kamera/reason"
+                                 },
+                        "action":  "mqtt.publish"
+                    },
+                    {
+                        "data":  {
+                                     "retain":  true,
+                                     "payload":  "{{ vision.open_score | default(\u0027\u0027) }}",
+                                     "qos":  1,
+                                     "topic":  "heizung/tor/kamera/open_score"
+                                 },
+                        "action":  "mqtt.publish"
+                    },
+                    {
+                        "data":  {
+                                     "retain":  true,
+                                     "payload":  "{{ vision.closed_score | default(\u0027\u0027) }}",
+                                     "qos":  1,
+                                     "topic":  "heizung/tor/kamera/closed_score"
+                                 },
+                        "action":  "mqtt.publish"
+                    },
+                    {
+                        "data":  {
+                                     "retain":  true,
+                                     "payload":  "{{ vision.reference_separation | default(\u0027\u0027) }}",
+                                     "qos":  1,
+                                     "topic":  "heizung/tor/kamera/reference_separation"
+                                 },
+                        "action":  "mqtt.publish"
+                    },
+                    {
+                        "data":  {
+                                     "retain":  true,
+                                     "payload":  "{{ vision.samples | default(\u0027\u0027) }}",
+                                     "qos":  1,
+                                     "topic":  "heizung/tor/kamera/samples"
+                                 },
+                        "action":  "mqtt.publish"
+                    },
+                    {
+                        "data":  {
+                                     "retain":  true,
+                                     "payload":  "{{ vision.discarded_samples | default(\u0027\u0027) }}",
+                                     "qos":  1,
+                                     "topic":  "heizung/tor/kamera/discarded_samples"
+                                 },
+                        "action":  "mqtt.publish"
+                    },
+                    {
+                        "data":  {
+                                     "retain":  true,
+                                     "payload":  "{{ now().isoformat() }}",
+                                     "qos":  1,
+                                     "topic":  "heizung/tor/kamera/last_checked"
+                                 },
+                        "action":  "mqtt.publish"
+                    },
+                    {
+                        "then":  [
+                                     {
+                                         "data":  {
+                                                      "retain":  true,
+                                                      "payload":  "{{ position }}",
+                                                      "qos":  1,
+                                                      "topic":  "heizung/tor/kamera/position"
+                                                  },
+                                         "action":  "mqtt.publish"
+                                     }
+                                 ],
+                        "if":  [
+                                   {
+                                       "condition":  "template",
+                                       "value_template":  "{{ position in [\u0027offen\u0027, \u0027geschlossen\u0027] }}"
+                                   }
+                               ]
+                    },
+                    {
+                        "default":  [
+                                        {
+                                            "data":  {
+                                                         "payload":  "{{ position }}",
+                                                         "qos":  1,
+                                                         "topic":  "heizung/tor/position_bestaetigt/cmd"
+                                                     },
+                                            "action":  "mqtt.publish"
+                                        },
+                                        {
+                                            "delay":  "00:00:01"
+                                        },
+                                        {
+                                            "alias":  "Einmalige physische RevPi-Freigabe",
+                                            "data":  {
+                                                         "payload":  "{{ {\u0027command\u0027: command} | tojson }}",
+                                                         "qos":  1,
+                                                         "topic":  "heizung/tor/freigabe/cmd"
+                                                     },
+                                            "action":  "mqtt.publish"
+                                        },
+                                        {
+                                            "alias":  "Vorgemerkten Schliesswunsch nach erfolgreicher Freigabe quittieren",
+                                            "action":  "mqtt.publish",
+                                            "data":  {
+                                                         "topic":  "heizung/tor/schliesswunsch_ausstehend",
+                                                         "payload":  "0",
+                                                         "retain":  true,
+                                                         "qos":  1
+                                                     }
+                                        },
+                                        {
+                                            "data":  {
+                                                         "message":  "Hoftor: {{ command }} nach lokaler Kamerapruefung freigegeben (erkannt: {{ position }}).",
+                                                         "chat_id":  [
+                                                                         "-4649956506"
+                                                                     ],
+                                                         "parse_mode":  "plain_text"
+                                                     },
+                                            "action":  "telegram_bot.send_message"
+                                        }
+                                    ],
+                        "choose":  [
+                                       {
+                                           "sequence":  [
+                                                            {
+                                                                "data":  {
+                                                                             "message":  "Hoftor: Fahrwunsch nicht freigegeben. Die lokale Kameraauswertung ist unklar (Grund: {{ reason }}).",
+                                                                             "chat_id":  [
+                                                                                             "-4649956506"
+                                                                                         ],
+                                                                             "parse_mode":  "plain_text"
+                                                                         },
+                                                                "action":  "telegram_bot.send_message"
+                                                            }
+                                                        ],
+                                           "conditions":  [
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ ziel == \u0027ungueltig\u0027 or position not in [\u0027offen\u0027, \u0027geschlossen\u0027] }}"
+                                                              }
+                                                          ]
+                                       },
+                                       {
+                                           "sequence":  [
+                                                            {
+                                                                "data":  {
+                                                                             "message":  "Hoftor: Fahrwunsch nicht freigegeben, weil die Hofeinfahrt-Kamera gerade Bewegung meldet.",
+                                                                             "chat_id":  [
+                                                                                             "-4649956506"
+                                                                                         ],
+                                                                             "parse_mode":  "plain_text"
+                                                                         },
+                                                                "action":  "telegram_bot.send_message"
+                                                            }
+                                                        ],
+                                           "conditions":  [
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ ziel == \u0027geschlossen\u0027 }}"
+                                                              },
+                                                              {
+                                                                  "condition":  "state",
+                                                                  "entity_id":  "binary_sensor.g3_bullet_bewegung_4",
+                                                                  "state":  "on"
+                                                              }
+                                                          ]
+                                       },
+                                       {
+                                           "sequence":  [
+                                                            {
+                                                                "data":  {
+                                                                             "payload":  "{{ position }}",
+                                                                             "qos":  1,
+                                                                             "topic":  "heizung/tor/position_bestaetigt/cmd"
+                                                                         },
+                                                                "action":  "mqtt.publish"
+                                                            },
+                                                            {
+                                                                "alias":  "Schliesswunsch bei bereits geschlossenem Tor quittieren",
+                                                                "if":  [
+                                                                           {
+                                                                               "condition":  "template",
+                                                                               "value_template":  "{{ command == \u0027schliessen\u0027 }}"
+                                                                           }
+                                                                       ],
+                                                                "then":  [
+                                                                             {
+                                                                                 "action":  "mqtt.publish",
+                                                                                 "data":  {
+                                                                                              "topic":  "heizung/tor/schliesswunsch_ausstehend",
+                                                                                              "payload":  "0",
+                                                                                              "retain":  true,
+                                                                                              "qos":  1
+                                                                                          }
+                                                                             }
+                                                                         ]
+                                                            }
+                                                        ],
+                                           "conditions":  [
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ position == ziel }}"
+                                                              }
+                                                          ]
+                                       }
+                                   ]
+                    }
+                ],
+    "mode":  "single",
+    "max_exceeded":  "silent"
+}

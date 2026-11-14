@@ -1,0 +1,115 @@
+--- a/src/heizung/__main__.py
++++ b/src/heizung/__main__.py
+@@ -233,6 +233,7 @@
+     pump_group_snapshots: dict[str, PumpGroupSnapshot] = {}
+     pump_group_task: asyncio.Task | None = None
+     pool_prodino_task: asyncio.Task | None = None
++    keller_relay_task: asyncio.Task | None = None
+     keller_relay_last_ok_ts: float | None = None
+     keller_relay_online: bool | None = None
+     keller_relay_next_poll_ts = 0.0
+@@ -333,6 +334,21 @@
+             cycle_timing.mark("vorbereitung")
+             snapshot = await io_backend.read_all()
+             cycle_timing.mark("lokale_eingaenge")
++            if keller_relay_task is not None and keller_relay_task.done():
++                try:
++                    status_ts = keller_relay_task.result()
++                    if status_ts is not None:
++                        keller_relay_last_ok_ts = status_ts
++                        if keller_relay_online is False:
++                            log.info("Keller-R421B16 Relais wieder erreichbar")
++                        keller_relay_online = True
++                        keller_relay_error = ""
++                except Exception as exc:
++                    if keller_relay_online is not False:
++                        log.warning("Keller-R421B16 Hintergrund-I/O fehlgeschlagen: %s", exc)
++                    keller_relay_online = False
++                    keller_relay_error = str(exc)
++                keller_relay_task = None
+             if pump_group_task is not None and pump_group_task.done():
+                 try:
+                     pump_group_snapshots = pump_group_task.result()
+@@ -683,38 +699,20 @@
+                     dict(applied_ao), dict(pump_group_snapshots),
+                 ))
+             cycle_timing.mark("nebenmodule_start")
+-            if heating_tick and keller_relay_client is not None:
+-                try:
+-                    await keller_relay_client.write_outputs(
+-                        controller_config,
+-                        applied_do,
+-                        {**applied_ao, **auto_ao},
+-                        _hand_overrides_for_components(
+-                            controller_config,
+-                            hand_auto,
+-                            _keller_relay_manual_components(keller_relay_config),
+-                        ),
+-                    )
+-                except Exception as exc:
+-                    keller_relay_online = False
+-                    keller_relay_error = str(exc)
+-                    log.warning("Keller-R421B16 Relais Schreiben fehlgeschlagen: %s", exc)
+-            cycle_timing.mark("keller_relais_schreiben")
+-            if heating_tick and keller_relay_client is not None and now_ts >= keller_relay_next_poll_ts:
+-                keller_relay_next_poll_ts = now_ts + keller_relay_config.health_poll_interval_s
+-                try:
+-                    await keller_relay_client.poll_status()
+-                    keller_relay_last_ok_ts = now_ts
+-                    if keller_relay_online is False:
+-                        log.info("Keller-R421B16 Relais wieder erreichbar")
+-                    keller_relay_online = True
+-                    keller_relay_error = ""
+-                except Exception as exc:
+-                    if keller_relay_online is not False:
+-                        log.warning("Keller-R421B16 Relais Statuspoll fehlgeschlagen: %s", exc)
+-                    keller_relay_online = False
+-                    keller_relay_error = str(exc)
+-            cycle_timing.mark("keller_relais_status")
++            if heating_tick and keller_relay_client is not None and keller_relay_task is None:
++                read_status = now_ts >= keller_relay_next_poll_ts
++                if read_status:
++                    keller_relay_next_poll_ts = now_ts + keller_relay_config.health_poll_interval_s
++                keller_relay_task = asyncio.create_task(_exchange_keller_relays(
++                    keller_relay_client, controller_config, dict(applied_do),
++                    {**applied_ao, **auto_ao},
++                    _hand_overrides_for_components(
++                        controller_config, hand_auto,
++                        _keller_relay_manual_components(keller_relay_config),
++                    ),
++                    read_status=read_status,
++                ))
++            cycle_timing.mark("keller_relais_start")
+             if keller_client is not None and mqtt.peer_online is not False:
+                 mqtt.peer_last_seen_ts = now_ts
+                 mqtt.peer_online = True
+@@ -819,11 +817,12 @@
+             )
+ 
+             cycle_timing.mark("leds")
++            await _sleep_remaining(stop, cycle_s, started)
++            cycle_timing.mark("zyklus_warten")
+             cycle_timing.report(log, max(0.2, cycle_s * 2))
+-            await _sleep_remaining(stop, cycle_s, started)
+     finally:
+         # No outstanding background write may run after the shutdown all-off command.
+-        await _cancel_io_tasks(pool_prodino_task, pump_group_task)
++        await _cancel_io_tasks(pool_prodino_task, pump_group_task, keller_relay_task)
+         await io_backend.set_cpu_leds({"A1": "off", "A2": "off", "A3": "off", "A4": "off", "A5": "off"})
+         if keller_relay_client is not None:
+             try:
+@@ -1022,6 +1021,14 @@
+         task.cancel()
+     if active:
+         await asyncio.gather(*active, return_exceptions=True)
++
++
++async def _exchange_keller_relays(client, app_config, applied_do, applied_ao, manual_overrides, *, read_status):
++    await client.write_outputs(app_config, applied_do, applied_ao, manual_overrides)
++    if read_status:
++        await client.poll_status()
++        return time.time()
++    return None
+ 
+ 
+ async def _exchange_prodino_pool(client, app_config, applied_do, config, *, read_status):

@@ -1,0 +1,67 @@
+{
+  "windows": [
+    {
+      "nominal_ms": 100.0,
+      "max_ms": 121.8,
+      "mean_ms": 101.3,
+      "cycles": 99,
+      "slow_cycles": 0
+    },
+    {
+      "nominal_ms": 100.0,
+      "max_ms": 118.1,
+      "mean_ms": 101.2,
+      "cycles": 99,
+      "slow_cycles": 0
+    },
+    {
+      "nominal_ms": 100.0,
+      "max_ms": 116.8,
+      "mean_ms": 101.1,
+      "cycles": 99,
+      "slow_cycles": 0
+    },
+    {
+      "nominal_ms": 100.0,
+      "max_ms": 118.4,
+      "mean_ms": 101.1,
+      "cycles": 99,
+      "slow_cycles": 0
+    },
+    {
+      "nominal_ms": 100.0,
+      "max_ms": 117.9,
+      "mean_ms": 101.2,
+      "cycles": 99,
+      "slow_cycles": 0
+    },
+    {
+      "nominal_ms": 100.0,
+      "max_ms": 532.5,
+      "mean_ms": 105.7,
+      "cycles": 95,
+      "slow_cycles": 1
+    },
+    {
+      "nominal_ms": 100.0,
+      "max_ms": 116.2,
+      "mean_ms": 101.1,
+      "cycles": 99,
+      "slow_cycles": 0
+    }
+  ],
+  "health_samples": 0,
+  "all_online": false,
+  "fresh_sample_progress_s": 75,
+  "last_seen_age_s": 2.425078868865967,
+  "latest": {
+    "heizung/prodino_pool/online": "1",
+    "heizung/prodino_pool/last_seen_ts": "1789161256",
+    "heizung/prodino_pool/relay/1/state": "0",
+    "heizung/prodino_pool/relay/2/state": "0",
+    "heizung/prodino_pool/relay/3/state": "0",
+    "heizung/prodino_pool/relay/4/state": "0",
+    "heizung/prodino_pool/relay_mismatch": "0",
+    "heizung/brunnen/zyklus/state": "{\"nominal_ms\":100.0,\"max_ms\":116.2,\"mean_ms\":101.1,\"cycles\":99,\"slow_cycles\":0}"
+  }
+}

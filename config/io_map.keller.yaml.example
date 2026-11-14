@@ -21,9 +21,9 @@ do:
 di: {}
 
 rtd:
-  K-RTD01: { module: K-AIO1, channel: RTD_1, pictory_name: "RTDValue_465_1", komponente: "hk_backup_vl", beschreibung: "Vorlauf Heizkoerper-Backup OG", sensor: PT1000, einheit: "C", phase: B }
-  K-RTD02: { module: K-AIO1, channel: RTD_2, pictory_name: "RTDValue_465_2", komponente: "hk_backup_rl", beschreibung: "Ruecklauf Heizkoerper-Backup OG", sensor: PT1000, einheit: "C", phase: B }
-  K-RTD03: { module: K-AIO2, channel: RTD_1, pictory_name: "RTDValue_554_1", komponente: "fbh_eg_rl", beschreibung: "Ruecklauf FBH EG", sensor: PT1000, einheit: "C", phase: B }
+  K-RTD01: { module: K-AIO1, channel: RTD_1, pictory_name: "RTDValue_465_1", komponente: "hk_backup_rl", beschreibung: "Ruecklauf Heizkoerper-Backup OG", sensor: PT1000, einheit: "C", phase: B }
+  K-RTD02: { module: K-AIO1, channel: RTD_2, pictory_name: "RTDValue_465_2", komponente: "fbh_eg_rl", beschreibung: "Ruecklauf FBH EG", sensor: PT1000, einheit: "C", phase: B }
+  K-RTD03: { module: K-AIO2, channel: RTD_1, pictory_name: "RTDValue_554_1", komponente: "hk_backup_vl", beschreibung: "Vorlauf Heizkoerper-Backup OG", sensor: PT1000, einheit: "C", phase: B }
   K-RTD04: { module: K-AIO2, channel: RTD_2, pictory_name: "RTDValue_554_2", komponente: "fbh_eg_vl", beschreibung: "Vorlauf FBH EG nach Mischer", sensor: PT1000, einheit: "C", phase: B }
 
 ai:

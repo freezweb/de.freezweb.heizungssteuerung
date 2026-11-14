@@ -1,0 +1,28 @@
+{
+  "id": "heizung_gesamtanlage_messwerte_an_revpi",
+  "alias": "Heizung Gesamtanlage Messwerte an RevPi",
+  "description": "Nur zeitgestempelte Messwerte und bestehende Raumwerte. Keine Sollwert-, Pumpen- oder Ventilbefehle; Messalter bleibt unverändert.",
+  "triggers": [
+    {
+      "trigger": "time_pattern",
+      "seconds": "/30"
+    },
+    {
+      "trigger": "homeassistant",
+      "event": "start"
+    }
+  ],
+  "conditions": [],
+  "actions": [
+    {
+      "action": "mqtt.publish",
+      "data": {
+        "topic": "heizung/ha/anlage/state",
+        "payload": "{% set mappings = [('keller_vl', 'sensor.heizung_keller_vorlauf_heizung', none), ('keller_rl', 'sensor.heizung_keller_ruecklauf_heizung', none), ('warmwasser_vl', 'sensor.heizung_keller_vorlauf_warmwasser', none), ('zirkulation_rl', 'sensor.heizung_keller_ruecklauf_warmwasser', none), ('eg_wohnzimmer_temperatur', 'sensor.shellyhtg3_8cbfeaa5466c_temperature', none), ('eg_wohnzimmer_soll', 'number.wohnzimmer_setpoint', none), ('eg_wohnzimmer_regler_pct', 'sensor.wohnzimmer_pid_output', none), ('eg_wohnzimmer_ventil_1', 'number.wohnzimmer_1_ventilstellung', none), ('eg_wohnzimmer_ventil_2', 'number.wohnzimmer_2_ventilstellung', none), ('eg_wohnzimmer_ventil_3', 'number.wohnzimmer_3_ventilstellung', none), ('eg_kueche_temperatur', 'sensor.kuche_kuchenthermometerwlan_temperatur', none), ('eg_kueche_soll', 'number.kuche_setpoint', none), ('eg_kueche_regler_pct', 'sensor.kuche_pid_output', none), ('eg_kueche_ventil_1', 'number.heizung_kuche_ventilstellung', none), ('eg_bad_temperatur', 'sensor.bthome_sensor_f8a9_temperatur', none), ('eg_bad_soll', 'number.bad_eg_setpoint', none), ('eg_bad_regler_pct', 'sensor.bad_eg_pid_output', none), ('eg_bad_ventil_1', 'number.heizung_eg_bad_ventilstellung', none), ('eg_flur_temperatur', 'sensor.eg_flur_fluregtemperaturwlan_temperatur', none), ('eg_flur_soll', 'number.flur_eg_setpoint', none), ('eg_flur_regler_pct', 'sensor.flur_eg_pid_output', none), ('eg_flur_ventil_1', 'number.heizung_flur_eg_ventilstellung', none), ('og_bad_temperatur', 'climate.shellyblutrv_f844772c36fd', 'current_temperature'), ('og_bad_soll', 'climate.shellyblutrv_f844772c36fd', 'temperature'), ('og_bad_ventil_1', 'sensor.shellyblutrv_f844772c36fd_valve_position', none), ('og_flur_temperatur', 'climate.shellyblutrv_f844772c4513', 'current_temperature'), ('og_flur_soll', 'climate.shellyblutrv_f844772c4513', 'temperature'), ('og_flur_ventil_1', 'sensor.shellyblutrv_f844772c4513_valve_position', none), ('og_buero_temperatur', 'climate.shellyblutrv_f844772090fd', 'current_temperature'), ('og_buero_soll', 'climate.shellyblutrv_f844772090fd', 'temperature'), ('og_buero_ventil_1', 'sensor.shellyblutrv_f844772090fd_valve_position', none), ('og_schlafzimmer_temperatur', 'climate.shellyblutrv_f844772ca365', 'current_temperature'), ('og_schlafzimmer_soll', 'climate.shellyblutrv_f844772ca365', 'temperature'), ('og_schlafzimmer_ventil_1', 'sensor.shellyblutrv_f844772ca365_valve_position', none), ('og_sauna_temperatur', 'climate.shellyblutrv_f8447705cec4', 'current_temperature'), ('og_sauna_soll', 'climate.shellyblutrv_f8447705cec4', 'temperature'), ('og_sauna_ventil_1', 'sensor.shellyblutrv_f8447705cec4_valve_position', none), ('og_kinderzimmer_temperatur', 'climate.shellyblutrv_f844770521bf', 'current_temperature'), ('og_kinderzimmer_soll', 'climate.shellyblutrv_f844770521bf', 'temperature'), ('og_kinderzimmer_ventil_1', 'sensor.shellyblutrv_f8447705cec4_valve_position_2', none)] %}\n{% set ns = namespace(samples={}) %}\n{% for key, entity, attribute in mappings %}\n  {% set s = states[entity] %}\n  {% set raw = state_attr(entity, attribute) if attribute else states(entity) %}\n  {% set value = raw | float if is_number(raw) and states(entity) not in ['unknown','unavailable'] else none %}\n  {% set observed = as_timestamp(s.last_reported, 0) if s is not none else 0 %}\n  {% set ns.samples = dict(ns.samples, **{key: {'value': value, 'observed_at': observed, 'source': entity}}) %}\n{% endfor %}\n{{ {'version': 1, 'sent_at': as_timestamp(now()), 'samples': ns.samples} | to_json }}",
+        "retain": true,
+        "qos": 1
+      }
+    }
+  ],
+  "mode": "single"
+}

@@ -1,0 +1,195 @@
+{
+  "id": "gartentor_test_v1",
+  "alias": "Gartentor - Auto/Charger mit Kameraprüfung",
+  "description": "Leitet die vier bewaehrten Auto-/Geofence-Ereignisse als Fahrwunsch weiter. Home Assistant prueft die Kamera; nur bei sicher erkannter abweichender Endlage wird der RevPi freigegeben.",
+  "triggers": [
+    {
+      "trigger": "state",
+      "entity_id": [
+        "sensor.go_echarger_237010_car_state"
+      ],
+      "from": [
+        "Charging",
+        "WaitCar",
+        "Complete"
+      ],
+      "to": "Idle",
+      "id": "unplugged"
+    },
+    {
+      "trigger": "state",
+      "entity_id": [
+        "sensor.go_echarger_237010_car_state"
+      ],
+      "from": "Idle",
+      "to": [
+        "Charging",
+        "WaitCar",
+        "Complete"
+      ],
+      "id": "plugged_in"
+    },
+    {
+      "trigger": "state",
+      "entity_id": [
+        "person.lau_a_470"
+      ],
+      "from": "home",
+      "to": "not_home",
+      "id": "left_geofence"
+    },
+    {
+      "trigger": "state",
+      "entity_id": [
+        "person.lau_a_470"
+      ],
+      "from": "not_home",
+      "to": "home",
+      "id": "entered_geofence"
+    }
+  ],
+  "conditions": [],
+  "actions": [
+    {
+      "variables": {
+        "person_state": "{{ states('person.lau_a_470') }}",
+        "car_state": "{{ states('sensor.go_echarger_237010_car_state') }}",
+        "is_plugged": "{{ states('sensor.go_echarger_237010_car_state') in ['Charging','WaitCar','Complete'] }}"
+      }
+    },
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "trigger",
+              "id": "plugged_in"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ person_state == 'home' }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "telegram_bot.send_message",
+              "data": {
+                "parse_mode": "html",
+                "chat_id": [
+                  "-4649956506"
+                ],
+                "message": "🚧 <b>Gartentor-Test</b>\n\n• <b>Auslöser:</b> Auto im Geofence und angesteckt\n• <b>Simulation:</b> Tor würde schließen\n• <b>Status:</b> Person {{ person_state }}, Auto {{ car_state }}"
+              }
+            },
+            {
+              "action": "mqtt.publish",
+              "data": {
+                "topic": "heizung/tor/schliessen/cmd",
+                "payload": "1",
+                "qos": 1
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "trigger",
+              "id": "unplugged"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ person_state == 'home' }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "telegram_bot.send_message",
+              "data": {
+                "parse_mode": "html",
+                "chat_id": [
+                  "-4649956506"
+                ],
+                "message": "🚧 <b>Gartentor-Test</b>\n\n• <b>Auslöser:</b> Auto im Geofence und abgesteckt\n• <b>Simulation:</b> Tor würde öffnen\n• <b>Status:</b> Person {{ person_state }}, Auto {{ car_state }}"
+              }
+            },
+            {
+              "action": "mqtt.publish",
+              "data": {
+                "topic": "heizung/tor/oeffnen_ganz/cmd",
+                "payload": "1",
+                "qos": 1
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "trigger",
+              "id": "left_geofence"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ not is_plugged }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "telegram_bot.send_message",
+              "data": {
+                "parse_mode": "html",
+                "chat_id": [
+                  "-4649956506"
+                ],
+                "message": "🚧 <b>Gartentor-Test</b>\n\n• <b>Auslöser:</b> Auto verlässt den Geofence und ist abgesteckt\n• <b>Simulation:</b> Tor würde schließen\n• <b>Status:</b> Person {{ person_state }}, Auto {{ car_state }}"
+              }
+            },
+            {
+              "action": "mqtt.publish",
+              "data": {
+                "topic": "heizung/tor/schliessen/cmd",
+                "payload": "1",
+                "qos": 1
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "trigger",
+              "id": "entered_geofence"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ not is_plugged }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "telegram_bot.send_message",
+              "data": {
+                "parse_mode": "html",
+                "chat_id": [
+                  "-4649956506"
+                ],
+                "message": "🚧 <b>Gartentor-Test</b>\n\n• <b>Auslöser:</b> Auto kommt in den Geofence und ist abgesteckt\n• <b>Simulation:</b> Tor würde öffnen\n• <b>Status:</b> Person {{ person_state }}, Auto {{ car_state }}"
+              }
+            },
+            {
+              "action": "mqtt.publish",
+              "data": {
+                "topic": "heizung/tor/oeffnen_ganz/cmd",
+                "payload": "1",
+                "qos": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mode": "queued",
+  "max": 10
+}

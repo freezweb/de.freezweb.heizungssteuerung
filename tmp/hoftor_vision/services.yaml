@@ -10,6 +10,31 @@ classify:
           domain: camera
   response:
     optional: false
+classify_ai:
+  name: Hoftorposition per Groq-KI erkennen
+  description: Klassifiziert das aktuelle Kamerabild extern per Groq Vision. Liefert fail-safe unklar bei Fehlern oder geringer Sicherheit.
+  fields:
+    entity_id:
+      name: Kamera
+      required: true
+      selector:
+        entity:
+          domain: camera
+    secret_name:
+      name: Secret-Name
+      description: Name des Eintrags in secrets.yaml.
+      default: groq_api_key
+      required: false
+      selector:
+        text:
+    model:
+      name: Groq-Modell
+      default: qwen/qwen3.8-27b
+      required: false
+      selector:
+        text:
+  response:
+    optional: false
 capture_reference:
   name: Hoftor-Referenz erfassen
   description: Speichert die aktuelle Kameraposition als lokale Endlagenreferenz.
@@ -28,3 +53,9 @@ capture_reference:
           options:
             - offen
             - geschlossen
+    label:
+      name: Zusatzlabel
+      description: Optionaler Name fuer weitere Referenzbilder, z.B. nacht oder regen. Leer ueberschreibt die Standardreferenz.
+      required: false
+      selector:
+        text:

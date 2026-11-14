@@ -5,7 +5,10 @@ regelung:
   heizung_divider: 10            # Heizungsrouting/Brauchwasser/MQTT nur jeden 10. schnellen Zyklus
   mischer_reserve_k: 5           # Aufschlag auf WP-VL gegenueber hoechster Mischer-Anforderung
   oelbrenner_unterstuetzung: true # Phase A: alter Kessel darf gemeinsame Waermeanforderung bedienen
-  oelbrenner_hysterese_k: 1      # Brenner fuer Gesamtwaerme startet erst unter VL-Soll minus Hysterese
+  oelbrenner_hysterese_k: 5      # Brenner fuer Gesamtwaerme startet erst unter VL-Soll minus Hysterese
+  # Bei aktiver Speicher-/Poolladung: am oberen Kessel-VL-Soll abschalten,
+  # erst nach dieser Abkuehlung wieder einschalten. Die Poolhysterese bleibt separat.
+  oelbrenner_brauchwasser_hysterese_k: 5
 
 oelverbrauch:
   # Geschaetzter Verbrauch aus DI13/Oelbrenner Betriebsmeldung, nicht aus der
@@ -70,12 +73,19 @@ keller_relais:
     target_pct: 100
   groups:
     fbh_eg:
+      # Volle gemessene Laufzeit; obere Sollzone bedeutet ganz auf.
+      endstop_reference_enabled: true
+      opening_reference_pct: 95
+      endstop_reference_interval_s: 86400
       pump_component: "pumpe_fbh_eg"
       mixer_component: "mischer_fbh_eg_pct"
       vl_component: "fbh_eg_vl"
       target_channel_id: "K-AO02"                         # interner Prozent-Sollwert aus dem Routing, keine Hardware-AO
       relays: { pump: 1, enable: 2, direction: 3 }   # R3: aus=NC/Zu, an=NO/Auf
     hk_backup:
+      endstop_reference_enabled: true
+      opening_reference_pct: 95
+      endstop_reference_interval_s: 86400
       pump_component: "pumpe_hk_backup"
       mixer_component: "mischer_hk_backup_pct"
       vl_component: "hk_backup_vl"
@@ -96,6 +106,7 @@ hydraulik:
   # Alle diese Anforderungen haengen am gemeinsamen Gesamtwaermekreis.
   # Beide Haupt-WPs speisen diesen Kreis; Pool/Nebengebaeude/Haus sind Senken.
   common_heat_demands: [fbh_eg, klima_og, nebengeb, pool, hk_backup, brauchwasser]
+  # Eigene Waermequellenpumpe: inaktive Keller-Heizkreise bleiben unabhaengig.
 
 pumpengruppen:
   nebengeb:
@@ -113,6 +124,49 @@ pumpengruppen:
     # physisch am RevPi geschrieben, sondern nur logisch berechnet und per
     # Modbus TCP an das ESP-Board uebertragen.
     disable_local_outputs: true
+
+rasen_bewaesserung:
+  enabled: false
+  host: "10.1.20.197"
+  port: 26
+  unit_id: 1
+  protocol: "rtu_over_tcp"
+  command_set: "waveshare_fc05"
+  relay: 1
+  schedule_hour: 4
+  default_duration_min: 20
+  min_duration_min: 3
+  max_duration_min: 45
+  rain_skip_mm: 8
+  rain_min_per_mm: 2.5
+  hot_temp_c: 27
+  hot_bonus_min: 8
+  # Wenn Wetterdaten fehlen oder zu alt sind, wird im Automatikbetrieb nicht
+  # bewaessert. Grund in HA: wetter_unbekannt oder wetterdaten_alt.
+  weather_required: true
+  weather_max_age_h: 6
+  forecast_rain_factor: 1.0
+  rain_probability_skip_pct: 70
+  # Optionaler Diagnoseblink auf Relais 4. Im Livebetrieb aus lassen, weil das
+  # Relais sonst dauerhaft im Sekundentakt schaltet.
+  comm_blink_enabled: false
+  comm_blink_relay: 4
+  comm_blink_interval_s: 1.0
+  relay_board:
+    host: "10.1.20.197"
+    port: 26
+    unit_id: 1
+    protocol: "rtu_over_tcp"
+    command_set: "waveshare_fc05"
+    timeout_s: 0.5
+    command_delay_s: 0.05
+    # Viele STM8-Boards antworten auf Schaltbefehle, aber nicht sauber auf
+    # Status-Reads. false bedeutet trotzdem echter Healthcheck: der aktuelle
+    # Relaiszustand wird ohne Aenderung erneut geschrieben und die Antwort
+    # zwingend geprueft.
+    status_read_enabled: false
+    expect_response: true
+    health_poll_interval_s: 1
 
 pool_prodino:
   enabled: false
@@ -150,8 +204,11 @@ pool_flockung:
   # Kontinuierliche Zugabe: 20 ml / 10 m3 bei 18 m3 Pool = 36 ml/Tag.
   tagesdosis_ml: 36
   start_hour: 2
-  # Stark eisenhaltiges Nachfuellwasser: 1 ml / 10 l = 0,1 ml/l.
+  # Stark eisenhaltiges Brunnen-/Nachfuellwasser: 1 ml / 10 l = 0,1 ml/l.
   ml_pro_l_frischwasser: 0.1
+  # Bei laufender Nachspeisung wird je Intervall nachdosiert, damit ein fehlendes
+  # Abschlussereignis nicht die komplette Frischwasserdosis verhindert.
+  nachdosierung_min_l: 50
   # Kalibriert: 1 l in 7 min 30 s = 133,33 ml/min.
   pumpe_ml_min: 133.33
   # Kanisterzaehler: 5 l Gebinde, Reset per HA-Button nach Kanisterwechsel.
@@ -166,20 +223,20 @@ mischer:
   fbh_eg:
     hysterese_k: 0.3
     kp_pct_pro_k: 8.0
-    max_step_pct: 5.0
-    max_open_step_pct: 2.0
-    max_close_step_pct: 5.0
-    control_interval_s: 30.0
+    max_step_pct: 8.0
+    max_open_step_pct: 8.0
+    max_close_step_pct: 8.0
+    control_interval_s: 15.0
     anticipation_s: 90.0
     min_pct: 0
     max_pct: 100
   hk_backup:
     hysterese_k: 0.3
     kp_pct_pro_k: 8.0
-    max_step_pct: 5.0
-    max_open_step_pct: 2.0
-    max_close_step_pct: 5.0
-    control_interval_s: 30.0
+    max_step_pct: 8.0
+    max_open_step_pct: 8.0
+    max_close_step_pct: 8.0
+    control_interval_s: 15.0
     anticipation_s: 90.0
     min_pct: 0
     max_pct: 100
@@ -191,6 +248,18 @@ mischer:
     max_close_step_pct: 5.0
     control_interval_s: 30.0
     anticipation_s: 90.0
+    min_pct: 0
+    max_pct: 100
+  pool:
+    # Innerer Folgeregler: dynamisches VL-Soll -> 0-100-%-Mischer der Poolgruppe.
+    # Wegen ca. 120 s Stellzeit und traeger Rohrtemperatur nur alle 15 s nachstellen.
+    hysterese_k: 0.4
+    kp_pct_pro_k: 8.0
+    max_step_pct: 15.0
+    max_open_step_pct: 15.0
+    max_close_step_pct: 20.0
+    control_interval_s: 15.0
+    anticipation_s: 60.0
     min_pct: 0
     max_pct: 100
   nebengeb:
@@ -227,11 +296,14 @@ anforderungen:
   bwwp: { aktiv: false, vl_soll: 50, quelle: default }
 
 brauchwasser:
+  # Umschaltung erst beim hydraulischen Umbau auf "bwwp" setzen. Der doppelte
+  # Inbetriebnahme-Gate verhindert jede aroSTOR-Ansteuerung vor dem Umschluss.
+  system: "bestand" # bestand | bwwp
   # Aktuelle Bestands-Brauchwasserbereitung ueber gemeinsamen Waermekreis
   # (Oelbrenner und/oder freigegebene Haupt-WPs) + Ladepumpe DO02.
   # Abschaltbar ueber Freigabe Senke "brauchwasser" in HA.
   soll_c: 50
-  hysterese_k: 5
+  hysterese_k: 1
   # Eigener Kessel-/Vorlaufaufschlag fuer die Oelbrenner-Brauchwasserladung.
   # Hoeheres Delta beschleunigt die Endphase am Speicher-Waermetauscher.
   kessel_reserve_k: 15
@@ -239,8 +311,34 @@ brauchwasser:
   ladeleistung_kw: 8
   sensor_min_c: -20
   sensor_max_c: 95
+  abwesenheit:
+    enabled: true
+    # Fail-open: Bei fehlender HA-Anwesenheitsmeldung wird Brauchwasser erlaubt,
+    # damit ein HA-/MQTT-Problem nicht zu kaltem Wasser fuehrt.
+    fail_open: true
+    state_persist_path: "state/brauchwasser_abwesenheit.json"
+  bwwp:
+    modell: "Vaillant aroSTOR VWL BM 290/4"
+    inbetriebgenommen: false
+    # Unsere PT1000 bw_oben/bw_unten fuehren die Anlagenregelung. Die aroSTOR
+    # bleibt nur fuer Kompressorschutz, Heizstab-STB und interne Grenzen zustaendig.
+    zentral_start_c: 40
+    zentral_stop_c: 48
+    heizstab_start_c: 44
+    # Standardmaessig kein Netzstrom-Heizstab: Kontakt 2 nur bei PV-Ueberschuss.
+    heizstab_notfall_ohne_pv: false
+    heizstab_notfall_c: 35
+    # Anschlussstecker Bedienkonsole wird nach Inbetriebnahme passiv vermessen.
+    console_bus:
+      enabled: false
+      mode: "passive_sniff"
+      protocol: "unknown"
 
 brunnen:
+  entlueftung:
+    enabled: false                       # nur mit angeschlossenem Pool-Nachfuellventil aktivieren
+    detect_s: 15                         # <= 1 bar, FU >= 80 %, Durchfluss <= 2 L/min
+    max_s: 60                            # absolute Grenze; Ende nach 3 s stabil > 1 bar
   # Konstantdruckregelung fuer die Brunnenpumpe am FU.
   # Physisch sitzt die Pumpe im Keller; die realen Kanäle gehoeren daher auf den Keller-RevPi:
   # - AI:  brunnen_druck (4-20 mA, 0-10 bar)
@@ -262,10 +360,18 @@ brunnen:
   kp_pct_pro_bar: 25
   fu_ramp_up_pct_s: 25     # starke Pumpe: langsam hoch, ca. 4 s von 0 -> 100%
   fu_ramp_down_pct_s: 500  # bei schliessendem Hahn sehr schnell Druckspitzen abfangen
+  fu_stop_ramp_down_pct_s: 25 # sanfte Abschaltrampe; Freigabe bleibt an bis FU-Sollwert 0% erreicht
   flow_min_l_min: 0.2      # darunter gilt der Flowmeter als "kein Wasserverbrauch"
   flow_timeout_s: 120      # so lange kein Flow -> Brunnenpumpe stoppen
   flow_stop_regeldruck_tolerance_bar: 0.2 # Flow-Timer erst ab Regeldruck minus Toleranz
   flow_stale_timeout_s: 15 # wenn Modbuswert aelter ist, wird er ignoriert
+  low_pressure_no_flow_stop_enabled: true
+  # Laufzeitfehler "Wassersaeule abgebrochen": FU laeuft hoch, aber Druck
+  # bleibt niedrig und der Flowmeter sieht keinen Durchfluss.
+  low_pressure_no_flow_min_speed_pct: 80   # Stoerung pruefen, wenn FU praktisch voll laeuft
+  low_pressure_no_flow_max_pressure_bar: 2.2
+  low_pressure_no_flow_timeout_s: 120      # kein Druck + 0 L/min -> Stoerung
+  low_pressure_no_flow_retry_interval_s: 300 # nach Stoerung alle 5 min einen Wiederanlauf versuchen
   flow_modbus:
     enabled: true
     host: wasserverbrauch-pumpe.local
@@ -276,21 +382,6 @@ brunnen:
     scale: 100             # Registerwert = L/min * 100
     timeout_s: 0.3
     poll_interval_s: 1.0
-  watermeter_http:
-    # AI-on-the-edge liefert den absoluten Brunnenwasserzaehlerstand in m3.
-    # Dieser Wert ueberschreibt nur den Gesamtzaehler; der L/min-Durchfluss
-    # kommt weiterhin vom flow_modbus.
-    enabled: false
-    url: "http://10.1.20.191/value?all=true&type=value"
-    number_name: "zaehlerstand"
-    total_scale_l_per_unit: 1000
-    timeout_s: 2.0
-    poll_interval_s: 10.0
-    # Spiegelt den Wert zusaetzlich auf die AI-on-the-edge MQTT-Topics, falls
-    # das ESP selbst HTTP liefert, aber nicht mehr sauber per MQTT publisht.
-    mqtt_mirror_enabled: true
-    mqtt_topic_base: "watermeter/zaehlerstand"
-
 klima_og:
   # Kuehlbetrieb ueber Brunnen/Waermetauscher ist absichtlich aus, bis Ventil
   # und Hydraulik fertig verdrahtet sind. Aktivieren, wenn der Kuehlstrang
@@ -309,6 +400,13 @@ heizkurve:
   vl_max: 55
 
 wp:
+  interface: sunex_bus
+  # Explizit bei angeschlossener externer Pumpe: Dauerumlauf im Automatikbetrieb.
+  # Unabhaengig von Verdichter/Freigabe, vorhandene Drucksperre bleibt wirksam.
+  umwaelzpumpe_dauerlauf: false
+  # Bedarf, 10/12 C Frosthysterese, beide >=12 C fuer 180 s vor Frost-AUS.
+  # 180 s Betriebsnachlauf; bei fehlenden/alten Daten EIN (Drucksperre bleibt).
+  umwaelzpumpe_automatik: false
   # Wechselrhythmus zwischen WP1/WP2 fuer gleichmaessige Laufzeit
   wechsel_stunden: 24
   # Heizleistung einer einzelnen WP je Aussentemperatur. Startwerte konservativ
@@ -330,6 +428,24 @@ wp:
     legionellen_intervall_tage: 7
 
 pool:
+  # Nur fuer den zum Poolheizer umgebauten alten Brauchwasserspeicher aktivieren.
+  speicher_kaskade: false
+  speicher_modus: Hand
+  speicher_max_c: 55
+  speicher_verstaerkung: 10
+  speicher_start_bestaetigung_s: 30
+  speicher_stop_bestaetigung_s: 30
+  speicher_wiedereinschaltsperre_s: 120
+  # Aeusserer Fuehrungsregler: Pooltemperatur -> dynamisches Vorlaufsoll.
+  # Primaer kommt die Bodentemperatur direkt vom ESPHome-Sensor per MQTT.
+  # Ein lokaler PT1000 auf pool_wasser bleibt als Rueckfallwert moeglich.
+  temperature_mqtt_max_age_s: 120
+  zieltemperatur_c: 35
+  heizung_hysterese_k: 0.5
+  heizung_vl_min_c: 38
+  heizung_vl_max_c: 50
+  heizung_vl_basis_delta_k: 3
+  heizung_vl_verstaerkung: 2
   soll_winter: 35
   soll_sommer: 28
   max_pv_ueberschuss_temp: 40

@@ -1,0 +1,64 @@
+--- a/src/heizung/__main__.py
++++ b/src/heizung/__main__.py
+@@ -404,9 +404,10 @@
+             if heating_tick:
+                 pool_request = mqtt.demands.get("pool")
++                pool_actual_c = _pool_temperature_for_control(controller_config, mqtt, snapshot)
+                 pool_storage_state = compute_pool_storage(
+                     enabled=bool(controller_config.setting("pool.speicher_kaskade", False))
+                     and controller_config.setting("brauchwasser.system", "bestand") == "bestand",
+                     mode=regler.pool_speicher_modus,
+-                    actual_c=_pool_temperature_for_control(controller_config, mqtt, snapshot, now_ts),
++                    actual_c=pool_actual_c,
+                     target_c=regler.pool_zieltemperatur_c,
+                     maximum_c=regler.pool_speicher_max_c,
+@@ -418,5 +419,5 @@
+                     requested=bool(pool_request is not None and pool_request.aktiv),
+                     enabled=freigaben.sink_enabled("pool"),
+-                    actual_c=_pool_temperature_for_control(controller_config, mqtt, snapshot, now_ts),
++                    actual_c=pool_actual_c,
+                     previous_active=pool_heating_state.active,
+                     target_c=regler.pool_zieltemperatur_c,
+@@ -4724,15 +4725,20 @@
+     mqtt: MqttBridge,
+     snapshot: HardwareSnapshot,
+-    now_ts: float,
++    now_ts: float | None = None,
+ ) -> float | None:
+     """Nutzt primaer den ESPHome-MQTT-Fuehler und lokal RTD nur als Ersatz."""
+ 
+     max_age_s = max(10.0, float(app_config.setting("pool.temperature_mqtt_max_age_s", 120.0)))
++    actual_c = mqtt.pool_temperature_c
++    last_seen_ts = mqtt.pool_temperature_last_seen_ts
++    # MQTT can arrive during awaited hardware reads, after the cycle-start time.
++    if now_ts is None:
++        now_ts = time.time()
+     if (
+-        mqtt.pool_temperature_c is not None
+-        and mqtt.pool_temperature_last_seen_ts is not None
+-        and 0.0 <= now_ts - mqtt.pool_temperature_last_seen_ts <= max_age_s
++        actual_c is not None
++        and last_seen_ts is not None
++        and 0.0 <= now_ts - last_seen_ts <= max_age_s
+     ):
+-        return mqtt.pool_temperature_c
++        return actual_c
+     return _sensor_value_by_component(app_config, snapshot, "pool_wasser")
+ 
+--- a/src/heizung/lib/mqtt_bridge.py
++++ b/src/heizung/lib/mqtt_bridge.py
+@@ -214,10 +214,12 @@
+ 
+         if topic == f"{self.base}/pool/temperatur/state":
+-            self.pool_temperature_last_seen_ts = time.time()
+             try:
+                 value = float(str(payload).replace(",", "."))
+             except (TypeError, ValueError):
+                 value = float("nan")
+-            self.pool_temperature_c = value if math.isfinite(value) and -5.0 <= value <= 45.0 else None
++            # Invalid telegrams must neither erase nor renew the last valid sample.
++            if math.isfinite(value) and 0.0 <= value <= 45.0:
++                self.pool_temperature_c = value
++                self.pool_temperature_last_seen_ts = time.time()
+             log.debug("Pooltemperatur per MQTT: %r", self.pool_temperature_c)
+             return

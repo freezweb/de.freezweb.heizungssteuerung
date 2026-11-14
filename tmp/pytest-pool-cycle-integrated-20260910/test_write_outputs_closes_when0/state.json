@@ -1,0 +1,18 @@
+{
+  "positions": {
+    "fbh_eg": 0.0,
+    "hk_backup": 80.0,
+    "klima_og": 0.0
+  },
+  "runtimes_s": {
+    "fbh_eg": 120.0,
+    "hk_backup": 120.0,
+    "klima_og": 120.0
+  },
+  "targets": {
+    "fbh_eg": 0.0,
+    "hk_backup": 20.0,
+    "klima_og": 0.0
+  },
+  "updated_ts": 1789045529
+}

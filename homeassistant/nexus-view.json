@@ -32,12 +32,266 @@
           "title": "Bedienung",
           "show_header_toggle": false,
           "entities": [
-            "switch.nexus_control_enabled",
+            {
+              "entity": "sensor.nexus_command_status",
+              "name": "Befehlsstatus"
+            },
+            {
+              "type": "simple-entity",
+              "entity": "switch.nexus_control_enabled",
+              "name": "Freigabe",
+              "tap_action": {
+                "action": "none"
+              }
+            },
+            {
+              "type": "buttons",
+              "entities": [
+                {
+                  "entity": "switch.nexus_control_enabled",
+                  "name": "Ein",
+                  "show_name": true,
+                  "icon": "mdi:power",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_on",
+                    "target": {
+                      "entity_id": "switch.nexus_control_enabled"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                },
+                {
+                  "entity": "switch.nexus_control_enabled",
+                  "name": "Aus",
+                  "show_name": true,
+                  "icon": "mdi:power-off",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_off",
+                    "target": {
+                      "entity_id": "switch.nexus_control_enabled"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                }
+              ]
+            },
             "select.nexus_mode",
-            "switch.nexus_control_silent",
-            "switch.nexus_control_powerful",
-            "switch.nexus_control_weather_compensation",
-            "switch.nexus_control_holiday",
+            {
+              "type": "simple-entity",
+              "entity": "switch.nexus_control_silent",
+              "name": "Leisebetrieb",
+              "tap_action": {
+                "action": "none"
+              }
+            },
+            {
+              "type": "buttons",
+              "entities": [
+                {
+                  "entity": "switch.nexus_control_silent",
+                  "name": "Ein",
+                  "show_name": true,
+                  "icon": "mdi:power",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_on",
+                    "target": {
+                      "entity_id": "switch.nexus_control_silent"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                },
+                {
+                  "entity": "switch.nexus_control_silent",
+                  "name": "Aus",
+                  "show_name": true,
+                  "icon": "mdi:power-off",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_off",
+                    "target": {
+                      "entity_id": "switch.nexus_control_silent"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "simple-entity",
+              "entity": "switch.nexus_control_powerful",
+              "name": "Leistungsbetrieb",
+              "tap_action": {
+                "action": "none"
+              }
+            },
+            {
+              "type": "buttons",
+              "entities": [
+                {
+                  "entity": "switch.nexus_control_powerful",
+                  "name": "Ein",
+                  "show_name": true,
+                  "icon": "mdi:power",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_on",
+                    "target": {
+                      "entity_id": "switch.nexus_control_powerful"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                },
+                {
+                  "entity": "switch.nexus_control_powerful",
+                  "name": "Aus",
+                  "show_name": true,
+                  "icon": "mdi:power-off",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_off",
+                    "target": {
+                      "entity_id": "switch.nexus_control_powerful"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "simple-entity",
+              "entity": "switch.nexus_control_weather_compensation",
+              "name": "Witterungsfuehrung",
+              "tap_action": {
+                "action": "none"
+              }
+            },
+            {
+              "type": "buttons",
+              "entities": [
+                {
+                  "entity": "switch.nexus_control_weather_compensation",
+                  "name": "Ein",
+                  "show_name": true,
+                  "icon": "mdi:power",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_on",
+                    "target": {
+                      "entity_id": "switch.nexus_control_weather_compensation"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                },
+                {
+                  "entity": "switch.nexus_control_weather_compensation",
+                  "name": "Aus",
+                  "show_name": true,
+                  "icon": "mdi:power-off",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_off",
+                    "target": {
+                      "entity_id": "switch.nexus_control_weather_compensation"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "simple-entity",
+              "entity": "switch.nexus_control_holiday",
+              "name": "Urlaubsbetrieb",
+              "tap_action": {
+                "action": "none"
+              }
+            },
+            {
+              "type": "buttons",
+              "entities": [
+                {
+                  "entity": "switch.nexus_control_holiday",
+                  "name": "Ein",
+                  "show_name": true,
+                  "icon": "mdi:power",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_on",
+                    "target": {
+                      "entity_id": "switch.nexus_control_holiday"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                },
+                {
+                  "entity": "switch.nexus_control_holiday",
+                  "name": "Aus",
+                  "show_name": true,
+                  "icon": "mdi:power-off",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.turn_off",
+                    "target": {
+                      "entity_id": "switch.nexus_control_holiday"
+                    }
+                  },
+                  "hold_action": {
+                    "action": "none"
+                  },
+                  "double_tap_action": {
+                    "action": "none"
+                  }
+                }
+              ]
+            },
             "number.nexus_r_008f",
             "number.nexus_r_0090",
             "sensor.nexus_last_command"
@@ -50,37 +304,15 @@
       "cards": [
         {
           "type": "heading",
-          "heading": "Pool / Provisorium"
+          "heading": "Wasserkreis"
         },
         {
           "type": "entities",
-          "title": "Regelung",
+          "title": "Kommunikation",
           "show_header_toggle": false,
           "entities": [
-            "switch.nexus_pool_enabled",
-            "sensor.nexus_pool_liner",
-            "number.nexus_pool_target_c",
-            "sensor.nexus_pool_demand",
-            "number.nexus_r_0091",
-            "sensor.nexus_pool_reason",
-            "binary_sensor.nexus_oil_isolated",
-            "number.nexus_pool_gain",
-            "number.nexus_pool_integral_time_s",
-            "sensor.nexus_pool_integral",
-            "number.nexus_pool_offset_c"
-          ]
-        },
-        {
-          "type": "entities",
-          "title": "Grenzen",
-          "show_header_toggle": false,
-          "entities": [
-            "number.nexus_pool_inlet_limit_c",
-            "number.nexus_pool_water_limit_c",
-            "number.nexus_pool_outlet_limit_c",
-            "number.nexus_pool_interval_s",
-            "number.nexus_pool_step_k",
-            "number.nexus_pool_write_budget_day",
+            "sensor.nexus_last_seen",
+            "sensor.nexus_last_command",
             "sensor.nexus_writes_day"
           ]
         },

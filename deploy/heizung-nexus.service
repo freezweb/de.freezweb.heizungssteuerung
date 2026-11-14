@@ -1,5 +1,5 @@
 [Unit]
-Description=NEXUS M18 bus owner and temporary pool supervisor
+Description=NEXUS M18 bus owner and HA interface
 After=network-online.target heizung.service
 Wants=network-online.target
 

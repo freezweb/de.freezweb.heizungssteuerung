@@ -1,0 +1,3302 @@
+[
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_heizung_routing",
+    "name": null,
+    "original_name": "Heizung Routing"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_heizung_failsafe_grund",
+    "name": null,
+    "original_name": "Heizung Failsafe Grund"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_heizung_gesamt_aktiv",
+    "name": null,
+    "original_name": "Heizung Gesamt Aktiv"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_heizung_failsafe_aktiv",
+    "name": null,
+    "original_name": "Heizung Failsafe Aktiv"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_tor_lichtschranke",
+    "name": null,
+    "original_name": "Tor Lichtschranke"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_wp1_stoerung",
+    "name": null,
+    "original_name": "WP1 Stoerung"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_wp2_stoerung",
+    "name": null,
+    "original_name": "WP2 Stoerung"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_oelbrenner",
+    "name": null,
+    "original_name": "Freigabe Oelbrenner"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_wp1",
+    "name": null,
+    "original_name": "Freigabe WP1"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_wp2",
+    "name": "Freigabe WP2",
+    "original_name": "Freigabe WP2"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_bwwp",
+    "name": null,
+    "original_name": "Freigabe BWWP"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_fbh_eg",
+    "name": null,
+    "original_name": "Freigabe FBH EG"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_klima_og",
+    "name": null,
+    "original_name": "Freigabe Klima OG"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_nebengebaeude",
+    "name": null,
+    "original_name": "Freigabe Nebengebaeude"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_hk_backup",
+    "name": null,
+    "original_name": "Freigabe HK Backup"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_pool",
+    "name": null,
+    "original_name": "Freigabe Pool"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_fbh_eg",
+    "name": null,
+    "original_name": "Anforderung FBH EG"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_klima_og",
+    "name": null,
+    "original_name": "Anforderung Klima OG"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_nebengebaeude",
+    "name": null,
+    "original_name": "Anforderung Nebengebaeude"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_hk_backup",
+    "name": null,
+    "original_name": "Anforderung HK Backup"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_pool",
+    "name": null,
+    "original_name": "Anforderung Pool"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_bwwp",
+    "name": null,
+    "original_name": "Anforderung BWWP"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_fbh_eg",
+    "name": null,
+    "original_name": "VL Soll FBH EG"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_klima_og",
+    "name": null,
+    "original_name": "VL Soll Klima OG"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_nebengebaeude",
+    "name": null,
+    "original_name": "VL Soll Nebengebaeude"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_hk_backup",
+    "name": null,
+    "original_name": "VL Soll HK Backup"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_pool",
+    "name": null,
+    "original_name": "VL Soll Pool"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_bwwp",
+    "name": null,
+    "original_name": "VL Soll BWWP"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_heizung_gesamt_vl_soll",
+    "name": null,
+    "original_name": "Heizung Gesamt VL Soll"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_heizung_vl_sammel",
+    "name": null,
+    "original_name": "Heizung VL Sammel"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_heizung_rl_sammel",
+    "name": null,
+    "original_name": "Heizung RL Sammel"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_heizung_aussen",
+    "name": null,
+    "original_name": "Heizung Aussen"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_wasser",
+    "name": null,
+    "original_name": "Pool Wasser"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_wt_vl",
+    "name": null,
+    "original_name": "Pool WT VL"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_wt_rl",
+    "name": null,
+    "original_name": "Pool WT RL"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_nebengebaeude_vl",
+    "name": null,
+    "original_name": "Nebengebaeude VL"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_nebengebaeude_rl",
+    "name": null,
+    "original_name": "Nebengebaeude RL"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brauchwasser_oben",
+    "name": null,
+    "original_name": "Brauchwasser Oben"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brauchwasser_unten",
+    "name": null,
+    "original_name": "Brauchwasser Unten"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_mischer_reserve_k",
+    "name": null,
+    "original_name": "Mischer Reserve K"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_wp_parallel_ab_aktive_kreise",
+    "name": null,
+    "original_name": "WP Parallel Ab Aktive Kreise"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_brenner",
+    "name": null,
+    "original_name": "Ausgang Brenner"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_brenner",
+    "name": null,
+    "original_name": "Hand aktiv Brenner"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_brenner",
+    "name": null,
+    "original_name": "Handwert Brenner"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_brenner",
+    "name": null,
+    "original_name": "Auto Brenner"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pumpe_bw_lade",
+    "name": null,
+    "original_name": "Ausgang Pumpe BW Lade"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pumpe_bw_lade",
+    "name": null,
+    "original_name": "Hand aktiv Pumpe BW Lade"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pumpe_bw_lade",
+    "name": null,
+    "original_name": "Handwert Pumpe BW Lade"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pumpe_bw_lade",
+    "name": null,
+    "original_name": "Auto Pumpe BW Lade"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_wp1_freigabe",
+    "name": null,
+    "original_name": "Ausgang WP1 Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp1_freigabe",
+    "name": null,
+    "original_name": "Hand aktiv WP1 Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_wp1_freigabe",
+    "name": null,
+    "original_name": "Handwert WP1 Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp1_freigabe",
+    "name": null,
+    "original_name": "Auto WP1 Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_wp2_freigabe",
+    "name": null,
+    "original_name": "Ausgang WP2 Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp2_freigabe",
+    "name": null,
+    "original_name": "Hand aktiv WP2 Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_wp2_freigabe",
+    "name": null,
+    "original_name": "Handwert WP2 Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp2_freigabe",
+    "name": null,
+    "original_name": "Auto WP2 Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_bwwp_freigabe",
+    "name": null,
+    "original_name": "Ausgang BWWP Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_bwwp_freigabe",
+    "name": null,
+    "original_name": "Hand aktiv BWWP Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_bwwp_freigabe",
+    "name": null,
+    "original_name": "Handwert BWWP Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_bwwp_freigabe",
+    "name": null,
+    "original_name": "Auto BWWP Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_brunnen_mv",
+    "name": null,
+    "original_name": "Ausgang Brunnen MV"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_brunnen_mv",
+    "name": null,
+    "original_name": "Hand aktiv Brunnen MV"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_brunnen_mv",
+    "name": null,
+    "original_name": "Handwert Brunnen MV"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_brunnen_mv",
+    "name": null,
+    "original_name": "Auto Brunnen MV"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pool_filter",
+    "name": null,
+    "original_name": "Ausgang Pool Filter"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pool_filter",
+    "name": null,
+    "original_name": "Hand aktiv Pool Filter"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pool_filter",
+    "name": null,
+    "original_name": "Handwert Pool Filter"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pool_filter",
+    "name": null,
+    "original_name": "Auto Pool Filter"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_sv_wp1_auf",
+    "name": null,
+    "original_name": "Ausgang SV WP1 Auf"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_wp1_auf",
+    "name": null,
+    "original_name": "Hand aktiv SV WP1 Auf"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_sv_wp1_auf",
+    "name": null,
+    "original_name": "Handwert SV WP1 Auf"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_wp1_auf",
+    "name": null,
+    "original_name": "Auto SV WP1 Auf"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_sv_wp1_zu",
+    "name": null,
+    "original_name": "Ausgang SV WP1 Zu"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_wp1_zu",
+    "name": null,
+    "original_name": "Hand aktiv SV WP1 Zu"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_sv_wp1_zu",
+    "name": null,
+    "original_name": "Handwert SV WP1 Zu"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_wp1_zu",
+    "name": null,
+    "original_name": "Auto SV WP1 Zu"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_sv_wp2_auf",
+    "name": null,
+    "original_name": "Ausgang SV WP2 Auf"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_wp2_auf",
+    "name": null,
+    "original_name": "Hand aktiv SV WP2 Auf"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_sv_wp2_auf",
+    "name": null,
+    "original_name": "Handwert SV WP2 Auf"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_wp2_auf",
+    "name": null,
+    "original_name": "Auto SV WP2 Auf"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_sv_wp2_zu",
+    "name": null,
+    "original_name": "Ausgang SV WP2 Zu"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_wp2_zu",
+    "name": null,
+    "original_name": "Hand aktiv SV WP2 Zu"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_sv_wp2_zu",
+    "name": null,
+    "original_name": "Handwert SV WP2 Zu"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_wp2_zu",
+    "name": null,
+    "original_name": "Auto SV WP2 Zu"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_sv_pool_auf",
+    "name": null,
+    "original_name": "Ausgang SV Pool Auf"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_pool_auf",
+    "name": null,
+    "original_name": "Hand aktiv SV Pool Auf"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_sv_pool_auf",
+    "name": null,
+    "original_name": "Handwert SV Pool Auf"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_pool_auf",
+    "name": null,
+    "original_name": "Auto SV Pool Auf"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_sv_pool_zu",
+    "name": null,
+    "original_name": "Ausgang SV Pool Zu"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_pool_zu",
+    "name": null,
+    "original_name": "Hand aktiv SV Pool Zu"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_sv_pool_zu",
+    "name": null,
+    "original_name": "Handwert SV Pool Zu"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_pool_zu",
+    "name": null,
+    "original_name": "Auto SV Pool Zu"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_sv_nebengeb_auf",
+    "name": null,
+    "original_name": "Ausgang SV Nebengeb Auf"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_nebengeb_auf",
+    "name": null,
+    "original_name": "Hand aktiv SV Nebengeb Auf"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_sv_nebengeb_auf",
+    "name": null,
+    "original_name": "Handwert SV Nebengeb Auf"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_nebengeb_auf",
+    "name": null,
+    "original_name": "Auto SV Nebengeb Auf"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_sv_nebengeb_zu",
+    "name": null,
+    "original_name": "Ausgang SV Nebengeb Zu"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_nebengeb_zu",
+    "name": null,
+    "original_name": "Hand aktiv SV Nebengeb Zu"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_sv_nebengeb_zu",
+    "name": null,
+    "original_name": "Handwert SV Nebengeb Zu"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_nebengeb_zu",
+    "name": null,
+    "original_name": "Auto SV Nebengeb Zu"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pumpe_nebengeb",
+    "name": null,
+    "original_name": "Ausgang Pumpe Nebengeb"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pumpe_nebengeb",
+    "name": null,
+    "original_name": "Hand aktiv Pumpe Nebengeb"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pumpe_nebengeb",
+    "name": null,
+    "original_name": "Handwert Pumpe Nebengeb"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pumpe_nebengeb",
+    "name": null,
+    "original_name": "Auto Pumpe Nebengeb"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pumpe_pool",
+    "name": null,
+    "original_name": "Ausgang Pumpe Pool"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pumpe_pool",
+    "name": null,
+    "original_name": "Hand aktiv Pumpe Pool"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pumpe_pool",
+    "name": null,
+    "original_name": "Handwert Pumpe Pool"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pumpe_pool",
+    "name": null,
+    "original_name": "Auto Pumpe Pool"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_wp1_vl_soll",
+    "name": null,
+    "original_name": "Ausgang WP1 VL Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp1_vl_soll",
+    "name": null,
+    "original_name": "Hand aktiv WP1 VL Soll"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_wp1_vl_soll",
+    "name": null,
+    "original_name": "Handwert WP1 VL Soll"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp1_vl_soll",
+    "name": null,
+    "original_name": "Auto WP1 VL Soll"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_wp2_vl_soll",
+    "name": null,
+    "original_name": "Ausgang WP2 VL Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp2_vl_soll",
+    "name": null,
+    "original_name": "Hand aktiv WP2 VL Soll"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_wp2_vl_soll",
+    "name": null,
+    "original_name": "Handwert WP2 VL Soll"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp2_vl_soll",
+    "name": null,
+    "original_name": "Auto WP2 VL Soll"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_bwwp_vl_soll",
+    "name": null,
+    "original_name": "Ausgang BWWP VL Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_bwwp_vl_soll",
+    "name": null,
+    "original_name": "Hand aktiv BWWP VL Soll"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_bwwp_vl_soll",
+    "name": null,
+    "original_name": "Handwert BWWP VL Soll"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_bwwp_vl_soll",
+    "name": null,
+    "original_name": "Auto BWWP VL Soll"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_sv_nebengeb_prozent",
+    "name": null,
+    "original_name": "Ausgang SV Nebengeb Prozent"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_nebengeb_prozent",
+    "name": null,
+    "original_name": "Hand aktiv SV Nebengeb Prozent"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_sv_nebengeb_prozent",
+    "name": null,
+    "original_name": "Handwert SV Nebengeb Prozent"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_nebengeb_prozent",
+    "name": null,
+    "original_name": "Auto SV Nebengeb Prozent"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_sv_wp1_prozent",
+    "name": null,
+    "original_name": "Ausgang SV WP1 Prozent"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_wp1_prozent",
+    "name": null,
+    "original_name": "Hand aktiv SV WP1 Prozent"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_sv_wp1_prozent",
+    "name": null,
+    "original_name": "Handwert SV WP1 Prozent"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_wp1_prozent",
+    "name": null,
+    "original_name": "Auto SV WP1 Prozent"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_sv_wp2_prozent",
+    "name": null,
+    "original_name": "Ausgang SV WP2 Prozent"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_wp2_prozent",
+    "name": null,
+    "original_name": "Hand aktiv SV WP2 Prozent"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_sv_wp2_prozent",
+    "name": null,
+    "original_name": "Handwert SV WP2 Prozent"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_wp2_prozent",
+    "name": null,
+    "original_name": "Auto SV WP2 Prozent"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_sv_pool_prozent",
+    "name": null,
+    "original_name": "Ausgang SV Pool Prozent"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_pool_prozent",
+    "name": null,
+    "original_name": "Hand aktiv SV Pool Prozent"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_sv_pool_prozent",
+    "name": null,
+    "original_name": "Handwert SV Pool Prozent"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_pool_prozent",
+    "name": null,
+    "original_name": "Auto SV Pool Prozent"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_pool_filter_prozent",
+    "name": null,
+    "original_name": "Ausgang Pool Filter Prozent"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pool_filter_prozent",
+    "name": null,
+    "original_name": "Hand aktiv Pool Filter Prozent"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_pool_filter_prozent",
+    "name": null,
+    "original_name": "Handwert Pool Filter Prozent"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pool_filter_prozent",
+    "name": null,
+    "original_name": "Auto Pool Filter Prozent"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_tor_fluegel_links_zu",
+    "name": null,
+    "original_name": "Tor Kamera geschlossen (links, virtuell)"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_tor_fluegel_rechts_zu",
+    "name": null,
+    "original_name": "Tor Kamera geschlossen (rechts, virtuell)"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_tor_oeffnen_ganz",
+    "name": null,
+    "original_name": "Tor Oeffnen Ganz"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_tor_oeffnen_halb",
+    "name": null,
+    "original_name": "Tor Oeffnen Halb"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_tor_schliessen",
+    "name": null,
+    "original_name": "Tor Schliessen"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brauchwasser_ladegrund",
+    "name": null,
+    "original_name": "Brauchwasser Ladegrund"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_brauchwasser_ladung_aktiv",
+    "name": null,
+    "original_name": "Brauchwasser Ladung Aktiv"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_freigabe_brauchwasser",
+    "name": null,
+    "original_name": "Freigabe Brauchwasser"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brauchwasser_soll_c",
+    "name": null,
+    "original_name": "Brauchwasser Soll C"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brauchwasser_hysterese_k",
+    "name": null,
+    "original_name": "Brauchwasser Hysterese K"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_pv_ueberschuss",
+    "name": null,
+    "original_name": "PV Ueberschuss"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_pv_mangel",
+    "name": null,
+    "original_name": "PV Mangel"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do16",
+    "name": null,
+    "original_name": "Ausgang Reserve DO16"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do16",
+    "name": null,
+    "original_name": "Hand aktiv Reserve DO16"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_do16",
+    "name": null,
+    "original_name": "Handwert Reserve DO16"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_do16",
+    "name": null,
+    "original_name": "Auto Reserve DO16"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do17",
+    "name": null,
+    "original_name": "Ausgang Reserve DO17"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do17",
+    "name": null,
+    "original_name": "Hand aktiv Reserve DO17"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_do17",
+    "name": null,
+    "original_name": "Handwert Reserve DO17"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_do17",
+    "name": null,
+    "original_name": "Auto Reserve DO17"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_tor_ganz",
+    "name": null,
+    "original_name": "Ausgang Tor Ganz"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_tor_ganz",
+    "name": null,
+    "original_name": "Hand aktiv Tor Ganz"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_tor_ganz",
+    "name": null,
+    "original_name": "Handwert Tor Ganz"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_tor_ganz",
+    "name": null,
+    "original_name": "Auto Tor Ganz"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_tor_halb",
+    "name": null,
+    "original_name": "Ausgang Tor Halb"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_tor_halb",
+    "name": null,
+    "original_name": "Hand aktiv Tor Halb"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_tor_halb",
+    "name": null,
+    "original_name": "Handwert Tor Halb"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_tor_halb",
+    "name": null,
+    "original_name": "Auto Tor Halb"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do22",
+    "name": null,
+    "original_name": "Ausgang Reserve DO22"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do22",
+    "name": null,
+    "original_name": "Hand aktiv Reserve DO22"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_do22",
+    "name": null,
+    "original_name": "Handwert Reserve DO22"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_do22",
+    "name": null,
+    "original_name": "Auto Reserve DO22"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do23",
+    "name": null,
+    "original_name": "Ausgang Reserve DO23"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do23",
+    "name": null,
+    "original_name": "Hand aktiv Reserve DO23"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_do23",
+    "name": null,
+    "original_name": "Handwert Reserve DO23"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_do23",
+    "name": null,
+    "original_name": "Auto Reserve DO23"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do24",
+    "name": null,
+    "original_name": "Ausgang Reserve DO24"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do24",
+    "name": null,
+    "original_name": "Hand aktiv Reserve DO24"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_do24",
+    "name": null,
+    "original_name": "Handwert Reserve DO24"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_do24",
+    "name": null,
+    "original_name": "Auto Reserve DO24"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do25",
+    "name": null,
+    "original_name": "Ausgang Reserve DO25"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do25",
+    "name": null,
+    "original_name": "Hand aktiv Reserve DO25"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_do25",
+    "name": null,
+    "original_name": "Handwert Reserve DO25"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_do25",
+    "name": null,
+    "original_name": "Auto Reserve DO25"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do26",
+    "name": null,
+    "original_name": "Ausgang Reserve DO26"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do26",
+    "name": null,
+    "original_name": "Hand aktiv Reserve DO26"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_do26",
+    "name": null,
+    "original_name": "Handwert Reserve DO26"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_do26",
+    "name": null,
+    "original_name": "Auto Reserve DO26"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do27",
+    "name": null,
+    "original_name": "Ausgang Reserve DO27"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do27",
+    "name": null,
+    "original_name": "Hand aktiv Reserve DO27"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_do27",
+    "name": null,
+    "original_name": "Handwert Reserve DO27"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_do27",
+    "name": null,
+    "original_name": "Auto Reserve DO27"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do28",
+    "name": null,
+    "original_name": "Ausgang Reserve DO28"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do28",
+    "name": null,
+    "original_name": "Hand aktiv Reserve DO28"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_do28",
+    "name": null,
+    "original_name": "Handwert Reserve DO28"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_do28",
+    "name": null,
+    "original_name": "Auto Reserve DO28"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_reserve_ao05",
+    "name": null,
+    "original_name": "Ausgang Reserve AO05"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_ao05",
+    "name": null,
+    "original_name": "Hand aktiv Reserve AO05"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_reserve_ao05",
+    "name": null,
+    "original_name": "Handwert Reserve AO05"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_ao05",
+    "name": null,
+    "original_name": "Auto Reserve AO05"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_reserve_ao10",
+    "name": null,
+    "original_name": "Ausgang Reserve AO10"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_ao10",
+    "name": null,
+    "original_name": "Hand aktiv Reserve AO10"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_reserve_ao10",
+    "name": null,
+    "original_name": "Handwert Reserve AO10"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_ao10",
+    "name": null,
+    "original_name": "Auto Reserve AO10"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_fbh_eg_vl_ist",
+    "name": null,
+    "original_name": "FBH EG VL Ist"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_klima_og_vl_ist",
+    "name": null,
+    "original_name": "Klima OG VL Ist"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_hk_backup_vl_ist",
+    "name": null,
+    "original_name": "HK Backup VL Ist"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_fbh_eg_prozent",
+    "name": null,
+    "original_name": "Mischer FBH EG Prozent"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_klima_og_prozent",
+    "name": null,
+    "original_name": "Mischer Klima OG Prozent"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_hk_backup_prozent",
+    "name": null,
+    "original_name": "Mischer HK Backup Prozent"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pumpe_fbh_eg",
+    "name": null,
+    "original_name": "Pumpe FBH EG"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pumpe_klima_og",
+    "name": null,
+    "original_name": "Pumpe Klima OG"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pumpe_hk_backup",
+    "name": null,
+    "original_name": "Pumpe HK Backup"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brunnen_druck",
+    "name": null,
+    "original_name": "Brunnen Druck"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brunnen_fu_soll",
+    "name": null,
+    "original_name": "Brunnen FU Soll"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brunnen_regelgrund",
+    "name": null,
+    "original_name": "Brunnen Regelgrund"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_brunnenpumpe_aktiv",
+    "name": null,
+    "original_name": "Brunnenpumpe Aktiv"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_min_druck",
+    "name": null,
+    "original_name": "Brunnen Min Druck"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_max_druck",
+    "name": null,
+    "original_name": "Brunnen Max Druck"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_regeldruck",
+    "name": null,
+    "original_name": "Brunnen Regeldruck"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_brunnen_fu_soll",
+    "name": null,
+    "original_name": "Ausgang Brunnen FU Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_brunnen_fu_soll",
+    "name": null,
+    "original_name": "Hand aktiv Brunnen FU Soll"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_brunnen_fu_soll",
+    "name": null,
+    "original_name": "Handwert Brunnen FU Soll"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_brunnen_fu_soll",
+    "name": null,
+    "original_name": "Auto Brunnen FU Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_brunnenpumpe_freigabe",
+    "name": null,
+    "original_name": "Ausgang Brunnenpumpe Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_brunnenpumpe_freigabe",
+    "name": null,
+    "original_name": "Hand aktiv Brunnenpumpe Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_brunnenpumpe_freigabe",
+    "name": null,
+    "original_name": "Handwert Brunnenpumpe Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_brunnenpumpe_freigabe",
+    "name": null,
+    "original_name": "Auto Brunnenpumpe Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_olbrenner_freigabe",
+    "name": null,
+    "original_name": "Ausgang Olbrenner Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_olbrenner_freigabe",
+    "name": null,
+    "original_name": "Hand aktiv Olbrenner Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_olbrenner_freigabe",
+    "name": null,
+    "original_name": "Handwert Olbrenner Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_olbrenner_freigabe",
+    "name": null,
+    "original_name": "Auto Olbrenner Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_ladepumpe_brauchwasser",
+    "name": null,
+    "original_name": "Ausgang Ladepumpe Brauchwasser"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_ladepumpe_brauchwasser",
+    "name": null,
+    "original_name": "Hand aktiv Ladepumpe Brauchwasser"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_ladepumpe_brauchwasser",
+    "name": null,
+    "original_name": "Handwert Ladepumpe Brauchwasser"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_ladepumpe_brauchwasser",
+    "name": null,
+    "original_name": "Auto Ladepumpe Brauchwasser"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_wp1_freigabe_2",
+    "name": null,
+    "original_name": "Ausgang WP1 Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp1_freigabe_2",
+    "name": null,
+    "original_name": "Hand aktiv WP1 Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_wp1_freigabe_2",
+    "name": null,
+    "original_name": "Handwert WP1 Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp1_freigabe_2",
+    "name": null,
+    "original_name": "Auto WP1 Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_wp2_freigabe_2",
+    "name": null,
+    "original_name": "Ausgang WP2 Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp2_freigabe_2",
+    "name": null,
+    "original_name": "Hand aktiv WP2 Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_wp2_freigabe_2",
+    "name": null,
+    "original_name": "Handwert WP2 Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp2_freigabe_2",
+    "name": null,
+    "original_name": "Auto WP2 Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_brauchwasser_wp_freigabe",
+    "name": null,
+    "original_name": "Ausgang Brauchwasser-WP Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_brauchwasser_wp_freigabe",
+    "name": null,
+    "original_name": "Hand aktiv Brauchwasser-WP Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_brauchwasser_wp_freigabe",
+    "name": null,
+    "original_name": "Handwert Brauchwasser-WP Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_brauchwasser_wp_freigabe",
+    "name": null,
+    "original_name": "Auto Brauchwasser-WP Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_brunnenpumpe_magnetventil",
+    "name": null,
+    "original_name": "Ausgang Brunnenpumpe Magnetventil"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_brunnenpumpe_magnetventil",
+    "name": null,
+    "original_name": "Hand aktiv Brunnenpumpe Magnetventil"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_brunnenpumpe_magnetventil",
+    "name": null,
+    "original_name": "Handwert Brunnenpumpe Magnetventil"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_brunnenpumpe_magnetventil",
+    "name": null,
+    "original_name": "Auto Brunnenpumpe Magnetventil"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pool_filterpumpe_freigabe",
+    "name": null,
+    "original_name": "Ausgang Pool-Filterpumpe Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pool_filterpumpe_freigabe",
+    "name": null,
+    "original_name": "Hand aktiv Pool-Filterpumpe Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pool_filterpumpe_freigabe",
+    "name": null,
+    "original_name": "Handwert Pool-Filterpumpe Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pool_filterpumpe_freigabe",
+    "name": null,
+    "original_name": "Auto Pool-Filterpumpe Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_wp1_in_sammelkreis_auf",
+    "name": null,
+    "original_name": "Ausgang WP1 in Sammelkreis AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp1_in_sammelkreis_auf",
+    "name": null,
+    "original_name": "Hand aktiv WP1 in Sammelkreis AUF"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_wp1_in_sammelkreis_auf",
+    "name": null,
+    "original_name": "Handwert WP1 in Sammelkreis AUF"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp1_in_sammelkreis_auf",
+    "name": null,
+    "original_name": "Auto WP1 in Sammelkreis AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_wp1_in_sammelkreis_zu",
+    "name": null,
+    "original_name": "Ausgang WP1 in Sammelkreis ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp1_in_sammelkreis_zu",
+    "name": null,
+    "original_name": "Hand aktiv WP1 in Sammelkreis ZU"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_wp1_in_sammelkreis_zu",
+    "name": null,
+    "original_name": "Handwert WP1 in Sammelkreis ZU"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp1_in_sammelkreis_zu",
+    "name": null,
+    "original_name": "Auto WP1 in Sammelkreis ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_wp2_in_sammelkreis_auf",
+    "name": null,
+    "original_name": "Ausgang WP2 in Sammelkreis AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp2_in_sammelkreis_auf",
+    "name": null,
+    "original_name": "Hand aktiv WP2 in Sammelkreis AUF"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_wp2_in_sammelkreis_auf",
+    "name": null,
+    "original_name": "Handwert WP2 in Sammelkreis AUF"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp2_in_sammelkreis_auf",
+    "name": null,
+    "original_name": "Auto WP2 in Sammelkreis AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_wp2_in_sammelkreis_zu",
+    "name": null,
+    "original_name": "Ausgang WP2 in Sammelkreis ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp2_in_sammelkreis_zu",
+    "name": null,
+    "original_name": "Hand aktiv WP2 in Sammelkreis ZU"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_wp2_in_sammelkreis_zu",
+    "name": null,
+    "original_name": "Handwert WP2 in Sammelkreis ZU"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp2_in_sammelkreis_zu",
+    "name": null,
+    "original_name": "Auto WP2 in Sammelkreis ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pool_senke_auf",
+    "name": null,
+    "original_name": "Ausgang Pool-Senke AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pool_senke_auf",
+    "name": null,
+    "original_name": "Hand aktiv Pool-Senke AUF"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pool_senke_auf",
+    "name": null,
+    "original_name": "Handwert Pool-Senke AUF"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pool_senke_auf",
+    "name": null,
+    "original_name": "Auto Pool-Senke AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pool_senke_zu",
+    "name": null,
+    "original_name": "Ausgang Pool-Senke ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pool_senke_zu",
+    "name": null,
+    "original_name": "Hand aktiv Pool-Senke ZU"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pool_senke_zu",
+    "name": null,
+    "original_name": "Handwert Pool-Senke ZU"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pool_senke_zu",
+    "name": null,
+    "original_name": "Auto Pool-Senke ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_3wv_nebengebaude_auf",
+    "name": null,
+    "original_name": "Ausgang 3WV Nebengebaude AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_3wv_nebengebaude_auf",
+    "name": null,
+    "original_name": "Hand aktiv 3WV Nebengebaude AUF"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_3wv_nebengebaude_auf",
+    "name": null,
+    "original_name": "Handwert 3WV Nebengebaude AUF"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_3wv_nebengebaude_auf",
+    "name": null,
+    "original_name": "Auto 3WV Nebengebaude AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_3wv_nebengebaude_zu",
+    "name": null,
+    "original_name": "Ausgang 3WV Nebengebaude ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_3wv_nebengebaude_zu",
+    "name": null,
+    "original_name": "Hand aktiv 3WV Nebengebaude ZU"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_3wv_nebengebaude_zu",
+    "name": null,
+    "original_name": "Handwert 3WV Nebengebaude ZU"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_3wv_nebengebaude_zu",
+    "name": null,
+    "original_name": "Auto 3WV Nebengebaude ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_3wv_hk_backup_og_auf",
+    "name": null,
+    "original_name": "Ausgang 3WV HK-Backup OG AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_3wv_hk_backup_og_auf",
+    "name": null,
+    "original_name": "Hand aktiv 3WV HK-Backup OG AUF"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_3wv_hk_backup_og_auf",
+    "name": null,
+    "original_name": "Handwert 3WV HK-Backup OG AUF"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_3wv_hk_backup_og_auf",
+    "name": null,
+    "original_name": "Auto 3WV HK-Backup OG AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_3wv_hk_backup_og_zu",
+    "name": null,
+    "original_name": "Ausgang 3WV HK-Backup OG ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_3wv_hk_backup_og_zu",
+    "name": null,
+    "original_name": "Hand aktiv 3WV HK-Backup OG ZU"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_3wv_hk_backup_og_zu",
+    "name": null,
+    "original_name": "Handwert 3WV HK-Backup OG ZU"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_3wv_hk_backup_og_zu",
+    "name": null,
+    "original_name": "Auto 3WV HK-Backup OG ZU"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pumpe_nebengebaude",
+    "name": null,
+    "original_name": "Ausgang Pumpe Nebengebaude"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pumpe_nebengebaude",
+    "name": null,
+    "original_name": "Hand aktiv Pumpe Nebengebaude"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pumpe_nebengebaude",
+    "name": null,
+    "original_name": "Handwert Pumpe Nebengebaude"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pumpe_nebengebaude",
+    "name": null,
+    "original_name": "Auto Pumpe Nebengebaude"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pumpe_pool_heizkreis",
+    "name": null,
+    "original_name": "Ausgang Pumpe Pool-Heizkreis"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pumpe_pool_heizkreis",
+    "name": null,
+    "original_name": "Hand aktiv Pumpe Pool-Heizkreis"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pumpe_pool_heizkreis",
+    "name": null,
+    "original_name": "Handwert Pumpe Pool-Heizkreis"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pumpe_pool_heizkreis",
+    "name": null,
+    "original_name": "Auto Pumpe Pool-Heizkreis"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_tor_ganz_impuls_1000ms",
+    "name": null,
+    "original_name": "Ausgang Tor 'ganz' Impuls 1000ms"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_tor_ganz_impuls_1000ms",
+    "name": null,
+    "original_name": "Hand aktiv Tor 'ganz' Impuls 1000ms"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_tor_ganz_impuls_1000ms",
+    "name": null,
+    "original_name": "Handwert Tor 'ganz' Impuls 1000ms"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_tor_ganz_impuls_1000ms",
+    "name": null,
+    "original_name": "Auto Tor 'ganz' Impuls 1000ms"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_tor_halb_impuls_1000ms",
+    "name": null,
+    "original_name": "Ausgang Tor 'halb' Impuls 1000ms"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_tor_halb_impuls_1000ms",
+    "name": null,
+    "original_name": "Hand aktiv Tor 'halb' Impuls 1000ms"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_tor_halb_impuls_1000ms",
+    "name": null,
+    "original_name": "Handwert Tor 'halb' Impuls 1000ms"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_tor_halb_impuls_1000ms",
+    "name": null,
+    "original_name": "Auto Tor 'halb' Impuls 1000ms"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve",
+    "name": null,
+    "original_name": "Ausgang Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve",
+    "name": null,
+    "original_name": "Hand aktiv Reserve"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve",
+    "name": null,
+    "original_name": "Handwert Reserve"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve",
+    "name": null,
+    "original_name": "Auto Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_2",
+    "name": null,
+    "original_name": "Ausgang Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_2",
+    "name": null,
+    "original_name": "Hand aktiv Reserve"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_2",
+    "name": null,
+    "original_name": "Handwert Reserve"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_2",
+    "name": null,
+    "original_name": "Auto Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_3",
+    "name": null,
+    "original_name": "Ausgang Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_3",
+    "name": null,
+    "original_name": "Hand aktiv Reserve"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_3",
+    "name": null,
+    "original_name": "Handwert Reserve"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_3",
+    "name": null,
+    "original_name": "Auto Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_4",
+    "name": null,
+    "original_name": "Ausgang Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_4",
+    "name": null,
+    "original_name": "Hand aktiv Reserve"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_4",
+    "name": null,
+    "original_name": "Handwert Reserve"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_4",
+    "name": null,
+    "original_name": "Auto Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_5",
+    "name": null,
+    "original_name": "Ausgang Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_5",
+    "name": null,
+    "original_name": "Hand aktiv Reserve"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_5",
+    "name": null,
+    "original_name": "Handwert Reserve"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_5",
+    "name": null,
+    "original_name": "Auto Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_6",
+    "name": null,
+    "original_name": "Ausgang Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_6",
+    "name": null,
+    "original_name": "Hand aktiv Reserve"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_6",
+    "name": null,
+    "original_name": "Handwert Reserve"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_6",
+    "name": null,
+    "original_name": "Auto Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_reserve_7",
+    "name": null,
+    "original_name": "Ausgang Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_7",
+    "name": null,
+    "original_name": "Hand aktiv Reserve"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_reserve_7",
+    "name": null,
+    "original_name": "Handwert Reserve"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_7",
+    "name": null,
+    "original_name": "Auto Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pumpe_fbh_eg",
+    "name": null,
+    "original_name": "Ausgang Pumpe FBH EG"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pumpe_fbh_eg",
+    "name": null,
+    "original_name": "Hand aktiv Pumpe FBH EG"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pumpe_fbh_eg",
+    "name": null,
+    "original_name": "Handwert Pumpe FBH EG"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pumpe_fbh_eg",
+    "name": null,
+    "original_name": "Auto Pumpe FBH EG"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pumpe_klima_og",
+    "name": null,
+    "original_name": "Ausgang Pumpe Klima OG"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pumpe_klima_og",
+    "name": null,
+    "original_name": "Hand aktiv Pumpe Klima OG"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pumpe_klima_og",
+    "name": null,
+    "original_name": "Handwert Pumpe Klima OG"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pumpe_klima_og",
+    "name": null,
+    "original_name": "Auto Pumpe Klima OG"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pumpe_heizkoerper_backup_og",
+    "name": null,
+    "original_name": "Ausgang Pumpe Heizkoerper-Backup OG"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pumpe_heizkoerper_backup_og",
+    "name": null,
+    "original_name": "Hand aktiv Pumpe Heizkoerper-Backup OG"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pumpe_heizkoerper_backup_og",
+    "name": null,
+    "original_name": "Handwert Pumpe Heizkoerper-Backup OG"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pumpe_heizkoerper_backup_og",
+    "name": null,
+    "original_name": "Auto Pumpe Heizkoerper-Backup OG"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_fu_brunnenpumpe_run_freigabe",
+    "name": null,
+    "original_name": "Ausgang Brunnen Pumpe Freigabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_fu_brunnenpumpe_run_freigabe",
+    "name": null,
+    "original_name": "Hand Aktiv Brunnen Pumpe Freigabe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_fu_brunnenpumpe_run_freigabe",
+    "name": null,
+    "original_name": "Handwert Brunnen Pumpe Freigabe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_fu_brunnenpumpe_run_freigabe",
+    "name": null,
+    "original_name": "Auto Brunnen Pumpe Freigabe"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_wp1_vl_soll_2",
+    "name": null,
+    "original_name": "Ausgang Wp1 Vl Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp1_vl_soll_2",
+    "name": null,
+    "original_name": "Hand aktiv Wp1 Vl Soll"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_wp1_vl_soll_2",
+    "name": null,
+    "original_name": "Handwert Wp1 Vl Soll"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp1_vl_soll_2",
+    "name": null,
+    "original_name": "Auto Wp1 Vl Soll"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_wp2_vl_soll_2",
+    "name": null,
+    "original_name": "Ausgang Wp2 Vl Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp2_vl_soll_2",
+    "name": null,
+    "original_name": "Hand aktiv Wp2 Vl Soll"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_wp2_vl_soll_2",
+    "name": null,
+    "original_name": "Handwert Wp2 Vl Soll"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp2_vl_soll_2",
+    "name": null,
+    "original_name": "Auto Wp2 Vl Soll"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_bwwp_vl_soll_2",
+    "name": null,
+    "original_name": "Ausgang Bwwp Vl Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_bwwp_vl_soll_2",
+    "name": null,
+    "original_name": "Hand aktiv Bwwp Vl Soll"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_bwwp_vl_soll_2",
+    "name": null,
+    "original_name": "Handwert Bwwp Vl Soll"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_bwwp_vl_soll_2",
+    "name": null,
+    "original_name": "Auto Bwwp Vl Soll"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_sv_nebengeb_pct",
+    "name": null,
+    "original_name": "Ausgang Sv Nebengeb Pct"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_nebengeb_pct",
+    "name": null,
+    "original_name": "Hand aktiv Sv Nebengeb Pct"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_sv_nebengeb_pct",
+    "name": null,
+    "original_name": "Handwert Sv Nebengeb Pct"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_nebengeb_pct",
+    "name": null,
+    "original_name": "Auto Sv Nebengeb Pct"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_sv_hk_backup_pct",
+    "name": null,
+    "original_name": "Ausgang Sv Hk Backup Pct"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_sv_hk_backup_pct",
+    "name": null,
+    "original_name": "Hand aktiv Sv Hk Backup Pct"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_sv_hk_backup_pct",
+    "name": null,
+    "original_name": "Handwert Sv Hk Backup Pct"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_sv_hk_backup_pct",
+    "name": null,
+    "original_name": "Auto Sv Hk Backup Pct"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_wp1_in_sammelkreis",
+    "name": null,
+    "original_name": "Ausgang WP1 in Sammelkreis"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp1_in_sammelkreis",
+    "name": null,
+    "original_name": "Hand aktiv WP1 in Sammelkreis"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_wp1_in_sammelkreis",
+    "name": null,
+    "original_name": "Handwert WP1 in Sammelkreis"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp1_in_sammelkreis",
+    "name": null,
+    "original_name": "Auto WP1 in Sammelkreis"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_wp2_in_sammelkreis",
+    "name": null,
+    "original_name": "Ausgang WP2 in Sammelkreis"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp2_in_sammelkreis",
+    "name": null,
+    "original_name": "Hand aktiv WP2 in Sammelkreis"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_wp2_in_sammelkreis",
+    "name": null,
+    "original_name": "Handwert WP2 in Sammelkreis"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_wp2_in_sammelkreis",
+    "name": null,
+    "original_name": "Auto WP2 in Sammelkreis"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_pool_senke",
+    "name": null,
+    "original_name": "Ausgang Pool-Senke"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pool_senke",
+    "name": null,
+    "original_name": "Hand aktiv Pool-Senke"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_pool_senke",
+    "name": null,
+    "original_name": "Handwert Pool-Senke"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pool_senke",
+    "name": null,
+    "original_name": "Auto Pool-Senke"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_pool_filter_pct",
+    "name": null,
+    "original_name": "Ausgang Pool Filter Pct"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pool_filter_pct",
+    "name": null,
+    "original_name": "Hand aktiv Pool Filter Pct"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_pool_filter_pct",
+    "name": null,
+    "original_name": "Handwert Pool Filter Pct"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pool_filter_pct",
+    "name": null,
+    "original_name": "Auto Pool Filter Pct"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_reserve_ao",
+    "name": null,
+    "original_name": "Ausgang Reserve Ao"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_ao",
+    "name": null,
+    "original_name": "Hand aktiv Reserve Ao"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_reserve_ao",
+    "name": null,
+    "original_name": "Handwert Reserve Ao"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_reserve_ao",
+    "name": null,
+    "original_name": "Auto Reserve Ao"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_fu_brunnenpumpe_drehzahlsollwert",
+    "name": null,
+    "original_name": "Ausgang Brunnen FU Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_fu_brunnenpumpe_drehzahlsollwert",
+    "name": null,
+    "original_name": "Hand Aktiv Brunnen FU Soll"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_fu_brunnenpumpe_drehzahlsollwert",
+    "name": null,
+    "original_name": "Handwert Brunnen FU Soll"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_fu_brunnenpumpe_drehzahlsollwert",
+    "name": null,
+    "original_name": "Auto Brunnen FU Soll"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_mischer_fbh_eg_pct",
+    "name": null,
+    "original_name": "Ausgang Mischer Fbh Eg Pct"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_mischer_fbh_eg_pct",
+    "name": null,
+    "original_name": "Hand aktiv Mischer Fbh Eg Pct"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_mischer_fbh_eg_pct",
+    "name": null,
+    "original_name": "Handwert Mischer Fbh Eg Pct"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_mischer_fbh_eg_pct",
+    "name": null,
+    "original_name": "Auto Mischer Fbh Eg Pct"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_mischer_klima_og_pct",
+    "name": null,
+    "original_name": "Ausgang Mischer Klima Og Pct"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_mischer_klima_og_pct",
+    "name": null,
+    "original_name": "Hand aktiv Mischer Klima Og Pct"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_mischer_klima_og_pct",
+    "name": null,
+    "original_name": "Handwert Mischer Klima Og Pct"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_mischer_klima_og_pct",
+    "name": null,
+    "original_name": "Auto Mischer Klima Og Pct"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_ausgang_mischer_hk_backup_pct",
+    "name": null,
+    "original_name": "Ausgang Mischer Hk Backup Pct"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_mischer_hk_backup_pct",
+    "name": null,
+    "original_name": "Hand aktiv Mischer Hk Backup Pct"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_handwert_mischer_hk_backup_pct",
+    "name": null,
+    "original_name": "Handwert Mischer Hk Backup Pct"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_mischer_hk_backup_pct",
+    "name": null,
+    "original_name": "Auto Mischer Hk Backup Pct"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_mischer_reserve_k_2",
+    "name": null,
+    "original_name": "Mischer Reserve K"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_wp_parallel_ab_aktive_kreise_2",
+    "name": null,
+    "original_name": "WP parallel ab aktive Kreise"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brauchwasser_soll_c_2",
+    "name": null,
+    "original_name": "Brauchwasser Soll C"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brauchwasser_hysterese_k_2",
+    "name": null,
+    "original_name": "Brauchwasser Hysterese K"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_min_druck_2",
+    "name": null,
+    "original_name": "Brunnen Min Druck"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_max_druck_2",
+    "name": null,
+    "original_name": "Brunnen Max Druck"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_regeldruck_2",
+    "name": null,
+    "original_name": "Brunnen Regeldruck"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_fu_start",
+    "name": null,
+    "original_name": "Brunnen FU Start"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_kp",
+    "name": null,
+    "original_name": "Brunnen Kp"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_fu_rampe_hoch",
+    "name": null,
+    "original_name": "Brunnen FU Rampe hoch"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_fu_rampe_runter",
+    "name": null,
+    "original_name": "Brunnen FU Rampe runter"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_flow_min",
+    "name": null,
+    "original_name": "Brunnen Flow Min"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_flow_timeout",
+    "name": null,
+    "original_name": "Brunnen Flow Timeout"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brunnen_fluss",
+    "name": null,
+    "original_name": "Brunnen Fluss"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brunnen_kein_durchfluss",
+    "name": null,
+    "original_name": "Brunnen kein Durchfluss"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brunnen_abschaltung_in",
+    "name": null,
+    "original_name": "Brunnen Abschaltung in"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_fu_max",
+    "name": null,
+    "original_name": "Brunnen FU Max"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_flow_stop_toleranz",
+    "name": null,
+    "original_name": "Brunnen Flow Stop Toleranz"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_lichtschranke_nc",
+    "name": null,
+    "original_name": "Lichtschranke (NC)"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_sg_ready_1_evu",
+    "name": null,
+    "original_name": "SG-Ready 1 (EVU)"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_sg_ready_2_evu",
+    "name": null,
+    "original_name": "SG-Ready 2 (EVU)"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pv_ueberschuss_von_ha",
+    "name": null,
+    "original_name": "PV-Ueberschuss von HA"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pv_mangel_von_ha",
+    "name": null,
+    "original_name": "PV-Mangel von HA"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_sammelstoerung_wp1",
+    "name": null,
+    "original_name": "Sammelstoerung WP1"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_sammelstoerung_wp2",
+    "name": null,
+    "original_name": "Sammelstoerung WP2"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_sammelstoerung_bw_wp",
+    "name": null,
+    "original_name": "Sammelstoerung BW-WP"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_stroemungswachter_brunnen",
+    "name": null,
+    "original_name": "Stroemungswachter Brunnen"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_druckwachter_heizkreis",
+    "name": null,
+    "original_name": "Druckwachter Heizkreis"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_oelbrenner_stoermeldung",
+    "name": null,
+    "original_name": "Oelbrenner Stoermeldung"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_oelbrenner_betriebsmeldung",
+    "name": null,
+    "original_name": "Oelbrenner Betriebsmeldung"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_reserve",
+    "name": null,
+    "original_name": "Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_reserve_2",
+    "name": null,
+    "original_name": "Reserve"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_oelbrenner_wasserdruck_stoerung",
+    "name": null,
+    "original_name": "Oelbrenner Wasserdruck Stoerung"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_oelbrenner_stb_stoerung",
+    "name": null,
+    "original_name": "Oelbrenner STB Stoerung"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_fbh_eg_2",
+    "name": null,
+    "original_name": "Anforderung FBH EG"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_fbh_eg_2",
+    "name": null,
+    "original_name": "VL Soll FBH EG"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_klima_og_2",
+    "name": null,
+    "original_name": "Anforderung Klima OG"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_klima_og_2",
+    "name": null,
+    "original_name": "VL Soll Klima OG"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_nebengebaeude_2",
+    "name": null,
+    "original_name": "Anforderung Nebengebaeude"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_nebengebaeude_2",
+    "name": null,
+    "original_name": "VL Soll Nebengebaeude"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_hk_backup_2",
+    "name": null,
+    "original_name": "Anforderung HK Backup"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_hk_backup_2",
+    "name": null,
+    "original_name": "VL Soll HK Backup"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_pool_2",
+    "name": null,
+    "original_name": "Anforderung Pool"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_pool_2",
+    "name": null,
+    "original_name": "VL Soll Pool"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_anforderung_bwwp_2",
+    "name": null,
+    "original_name": "Anforderung BWWP"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_vl_soll_bwwp_2",
+    "name": null,
+    "original_name": "VL Soll BWWP"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_klima_og_kuehlung_aktiv",
+    "name": "Heizung Hauptsteuerung Klima OG Kühlung aktiv",
+    "original_name": "Klima OG Kühlung aktiv"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_vl_sammel",
+    "name": null,
+    "original_name": "Vl Sammel"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rl_sammel",
+    "name": null,
+    "original_name": "Rl Sammel"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_bw_oben",
+    "name": null,
+    "original_name": "Bw Oben"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_bw_unten",
+    "name": null,
+    "original_name": "Bw Unten"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_aussen",
+    "name": null,
+    "original_name": "Aussen"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brunnen_ein",
+    "name": null,
+    "original_name": "Brunnen Ein"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brunnen_aus",
+    "name": null,
+    "original_name": "Brunnen Aus"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_kuehl_vl",
+    "name": null,
+    "original_name": "Kuehl Vl"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_kuehl_rl",
+    "name": null,
+    "original_name": "Kuehl Rl"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_wasser_2",
+    "name": null,
+    "original_name": "Pool Wasser"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_wt_vl_2",
+    "name": null,
+    "original_name": "Pool Wt Vl"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_wt_rl_2",
+    "name": null,
+    "original_name": "Pool Wt Rl"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_vl_nebengeb",
+    "name": null,
+    "original_name": "Vl Nebengeb"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rl_nebengeb",
+    "name": null,
+    "original_name": "Rl Nebengeb"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_wp1_verdampfer",
+    "name": null,
+    "original_name": "Wp1 Verdampfer"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_bwwp_vl",
+    "name": null,
+    "original_name": "Bwwp Vl"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_fbh_eg_vl",
+    "name": null,
+    "original_name": "Vorlauf FBH EG nach Mischer"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_fbh_eg_rl",
+    "name": null,
+    "original_name": "Ruecklauf FBH EG"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_klima_og_vl",
+    "name": null,
+    "original_name": "Klima Og Vl"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_klima_og_rl",
+    "name": null,
+    "original_name": "Klima Og Rl"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_hk_backup_vl",
+    "name": null,
+    "original_name": "Vorlauf Heizkoerper-Backup OG"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_hk_backup_rl",
+    "name": null,
+    "original_name": "Ruecklauf Heizkoerper-Backup OG"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_vl_wp1_analog",
+    "name": null,
+    "original_name": "Vl Wp1 Analog"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rl_wp1_analog",
+    "name": null,
+    "original_name": "Rl Wp1 Analog"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_vl_wp2_analog",
+    "name": null,
+    "original_name": "Vl Wp2 Analog"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rl_wp2_analog",
+    "name": null,
+    "original_name": "Rl Wp2 Analog"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_fbh_eg_ist",
+    "name": null,
+    "original_name": "Mischer FBH EG Ist"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_fbh_eg_soll",
+    "name": null,
+    "original_name": "Mischer FBH EG Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_mischer_fbh_eg_faehrt",
+    "name": "Heizung Hauptsteuerung Mischer FBH EG fährt",
+    "original_name": "Mischer FBH EG fährt"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_fbh_eg_richtung",
+    "name": null,
+    "original_name": "Mischer FBH EG Richtung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_hk_backup_ist",
+    "name": null,
+    "original_name": "Mischer HK Backup Ist"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_hk_backup_soll",
+    "name": null,
+    "original_name": "Mischer HK Backup Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_mischer_hk_backup_faehrt",
+    "name": "Heizung Hauptsteuerung Mischer HK Backup fährt",
+    "original_name": "Mischer HK Backup fährt"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_hk_backup_richtung",
+    "name": null,
+    "original_name": "Mischer HK Backup Richtung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_klima_og_ist",
+    "name": null,
+    "original_name": "Mischer Klima OG Ist"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_klima_og_soll",
+    "name": null,
+    "original_name": "Mischer Klima OG Soll"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_mischer_klima_og_faehrt",
+    "name": "Heizung Hauptsteuerung Mischer Klima OG fährt",
+    "original_name": "Mischer Klima OG fährt"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_mischer_klima_og_richtung",
+    "name": null,
+    "original_name": "Mischer Klima OG Richtung"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_1_fbh_eg_pumpe",
+    "name": null,
+    "original_name": "Ausgang R421B16 Relais 1 FBH EG Pumpe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_1_fbh_eg_pumpe",
+    "name": null,
+    "original_name": "Hand aktiv R421B16 Relais 1 FBH EG Pumpe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_r421b16_relais_1_fbh_eg_pumpe",
+    "name": null,
+    "original_name": "Handwert R421B16 Relais 1 FBH EG Pumpe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_r421b16_relais_1_fbh_eg_pumpe",
+    "name": null,
+    "original_name": "Auto R421B16 Relais 1 FBH EG Pumpe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_2_fbh_eg_mischer_fahrt",
+    "name": null,
+    "original_name": "Ausgang R421B16 Relais 2 FBH EG Mischer Fahrt"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_2_fbh_eg_mischer_fahrt",
+    "name": null,
+    "original_name": "Hand aktiv R421B16 Relais 2 FBH EG Mischer Fahrt"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_r421b16_relais_2_fbh_eg_mischer_fahrt",
+    "name": null,
+    "original_name": "Handwert R421B16 Relais 2 FBH EG Mischer Fahrt"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_r421b16_relais_2_fbh_eg_mischer_fahrt",
+    "name": null,
+    "original_name": "Auto R421B16 Relais 2 FBH EG Mischer Fahrt"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_3_fbh_eg_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Ausgang R421B16 Relais 3 FBH EG Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_3_fbh_eg_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Hand aktiv R421B16 Relais 3 FBH EG Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_r421b16_relais_3_fbh_eg_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Handwert R421B16 Relais 3 FBH EG Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_r421b16_relais_3_fbh_eg_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Auto R421B16 Relais 3 FBH EG Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_4_hk_backup_pumpe",
+    "name": null,
+    "original_name": "Ausgang R421B16 Relais 4 HK Backup Pumpe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_4_hk_backup_pumpe",
+    "name": null,
+    "original_name": "Hand aktiv R421B16 Relais 4 HK Backup Pumpe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_r421b16_relais_4_hk_backup_pumpe",
+    "name": null,
+    "original_name": "Handwert R421B16 Relais 4 HK Backup Pumpe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_r421b16_relais_4_hk_backup_pumpe",
+    "name": null,
+    "original_name": "Auto R421B16 Relais 4 HK Backup Pumpe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_5_hk_backup_mischer_fahrt",
+    "name": null,
+    "original_name": "Ausgang R421B16 Relais 5 HK Backup Mischer Fahrt"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_5_hk_backup_mischer_fahrt",
+    "name": null,
+    "original_name": "Hand aktiv R421B16 Relais 5 HK Backup Mischer Fahrt"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_r421b16_relais_5_hk_backup_mischer_fahrt",
+    "name": null,
+    "original_name": "Handwert R421B16 Relais 5 HK Backup Mischer Fahrt"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_r421b16_relais_5_hk_backup_mischer_fahrt",
+    "name": null,
+    "original_name": "Auto R421B16 Relais 5 HK Backup Mischer Fahrt"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_6_hk_backup_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Ausgang R421B16 Relais 6 HK Backup Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_6_hk_backup_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Hand aktiv R421B16 Relais 6 HK Backup Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_r421b16_relais_6_hk_backup_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Handwert R421B16 Relais 6 HK Backup Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_r421b16_relais_6_hk_backup_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Auto R421B16 Relais 6 HK Backup Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_7_klima_og_pumpe",
+    "name": null,
+    "original_name": "Ausgang R421B16 Relais 7 Klima OG Pumpe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_7_klima_og_pumpe",
+    "name": null,
+    "original_name": "Hand aktiv R421B16 Relais 7 Klima OG Pumpe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_r421b16_relais_7_klima_og_pumpe",
+    "name": null,
+    "original_name": "Handwert R421B16 Relais 7 Klima OG Pumpe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_r421b16_relais_7_klima_og_pumpe",
+    "name": null,
+    "original_name": "Auto R421B16 Relais 7 Klima OG Pumpe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_8_klima_og_mischer_fahrt",
+    "name": null,
+    "original_name": "Ausgang R421B16 Relais 8 Klima OG Mischer Fahrt"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_8_klima_og_mischer_fahrt",
+    "name": null,
+    "original_name": "Hand aktiv R421B16 Relais 8 Klima OG Mischer Fahrt"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_r421b16_relais_8_klima_og_mischer_fahrt",
+    "name": null,
+    "original_name": "Handwert R421B16 Relais 8 Klima OG Mischer Fahrt"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_r421b16_relais_8_klima_og_mischer_fahrt",
+    "name": null,
+    "original_name": "Auto R421B16 Relais 8 Klima OG Mischer Fahrt"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_9_klima_og_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Ausgang R421B16 Relais 9 Klima OG Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_9_klima_og_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Hand aktiv R421B16 Relais 9 Klima OG Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_r421b16_relais_9_klima_og_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Handwert R421B16 Relais 9 Klima OG Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_r421b16_relais_9_klima_og_mischer_richtung_auf",
+    "name": null,
+    "original_name": "Auto R421B16 Relais 9 Klima OG Mischer Richtung AUF"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_mischer_fbh_eg_laufzeit",
+    "name": null,
+    "original_name": "Mischer FBH EG Laufzeit"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_mischer_hk_backup_laufzeit",
+    "name": null,
+    "original_name": "Mischer HK Backup Laufzeit"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_mischer_klima_og_laufzeit",
+    "name": null,
+    "original_name": "Mischer Klima OG Laufzeit"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_r421b16_modbus_stoerung",
+    "name": "Heizung Hauptsteuerung R421B16 Modbus Störung",
+    "original_name": "R421B16 Modbus Störung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_r421b16_modbus_fehler",
+    "name": null,
+    "original_name": "R421B16 Modbus Fehler"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_nachspeisung_testmodus",
+    "name": null,
+    "original_name": "Pool Nachspeisung Testmodus"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_nachspeisung_startzeit",
+    "name": null,
+    "original_name": "Pool Nachspeisung Startzeit"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_nachspeisung_verzoegerung",
+    "name": "Heizung Hauptsteuerung Pool Nachspeisung Verzögerung",
+    "original_name": "Pool Nachspeisung Verzögerung"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_nachspeisung_max_fuellzeit",
+    "name": "Heizung Hauptsteuerung Pool Nachspeisung Max Füllzeit",
+    "original_name": "Pool Nachspeisung Max Füllzeit"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_tagesdosis",
+    "name": null,
+    "original_name": "Pool Flockung Tagesdosis"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_startzeit",
+    "name": null,
+    "original_name": "Pool Flockung Startzeit"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_je_l_frischwasser",
+    "name": null,
+    "original_name": "Pool Flockung je L Frischwasser"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_pumpe_leistung",
+    "name": null,
+    "original_name": "Pool Flockung Pumpe Leistung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_nachspeisung_grund",
+    "name": null,
+    "original_name": "Pool Nachspeisung Grund"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_nachspeisung_fuellzeit",
+    "name": "Heizung Hauptsteuerung Pool Nachspeisung Füllzeit",
+    "original_name": "Pool Nachspeisung Füllzeit"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_nachspeisung_letzte_liter",
+    "name": null,
+    "original_name": "Pool Nachspeisung letzte Liter"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_restzeit",
+    "name": null,
+    "original_name": "Pool Flockung Restzeit"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_nachspeisung_ventil",
+    "name": null,
+    "original_name": "Pool Nachspeisung Ventil"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_flockung_pumpe",
+    "name": null,
+    "original_name": "Pool Flockung Pumpe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_prodino_pool_online",
+    "name": null,
+    "original_name": "Prodino Pool online"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pool_nachfuellventil",
+    "name": null,
+    "original_name": "Ausgang Pool Nachfuellventil"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pool_nachfuellventil",
+    "name": null,
+    "original_name": "Hand aktiv Pool Nachfuellventil"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pool_nachfuellventil",
+    "name": null,
+    "original_name": "Handwert Pool Nachfuellventil"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pool_nachfuellventil",
+    "name": null,
+    "original_name": "Auto Pool Nachfuellventil"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_pool_flockung_dosierpumpe",
+    "name": null,
+    "original_name": "Ausgang Pool Flockung Dosierpumpe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_pool_flockung_dosierpumpe",
+    "name": null,
+    "original_name": "Hand aktiv Pool Flockung Dosierpumpe"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_pool_flockung_dosierpumpe",
+    "name": null,
+    "original_name": "Handwert Pool Flockung Dosierpumpe"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_pool_flockung_dosierpumpe",
+    "name": null,
+    "original_name": "Auto Pool Flockung Dosierpumpe"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_je_l_frischwasser_2",
+    "name": "Heizung Hauptsteuerung Pool Flockung je L Nachfüllwasser (Brunnen)",
+    "original_name": "Pool Flockung je L Nachfüllwasser (Brunnen)"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brunnen_wasserzaehler",
+    "name": "Heizung Hauptsteuerung Brunnen Wasserzähler",
+    "original_name": "Brunnen Wasserzähler"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_schwimmer_zu_leer",
+    "name": null,
+    "original_name": "Pool Schwimmer zu leer"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_schwimmer_zu_leer_2",
+    "name": null,
+    "original_name": "Pool Schwimmer zu leer"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_nachspeisung_ventil_ist",
+    "name": null,
+    "original_name": "Pool Nachspeisung Ventil Ist"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_flockung_pumpe_ist",
+    "name": null,
+    "original_name": "Pool Flockung Pumpe Ist"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_prodino_pool_relais_abweichung",
+    "name": null,
+    "original_name": "Prodino Pool Relais Abweichung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe",
+    "name": null,
+    "original_name": "Pool Flockung letzte Zugabe"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_ml",
+    "name": null,
+    "original_name": "Pool Flockung letzte Zugabe ml"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_laufzeit",
+    "name": null,
+    "original_name": "Pool Flockung letzte Zugabe Laufzeit"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_grund",
+    "name": null,
+    "original_name": "Pool Flockung letzte Zugabe Grund"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_tor_status",
+    "name": null,
+    "original_name": "Tor Status"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_nachspeisung_endzeit",
+    "name": null,
+    "original_name": "Pool Nachspeisung Endzeit"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_schwimmer_voll_verzoegerung",
+    "name": "Heizung Hauptsteuerung Pool Schwimmer Voll Verzögerung",
+    "original_name": "Pool Schwimmer Voll Verzögerung"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_wasserzaehler_nachlauf",
+    "name": "Heizung Hauptsteuerung Pool Wasserzähler Nachlauf",
+    "original_name": "Pool Wasserzähler Nachlauf"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelverbrauch_liter",
+    "name": "Heizung Hauptsteuerung Ölverbrauch Liter",
+    "original_name": "Ölverbrauch Liter"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelverbrauch_energie",
+    "name": "Heizung Hauptsteuerung Ölverbrauch Energie",
+    "original_name": "Ölverbrauch Energie"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelbrenner_laufzeit",
+    "name": "Heizung Hauptsteuerung Ölbrenner Laufzeit",
+    "original_name": "Ölbrenner Laufzeit"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelverbrauch_kosten",
+    "name": "Heizung Hauptsteuerung Ölverbrauch Kosten",
+    "original_name": "Ölverbrauch Kosten"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelpreis_diesel_wez",
+    "name": "Heizung Hauptsteuerung Ölpreis Diesel WEZ",
+    "original_name": "Ölpreis Diesel WEZ"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelpreis_diesel_aktualisiert",
+    "name": "Heizung Hauptsteuerung Ölpreis Diesel Aktualisiert",
+    "original_name": "Ölpreis Diesel Aktualisiert"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelpreis_diesel_fehler",
+    "name": "Heizung Hauptsteuerung Ölpreis Diesel Fehler",
+    "original_name": "Ölpreis Diesel Fehler"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_oelbrenner_laeuft",
+    "name": "Heizung Hauptsteuerung Ölbrenner läuft",
+    "original_name": "Ölbrenner läuft"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelverbrauch_aktuell",
+    "name": "Heizung Hauptsteuerung Ölverbrauch aktuell Energie-Dashboard",
+    "original_name": "Ölverbrauch aktuell Energie-Dashboard"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelbrenner_leistung",
+    "name": "Heizung Hauptsteuerung Ölbrenner Leistung",
+    "original_name": "Ölbrenner Leistung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelverbrauch_kosten_aktuell",
+    "name": "Heizung Hauptsteuerung Ölverbrauch Kosten aktuell",
+    "original_name": "Ölverbrauch Kosten aktuell"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_oelverbrauch_liter_cost",
+    "name": null,
+    "original_name": "sensor Cost"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brauchwasser_kesselreserve",
+    "name": null,
+    "original_name": "Brauchwasser Kesselreserve"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_heizung_waermebedarf",
+    "name": "Heizung Hauptsteuerung Heizung Wärmebedarf",
+    "original_name": "Heizung Wärmebedarf"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_wp_einzelleistung_aktuell",
+    "name": null,
+    "original_name": "WP Einzelleistung aktuell"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_wp_parallel_schwelle_aktuell",
+    "name": null,
+    "original_name": "WP Parallel Schwelle aktuell"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_anforderung_fbh_eg_leistung",
+    "name": null,
+    "original_name": "Anforderung FBH EG Leistung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_anforderung_klima_og_leistung",
+    "name": null,
+    "original_name": "Anforderung Klima OG Leistung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_anforderung_nebengebaeude_leistung",
+    "name": null,
+    "original_name": "Anforderung Nebengebaeude Leistung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_anforderung_hk_backup_leistung",
+    "name": null,
+    "original_name": "Anforderung HK Backup Leistung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_anforderung_pool_leistung",
+    "name": null,
+    "original_name": "Anforderung Pool Leistung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_anforderung_bwwp_leistung",
+    "name": null,
+    "original_name": "Anforderung BWWP Leistung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest",
+    "name": null,
+    "original_name": "Pool Flockung Kanister Rest Liter"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_prozent",
+    "name": null,
+    "original_name": "Pool Flockung Kanister Rest"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_kanister_verbrauch",
+    "name": null,
+    "original_name": "Pool Flockung Kanister Verbrauch"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_heute",
+    "name": null,
+    "original_name": "Pool Flockung Verbrauch heute"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag",
+    "name": null,
+    "original_name": "Pool Flockung Verbrauch pro Tag"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite",
+    "name": null,
+    "original_name": "Pool Flockung Kanister Reichweite"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_kanister_voraussichtlich_leer",
+    "name": null,
+    "original_name": "Pool Flockung Kanister voraussichtlich leer"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_kanister_letzter_reset",
+    "name": null,
+    "original_name": "Pool Flockung Kanister letzter Reset"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_flockung_kanister_warnung",
+    "name": null,
+    "original_name": "Pool Flockung Kanister Warnung"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_flockung_kanister_kritisch",
+    "name": null,
+    "original_name": "Pool Flockung Kanister kritisch"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_flockung_nachbestellung_noetig",
+    "name": "Heizung Hauptsteuerung Pool Flockung Nachbestellung nötig",
+    "original_name": "Pool Flockung Nachbestellung nötig"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_kanister_groesse",
+    "name": "Heizung Hauptsteuerung Pool Flockung Kanistergröße",
+    "original_name": "Pool Flockung Kanistergröße"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_warnung",
+    "name": null,
+    "original_name": "Pool Flockung Warnung"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_kritisch",
+    "name": null,
+    "original_name": "Pool Flockung Kritisch"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_pool_flockung_kanister_reset",
+    "name": null,
+    "original_name": "Pool Flockung Kanister Reset"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_ml",
+    "name": null,
+    "original_name": "Pool Flockung Kanister Rest ml"
+  },
+  {
+    "entity_id": "select.heizung_hauptsteuerung_brauchwasser_abwesenheit_modus",
+    "name": null,
+    "original_name": "Brauchwasser Abwesenheit Modus"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_brauchwasser_abwesenheit_blockiert",
+    "name": null,
+    "original_name": "Brauchwasser Abwesenheit blockiert"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_haus_anwesenheit_steuerung",
+    "name": null,
+    "original_name": "Haus Anwesenheit Steuerung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_brauchwasser_abwesenheit_grund",
+    "name": null,
+    "original_name": "Brauchwasser Abwesenheit Grund"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_brunnen_fu_abschaltrampe",
+    "name": null,
+    "original_name": "Brunnen FU Abschaltrampe"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_manuelle_zugabe",
+    "name": null,
+    "original_name": "Pool Flockung manuelle Zugabe"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_endschalter_linker_torfluegel_geschlossen",
+    "name": null,
+    "original_name": "Endschalter linker Torfluegel geschlossen"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_endschalter_rechter_torfluegel_geschlossen",
+    "name": null,
+    "original_name": "Endschalter rechter Torfluegel geschlossen"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_rasenbewasserung_auto",
+    "name": null,
+    "original_name": "Rasenbewässerung Auto"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_rasenbewasserung_start",
+    "name": null,
+    "original_name": "Rasenbewässerung Start"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_rasenbewasserung_stop",
+    "name": null,
+    "original_name": "Rasenbewässerung Stop"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_rasenbewasserung_laufzeit",
+    "name": null,
+    "original_name": "Rasenbewässerung Laufzeit"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_rasenbewasserung_aktiv",
+    "name": null,
+    "original_name": "Rasenbewässerung aktiv"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_rasenbewasserung_relais_storung",
+    "name": null,
+    "original_name": "Rasenbewässerung Relais Störung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_grund",
+    "name": null,
+    "original_name": "Rasenbewässerung Grund"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_geplante_dauer",
+    "name": null,
+    "original_name": "Rasenbewässerung geplante Dauer"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_restzeit",
+    "name": null,
+    "original_name": "Rasenbewässerung Restzeit"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_regen_gestern",
+    "name": null,
+    "original_name": "Rasenbewässerung Regen gestern"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_regen_heute",
+    "name": null,
+    "original_name": "Rasenbewässerung Regen heute"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_temperatur_max_heute",
+    "name": null,
+    "original_name": "Rasenbewässerung Temperatur max heute"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_letzter_start",
+    "name": null,
+    "original_name": "Rasenbewässerung letzter Start"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_letzte_dauer",
+    "name": null,
+    "original_name": "Rasenbewässerung letzte Dauer"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_relais_fehler",
+    "name": null,
+    "original_name": "Rasenbewässerung Relais Fehler"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_ausgang_rasenbewaesserung_ventil_relais_1",
+    "name": null,
+    "original_name": "Ausgang Rasenbewaesserung Ventil Relais 1"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_hand_aktiv_rasenbewaesserung_ventil_relais_1",
+    "name": null,
+    "original_name": "Hand aktiv Rasenbewaesserung Ventil Relais 1"
+  },
+  {
+    "entity_id": "switch.heizung_hauptsteuerung_handwert_rasenbewaesserung_ventil_relais_1",
+    "name": null,
+    "original_name": "Handwert Rasenbewaesserung Ventil Relais 1"
+  },
+  {
+    "entity_id": "button.heizung_hauptsteuerung_auto_rasenbewaesserung_ventil_relais_1",
+    "name": null,
+    "original_name": "Auto Rasenbewaesserung Ventil Relais 1"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_regen_vorhersage_heute",
+    "name": null,
+    "original_name": "Rasenbewässerung Regen Vorhersage heute"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_regen_wahrscheinlichkeit_heute",
+    "name": null,
+    "original_name": "Rasenbewässerung Regen Wahrscheinlichkeit heute"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_wetter_update",
+    "name": null,
+    "original_name": "Rasenbewässerung Wetter Update"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_rasenbewasserung_wetter_alter",
+    "name": null,
+    "original_name": "Rasenbewässerung Wetter Alter"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_flockung_nachdosierung_ab",
+    "name": null,
+    "original_name": "Pool Flockung Nachdosierung ab"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_brunnenpumpe_storung",
+    "name": null,
+    "original_name": "Brunnenpumpe Störung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_nachspeisung_aktuelle_liter",
+    "name": null,
+    "original_name": "Pool Nachspeisung aktuelle Liter"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_zieltemperatur",
+    "name": null,
+    "original_name": "Pool Zieltemperatur"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_heizung_hysterese",
+    "name": null,
+    "original_name": "Pool Heizung Hysterese"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_heizung_vl_minimum",
+    "name": null,
+    "original_name": "Pool Heizung VL Minimum"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_heizung_vl_maximum",
+    "name": null,
+    "original_name": "Pool Heizung VL Maximum"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_heizung_vl_basisdelta",
+    "name": null,
+    "original_name": "Pool Heizung VL Basisdelta"
+  },
+  {
+    "entity_id": "number.heizung_hauptsteuerung_pool_heizung_vl_verstaerkung",
+    "name": null,
+    "original_name": "Pool Heizung VL Verstaerkung"
+  },
+  {
+    "entity_id": "binary_sensor.heizung_hauptsteuerung_pool_heizung_aktiv",
+    "name": null,
+    "original_name": "Pool Heizung aktiv"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_heizung_regelabweichung",
+    "name": null,
+    "original_name": "Pool Heizung Regelabweichung"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_heizung_regelgrund",
+    "name": null,
+    "original_name": "Pool Heizung Regelgrund"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_heizung_isttemperatur",
+    "name": null,
+    "original_name": "Pool Heizung Isttemperatur"
+  },
+  {
+    "entity_id": "sensor.heizung_hauptsteuerung_pool_heizung_vl_soll",
+    "name": null,
+    "original_name": "Pool Heizung VL Soll"
+  }
+]

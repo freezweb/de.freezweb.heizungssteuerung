@@ -1,0 +1,27 @@
+id: heizung_aussentemperatur_wlan_an_revpi
+alias: Heizung Aussentemperatur WLAN an RevPi
+description: WLAN-Aussenmessung mit HA-Meldezeitpunkt und Sendezeit; Rueckmeldung ausschliesslich vom RevPi.
+triggers:
+  - trigger: state
+    entity_id: sensor.terasse_aussentemperaturwlan_temperatur
+  - trigger: time_pattern
+    minutes: '*'
+  - trigger: homeassistant
+    event: start
+conditions: []
+actions:
+  - action: mqtt.publish
+    data:
+      topic: heizung/ha/aussentemperatur/state
+      qos: 1
+      retain: true
+      payload: >-
+        {% set s = states.sensor.terasse_aussentemperaturwlan_temperatur %}
+        {% set observed = as_timestamp(s.last_reported, 0) if s is not none else 0 %}
+        {% set sent = as_timestamp(now()) %}
+        {% if s is not none and is_number(s.state) and -40 <= s.state | float <= 60 and 0 <= sent-observed <= 21600 %}
+        {{ {'temperature_c': s.state | float, 'observed_at': observed, 'sent_at': sent} | to_json }}
+        {% else %}
+        {{ {'available': false} | to_json }}
+        {% endif %}
+mode: single

@@ -1,0 +1,58 @@
+esphome:
+  name: esphome-web-pool
+  friendly_name: Pool
+  min_version: 2025.11.0
+  name_add_mac_suffix: false
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+mqtt:
+  broker: !secret mqtt_broker
+  port: 1883
+  username: !secret mqtt_username
+  password: !secret mqtt_password
+  client_id: pool-temperature
+  topic_prefix: pool-temperature
+  discovery: false
+  birth_message:
+    topic: heizung/pool/temperatur/availability
+    payload: online
+    retain: true
+  will_message:
+    topic: heizung/pool/temperatur/availability
+    payload: offline
+    retain: true
+
+one_wire:
+  - platform: gpio
+    pin: GPIO016
+
+sensor:
+  - platform: dallas_temp
+    name: "Pool Temperatur"
+    update_interval: 5s
+    accuracy_decimals: 2
+    icon: "mdi:pool-thermometer"
+    state_topic: heizung/pool/temperatur/state
+    retain: true
+    qos: 1
+    expire_after: 120s
+
+esp32_ble_tracker:
+
+bluetooth_proxy:
+  active: true

@@ -1,0 +1,395 @@
+{
+  "id": "hoftor_auto_reference_selftest_v1",
+  "alias": "Hoftor - automatische Referenzpflege bei unklarer Kamera",
+  "description": "Pflegt Referenzen nur nach verifizierten Kamerabildern. Nach jeder aktiven Torfahrt wird erst per KI und lokaler Auswertung geprüft und erst danach die virtuelle Torposition bestätigt.",
+  "initial_state": true,
+  "triggers": [
+    {
+      "trigger": "time_pattern",
+      "minutes": "/5",
+      "id": "periodisch"
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "template",
+      "value_template": "{{ now().minute in [0, 30] }}"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ this.attributes.last_triggered is none or\n   (now() - as_datetime(this.attributes.last_triggered)).total_seconds() > 21600 }}"
+    },
+    {
+      "condition": "state",
+      "entity_id": "binary_sensor.g3_bullet_bewegung_4",
+      "state": "off",
+      "for": "00:00:30"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ states('sensor.heizung_hauptsteuerung_tor_status') in ['Tor Geschlossen', 'Tor Offen'] }}"
+    },
+    {
+      "condition": "template",
+      "value_template": "{{ states('sensor.hoftor_kameraauswertung_hoftor_kamera_auswertungsgrund') in\n   ['keine_stabile_endlage', 'keine_eindeutige_endlage', 'widerspruechliche_endlage'] }}"
+    }
+  ],
+  "actions": [
+    {
+      "variables": {
+        "start_status": "{{ states('sensor.heizung_hauptsteuerung_tor_status') }}",
+        "start_position": "{{ 'geschlossen' if states('sensor.heizung_hauptsteuerung_tor_status') == 'Tor Geschlossen' else 'offen' }}",
+        "opposite_position": "{{ 'offen' if states('sensor.heizung_hauptsteuerung_tor_status') == 'Tor Geschlossen' else 'geschlossen' }}",
+        "drive_opposite_command": "{{ 'oeffnen_ganz' if states('sensor.heizung_hauptsteuerung_tor_status') == 'Tor Geschlossen' else 'schliessen' }}",
+        "return_command": "{{ 'schliessen' if states('sensor.heizung_hauptsteuerung_tor_status') == 'Tor Geschlossen' else 'oeffnen_ganz' }}",
+        "ref_label": "{{ 'auto_nacht' if is_state('binary_sensor.g3_bullet_ist_dunkel_4', 'on') else 'auto_tag' }}",
+        "old_reason": "{{ states('sensor.hoftor_kameraauswertung_hoftor_kamera_auswertungsgrund') }}"
+      }
+    },
+    {
+      "action": "persistent_notification.create",
+      "data": {
+        "title": "Hoftor-Referenzpflege gestartet",
+        "message": "Kameraauswertung war {{ old_reason }} bei {{ start_status }}. Es wird nur gefahren, wenn die Startlage zuerst sicher erkannt wird."
+      }
+    },
+    {
+      "response_variable": "current_ai_check",
+      "action": "hoftor_vision.classify_ai",
+      "data": {
+        "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+      }
+    },
+    {
+      "response_variable": "current_local_check",
+      "action": "hoftor_vision.classify",
+      "data": {
+        "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+      }
+    },
+    {
+      "variables": {
+        "current_ai_position": "{{ current_ai_check.position | default('unklar') | lower }}",
+        "current_ai_confidence": "{{ current_ai_check.confidence | default(0) | float(0) }}",
+        "current_local_position": "{{ current_local_check.position | default('unklar') | lower }}"
+      }
+    },
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ current_ai_position == start_position\n   and (current_ai_confidence | float(0)) >= 0.93\n   and current_local_position != opposite_position }}"
+            }
+          ],
+          "sequence": []
+        }
+      ],
+      "default": [
+        {
+          "action": "telegram_bot.send_message",
+          "data": {
+            "chat_id": [
+              "-4649956506"
+            ],
+            "parse_mode": "plain_text",
+            "message": "Hoftor: Referenzpflege abgebrochen. Startlage {{ start_position }} wurde nicht sicher bestaetigt. KI: {{ current_ai_position }} / {{ current_ai_confidence }} / {{ current_ai_check.reason | default('unbekannt') }}. Lokal: {{ current_local_position }} / {{ current_local_check.reason | default('unbekannt') }}. Es wird nicht gefahren."
+          }
+        },
+        {
+          "stop": "Hoftor-Referenzpflege abgebrochen, Startlage nicht sicher bestaetigt."
+        }
+      ]
+    },
+    {
+      "action": "hoftor_vision.capture_reference",
+      "data": {
+        "entity_id": "camera.g3_bullet_high_resolution_channel_4",
+        "position": "{{ start_position }}",
+        "label": "{{ ref_label }}"
+      }
+    },
+    {
+      "delay": "00:00:03"
+    },
+    {
+      "response_variable": "current_recheck_ai",
+      "action": "hoftor_vision.classify_ai",
+      "data": {
+        "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+      }
+    },
+    {
+      "response_variable": "current_recheck_local",
+      "action": "hoftor_vision.classify",
+      "data": {
+        "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+      }
+    },
+    {
+      "variables": {
+        "current_recheck_ai_position": "{{ current_recheck_ai.position | default('unklar') | lower }}",
+        "current_recheck_ai_confidence": "{{ current_recheck_ai.confidence | default(0) | float(0) }}",
+        "current_recheck_local_position": "{{ current_recheck_local.position | default('unklar') | lower }}"
+      }
+    },
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ current_recheck_ai_position == start_position\n   and (current_recheck_ai_confidence | float(0)) >= 0.93\n   and current_recheck_local_position == start_position }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "mqtt.publish",
+              "data": {
+                "topic": "heizung/tor/position_bestaetigt/cmd",
+                "qos": 1,
+                "retain": false,
+                "payload": "{{ start_position }}"
+              }
+            }
+          ]
+        }
+      ],
+      "default": [
+        {
+          "action": "telegram_bot.send_message",
+          "data": {
+            "chat_id": [
+              "-4649956506"
+            ],
+            "parse_mode": "plain_text",
+            "message": "Hoftor: Startreferenz {{ ref_label }} fuer {{ start_position }} wurde gespeichert, aber danach nicht sauber verifiziert. Keine Gegenfahrt. KI: {{ current_recheck_ai_position }} / {{ current_recheck_ai_confidence }}. Lokal: {{ current_recheck_local_position }} / {{ current_recheck_local.reason | default('unbekannt') }}."
+          }
+        },
+        {
+          "stop": "Hoftor-Referenzpflege abgebrochen, Startreferenz nicht verifiziert."
+        }
+      ]
+    },
+    {
+      "action": "mqtt.publish",
+      "data": {
+        "topic": "heizung/tor/freigabe/cmd",
+        "qos": 1,
+        "retain": false,
+        "payload": "{\"command\":\"{{ drive_opposite_command }}\",\"source\":\"hoftor_auto_reference_drive_opposite_safe\"}"
+      }
+    },
+    {
+      "delay": "00:01:20"
+    },
+    {
+      "wait_template": "{{ is_state('binary_sensor.g3_bullet_bewegung_4', 'off') }}",
+      "timeout": "00:01:00",
+      "continue_on_timeout": true
+    },
+    {
+      "response_variable": "opposite_ai_check",
+      "action": "hoftor_vision.classify_ai",
+      "data": {
+        "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+      }
+    },
+    {
+      "response_variable": "opposite_local_check",
+      "action": "hoftor_vision.classify",
+      "data": {
+        "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+      }
+    },
+    {
+      "variables": {
+        "opposite_ai_position": "{{ opposite_ai_check.position | default('unklar') | lower }}",
+        "opposite_ai_confidence": "{{ opposite_ai_check.confidence | default(0) | float(0) }}",
+        "opposite_local_position": "{{ opposite_local_check.position | default('unklar') | lower }}"
+      }
+    },
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ opposite_ai_position == opposite_position\n   and (opposite_ai_confidence | float(0)) >= 0.93\n   and opposite_local_position != start_position }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "hoftor_vision.capture_reference",
+              "data": {
+                "entity_id": "camera.g3_bullet_high_resolution_channel_4",
+                "position": "{{ opposite_position }}",
+                "label": "{{ ref_label }}"
+              }
+            },
+            {
+              "delay": "00:00:03"
+            },
+            {
+              "response_variable": "opposite_recheck_ai",
+              "action": "hoftor_vision.classify_ai",
+              "data": {
+                "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+              }
+            },
+            {
+              "response_variable": "opposite_recheck_local",
+              "action": "hoftor_vision.classify",
+              "data": {
+                "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+              }
+            },
+            {
+              "variables": {
+                "opposite_recheck_ai_position": "{{ opposite_recheck_ai.position | default('unklar') | lower }}",
+                "opposite_recheck_ai_confidence": "{{ opposite_recheck_ai.confidence | default(0) | float(0) }}",
+                "opposite_recheck_local_position": "{{ opposite_recheck_local.position | default('unklar') | lower }}"
+              }
+            },
+            {
+              "choose": [
+                {
+                  "conditions": [
+                    {
+                      "condition": "template",
+                      "value_template": "{{ opposite_recheck_ai_position == opposite_position\n   and (opposite_recheck_ai_confidence | float(0)) >= 0.93\n   and opposite_recheck_local_position == opposite_position }}"
+                    }
+                  ],
+                  "sequence": [
+                    {
+                      "action": "mqtt.publish",
+                      "data": {
+                        "topic": "heizung/tor/position_bestaetigt/cmd",
+                        "qos": 1,
+                        "retain": false,
+                        "payload": "{{ opposite_position }}"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "default": [
+                {
+                  "action": "telegram_bot.send_message",
+                  "data": {
+                    "chat_id": [
+                      "-4649956506"
+                    ],
+                    "parse_mode": "plain_text",
+                    "message": "Hoftor: Gegenreferenz {{ ref_label }} fuer {{ opposite_position }} wurde gespeichert, aber danach nicht sauber verifiziert. Rueckfahrt wird trotzdem versucht, es wird aber kein unbestaetigter Zustand gesetzt. KI: {{ opposite_recheck_ai_position }} / {{ opposite_recheck_ai_confidence }}. Lokal: {{ opposite_recheck_local_position }} / {{ opposite_recheck_local.reason | default('unbekannt') }}."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "default": [
+        {
+          "action": "telegram_bot.send_message",
+          "data": {
+            "chat_id": [
+              "-4649956506"
+            ],
+            "parse_mode": "plain_text",
+            "message": "Hoftor: Gegenendlage wurde nicht als {{ opposite_position }} bestaetigt, daher wird keine neue Gegen-Referenz gespeichert. Rueckfahrt zur Startendlage wird ausgefuehrt. KI: {{ opposite_ai_position }} / {{ opposite_ai_confidence }} / {{ opposite_ai_check.reason | default('unbekannt') }}. Lokal: {{ opposite_local_position }} / {{ opposite_local_check.reason | default('unbekannt') }}."
+          }
+        }
+      ]
+    },
+    {
+      "action": "mqtt.publish",
+      "data": {
+        "topic": "heizung/tor/freigabe/cmd",
+        "qos": 1,
+        "retain": false,
+        "payload": "{\"command\":\"{{ return_command }}\",\"source\":\"hoftor_auto_reference_return_safe\"}"
+      }
+    },
+    {
+      "delay": "00:01:20"
+    },
+    {
+      "wait_template": "{{ is_state('binary_sensor.g3_bullet_bewegung_4', 'off') }}",
+      "timeout": "00:01:00",
+      "continue_on_timeout": true
+    },
+    {
+      "response_variable": "final_ai_check",
+      "action": "hoftor_vision.classify_ai",
+      "data": {
+        "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+      }
+    },
+    {
+      "response_variable": "final_local_check",
+      "action": "hoftor_vision.classify",
+      "data": {
+        "entity_id": "camera.g3_bullet_high_resolution_channel_4"
+      }
+    },
+    {
+      "variables": {
+        "final_ai_position": "{{ final_ai_check.position | default('unklar') | lower }}",
+        "final_ai_confidence": "{{ final_ai_check.confidence | default(0) | float(0) }}",
+        "final_local_position": "{{ final_local_check.position | default('unklar') | lower }}"
+      }
+    },
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "template",
+              "value_template": "{{ final_ai_position == start_position\n   and (final_ai_confidence | float(0)) >= 0.93\n   and final_local_position != opposite_position }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "mqtt.publish",
+              "data": {
+                "topic": "heizung/tor/position_bestaetigt/cmd",
+                "qos": 1,
+                "retain": false,
+                "payload": "{{ start_position }}"
+              }
+            },
+            {
+              "action": "persistent_notification.create",
+              "data": {
+                "title": "Hoftor-Referenzpflege abgeschlossen",
+                "message": "Referenzpflege {{ ref_label }} beendet. Das Tor wurde nach Bildpruefung wieder als {{ start_position }} bestaetigt."
+              }
+            }
+          ]
+        }
+      ],
+      "default": [
+        {
+          "action": "telegram_bot.send_message",
+          "data": {
+            "chat_id": [
+              "-4649956506"
+            ],
+            "parse_mode": "plain_text",
+            "message": "Hoftor: WARNUNG. Rueckfahrt zur Startendlage {{ start_position }} wurde nicht sicher bestaetigt. Es wurde kein Torstatus gesetzt und die automatische Referenzpflege wird abgeschaltet. KI: {{ final_ai_position }} / {{ final_ai_confidence }} / {{ final_ai_check.reason | default('unbekannt') }}. Lokal: {{ final_local_position }} / {{ final_local_check.reason | default('unbekannt') }}."
+          }
+        },
+        {
+          "action": "automation.turn_off",
+          "target": {
+            "entity_id": "automation.hoftor_automatische_referenzpflege_bei_unklarer_kamera"
+          }
+        }
+      ]
+    }
+  ],
+  "mode": "single",
+  "max_exceeded": "silent"
+}

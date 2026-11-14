@@ -80,13 +80,40 @@ def compute_brunnen_pressure(
             flow_l_min is not None
             and no_flow_s is not None
             and flow_l_min <= float(regler.brunnen_flow_min_l_min)
+            and _low_pressure_no_flow_stop_armed(app_config, pressure, previous_speed_pct, regler)
+            and no_flow_s
+            >= float(
+                app_config.setting(
+                    "brunnen.low_pressure_no_flow_timeout_s",
+                    app_config.setting("brunnen.start_no_flow_timeout_s", regler.brunnen_flow_timeout_s),
+                )
+            )
+        ):
+            return _soft_stop_state(
+                pressure,
+                previous_speed_pct,
+                cycle_s,
+                regler,
+                min_bar,
+                max_bar,
+                setpoint_bar,
+                "kein_druck_kein_durchfluss_stop",
+                flow_l_min,
+                no_flow_s,
+                flow_remaining_s,
+            )
+        if (
+            flow_l_min is not None
+            and no_flow_s is not None
+            and flow_l_min <= float(regler.brunnen_flow_min_l_min)
             and _flow_stop_armed(pressure, setpoint_bar, regler.brunnen_flow_stop_tolerance_bar)
             and no_flow_s >= float(regler.brunnen_flow_timeout_s)
         ):
-            return BrunnenPressureState(
-                False,
+            return _soft_stop_state(
                 pressure,
-                0.0,
+                previous_speed_pct,
+                cycle_s,
+                regler,
                 min_bar,
                 max_bar,
                 setpoint_bar,
@@ -96,10 +123,11 @@ def compute_brunnen_pressure(
                 flow_remaining_s,
             )
         if pressure >= max_bar:
-            return BrunnenPressureState(
-                False,
+            return _soft_stop_state(
                 pressure,
-                0.0,
+                previous_speed_pct,
+                cycle_s,
+                regler,
                 min_bar,
                 max_bar,
                 setpoint_bar,
@@ -167,8 +195,81 @@ def brunnen_flow_timer_armed(app_config: AppConfig, snapshot: HardwareSnapshot, 
     return _flow_stop_armed(pressure, setpoint_bar, regler.brunnen_flow_stop_tolerance_bar)
 
 
+def brunnen_low_pressure_no_flow_timer_armed(
+    app_config: AppConfig,
+    snapshot: HardwareSnapshot,
+    regler: ReglerParameter,
+    speed_pct: float,
+) -> bool:
+    pressure = _pressure_by_component(app_config, snapshot, "brunnen_druck")
+    if pressure is None:
+        return False
+    return _low_pressure_no_flow_stop_armed(app_config, pressure, speed_pct, regler)
+
+
+def _soft_stop_state(
+    pressure: float,
+    previous_speed_pct: float,
+    cycle_s: float,
+    regler: ReglerParameter,
+    min_bar: float,
+    max_bar: float,
+    setpoint_bar: float,
+    reason: str,
+    flow_l_min: float | None,
+    no_flow_s: float | None,
+    flow_remaining_s: float | None,
+) -> BrunnenPressureState:
+    stop_ramp_pct_s = max(0.0, float(regler.brunnen_fu_stop_ramp_down_pct_s))
+    next_speed = max(0.0, float(previous_speed_pct) - stop_ramp_pct_s * max(0.0, cycle_s))
+    if next_speed > 0.0:
+        return BrunnenPressureState(
+            True,
+            pressure,
+            next_speed,
+            min_bar,
+            max_bar,
+            setpoint_bar,
+            f"{reason}_rampe_runter",
+            flow_l_min,
+            no_flow_s,
+            flow_remaining_s,
+        )
+    return BrunnenPressureState(
+        False, pressure, 0.0, min_bar, max_bar, setpoint_bar, reason, flow_l_min, no_flow_s, flow_remaining_s
+    )
+
+
 def _flow_stop_armed(pressure: float, setpoint_bar: float, tolerance_bar: float) -> bool:
     return pressure >= setpoint_bar - max(0.0, float(tolerance_bar))
+
+
+def _low_pressure_no_flow_stop_armed(
+    app_config: AppConfig,
+    pressure: float,
+    previous_speed_pct: float,
+    regler: ReglerParameter,
+) -> bool:
+    if not bool(
+        app_config.setting(
+            "brunnen.low_pressure_no_flow_stop_enabled",
+            app_config.setting("brunnen.start_no_flow_stop_enabled", True),
+        )
+    ):
+        return False
+    min_speed_pct = float(
+        app_config.setting(
+            "brunnen.low_pressure_no_flow_min_speed_pct",
+            app_config.setting("brunnen.start_no_flow_min_speed_pct", 80.0),
+        )
+    )
+    max_pressure_bar = float(
+        app_config.setting(
+            "brunnen.low_pressure_no_flow_max_pressure_bar",
+            app_config.setting("brunnen.start_no_flow_max_pressure_bar", regler.brunnen_min_druck_bar),
+        )
+    )
+    return float(previous_speed_pct) >= min_speed_pct and float(pressure) <= max_pressure_bar
 
 
 def _pressure_by_component(app_config: AppConfig, snapshot: HardwareSnapshot, component: str) -> float | None:

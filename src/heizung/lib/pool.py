@@ -57,9 +57,13 @@ class PoolRuntimeState:
     filling_since_ts: float | None = None
     full_since_ts: float | None = None
     fill_start_meter_l: float | None = None
+    dosed_fill_liters: float = 0.0
+    integrated_fill_liters: float = 0.0
+    last_flow_integrated_ts: float | None = None
     pending_meter_since_ts: float | None = None
     pending_meter_start_l: float | None = None
     pending_meter_fill_seconds: float = 0.0
+    filling_external: bool = False
     dosing_until_ts: float | None = None
     last_fill_attempt_day: str = ""
     max_fill_blocked_day: str = ""
@@ -88,9 +92,13 @@ class PoolRuntimeState:
             filling_since_ts=_optional_float(raw.get("filling_since_ts")),
             full_since_ts=_optional_float(raw.get("full_since_ts")),
             fill_start_meter_l=_optional_float(raw.get("fill_start_meter_l")),
+            dosed_fill_liters=float(raw.get("dosed_fill_liters", 0.0) or 0.0),
+            integrated_fill_liters=float(raw.get("integrated_fill_liters", 0.0) or 0.0),
+            last_flow_integrated_ts=_optional_float(raw.get("last_flow_integrated_ts")),
             pending_meter_since_ts=_optional_float(raw.get("pending_meter_since_ts")),
             pending_meter_start_l=_optional_float(raw.get("pending_meter_start_l")),
             pending_meter_fill_seconds=float(raw.get("pending_meter_fill_seconds", 0.0) or 0.0),
+            filling_external=bool(raw.get("filling_external", False)),
             dosing_until_ts=_optional_float(raw.get("dosing_until_ts")),
             last_fill_attempt_day=str(raw.get("last_fill_attempt_day", "")),
             max_fill_blocked_day=str(raw.get("max_fill_blocked_day", "")),
@@ -114,9 +122,13 @@ class PoolRuntimeState:
             "filling_since_ts": self.filling_since_ts,
             "full_since_ts": self.full_since_ts,
             "fill_start_meter_l": self.fill_start_meter_l,
+            "dosed_fill_liters": round(self.dosed_fill_liters, 2),
+            "integrated_fill_liters": round(self.integrated_fill_liters, 2),
+            "last_flow_integrated_ts": self.last_flow_integrated_ts,
             "pending_meter_since_ts": self.pending_meter_since_ts,
             "pending_meter_start_l": self.pending_meter_start_l,
             "pending_meter_fill_seconds": round(self.pending_meter_fill_seconds, 1),
+            "filling_external": self.filling_external,
             "dosing_until_ts": self.dosing_until_ts,
             "last_fill_attempt_day": self.last_fill_attempt_day,
             "max_fill_blocked_day": self.max_fill_blocked_day,
@@ -146,6 +158,7 @@ class PoolControlState:
     filling: bool
     reason: str
     fill_elapsed_s: float
+    current_fill_liters: float
     dosing_remaining_s: float
     last_fill_liters: float
     last_dose_ts: float | None
@@ -176,6 +189,7 @@ class PoolControlState:
             "filling": self.filling,
             "reason": self.reason,
             "fill_elapsed_s": round(self.fill_elapsed_s, 1),
+            "current_fill_liters": round(self.current_fill_liters, 2),
             "dosing_remaining_s": round(self.dosing_remaining_s, 1),
             "last_fill_liters": round(self.last_fill_liters, 2),
             "last_dose_ts": self.last_dose_ts,
@@ -205,33 +219,34 @@ class PoolController:
         self.store = store
         self.runtime = PoolRuntimeState.from_store(store)
         self.state = PoolControlState(
-            False,
-            None,
-            None,
-            False,
-            False,
-            False,
-            False,
-            "init",
-            0.0,
-            0.0,
-            0.0,
-            None,
-            0.0,
-            0.0,
-            "",
-            5000.0,
-            5000.0,
-            0.0,
-            100.0,
-            False,
-            False,
-            False,
-            None,
-            0.0,
-            0.0,
-            None,
-            None,
+            enabled=False,
+            float_empty=None,
+            float_full=None,
+            valve_open=False,
+            dosing_pump_on=False,
+            pending=False,
+            filling=False,
+            reason="init",
+            fill_elapsed_s=0.0,
+            current_fill_liters=0.0,
+            dosing_remaining_s=0.0,
+            last_fill_liters=0.0,
+            last_dose_ts=None,
+            last_dose_ml=0.0,
+            last_dose_seconds=0.0,
+            last_dose_reason="",
+            canister_capacity_ml=5000.0,
+            canister_remaining_ml=5000.0,
+            canister_used_ml=0.0,
+            canister_remaining_pct=100.0,
+            canister_low=False,
+            canister_critical=False,
+            canister_reorder_needed=False,
+            canister_last_reset_ts=None,
+            flockung_usage_today_ml=0.0,
+            flockung_avg_daily_ml=0.0,
+            flockung_days_remaining=None,
+            flockung_expected_empty_ts=None,
         )
 
     def compute(
@@ -253,12 +268,24 @@ class PoolController:
         canister_capacity_ml: float = 5000.0,
         canister_warn_ml: float = 750.0,
         canister_critical_ml: float = 250.0,
+        fresh_dose_min_l: float = 50.0,
         water_meter_total_l: float | None = None,
+        water_flow_l_min: float | None = None,
+        valve_actual_open: bool | None = None,
     ) -> PoolControlState:
         self._update_canister_limits(canister_capacity_ml)
         if not self.config.enabled:
             self._reset_fill()
-            self.state = self._state(False, float_empty, False, "deaktiviert", now_ts, canister_warn_ml=canister_warn_ml, canister_critical_ml=canister_critical_ml)
+            self.state = self._state(
+                False,
+                float_empty,
+                False,
+                "deaktiviert",
+                now_ts,
+                canister_warn_ml=canister_warn_ml,
+                canister_critical_ml=canister_critical_ml,
+                water_meter_total_l=water_meter_total_l,
+            )
             self._save()
             return self.state
 
@@ -269,6 +296,7 @@ class PoolController:
         meter_settle_s = max(0.0, float(meter_settle_s))
         max_fill_s = max(1.0, float(max_fill_s))
         pump_ml_min = max(0.1, float(pump_ml_min))
+        actual_fill_active = bool(valve_actual_open)
 
         waiting_for_meter = self._complete_pending_meter_dose(
             now_ts,
@@ -279,11 +307,29 @@ class PoolController:
         )
         reason = "warte_wasserzaehler" if waiting_for_meter else "bereit"
         valve_open = False
+        actual_fill_handled = False
         if float_empty is None:
             reason = "schwimmer_unbekannt"
-            self._reset_fill()
+            if not actual_fill_active:
+                self._reset_fill()
         elif not float_empty:
-            if self.runtime.filling_since_ts is not None:
+            if self.runtime.filling_since_ts is not None and self.runtime.filling_external and actual_fill_active:
+                reason = "fuellt_istventil"
+                self.runtime.full_since_ts = None
+                self._continue_fill(
+                    now_ts,
+                    water_flow_l_min,
+                    fresh_ml_per_l,
+                    pump_ml_min,
+                    water_meter_total_l,
+                    fresh_dose_min_l,
+                )
+                actual_fill_handled = True
+            elif self.runtime.filling_since_ts is not None and self.runtime.filling_external:
+                reason = "pool_voll"
+                if self._finish_fill(now_ts, fresh_ml_per_l, pump_ml_min, water_meter_total_l, meter_settle_s):
+                    reason = "warte_wasserzaehler"
+            elif self.runtime.filling_since_ts is not None:
                 if self.runtime.full_since_ts is None:
                     self.runtime.full_since_ts = now_ts
                 if now_ts - self.runtime.full_since_ts >= close_delay_s:
@@ -298,9 +344,25 @@ class PoolController:
                 self._reset_fill()
         else:
             self.runtime.full_since_ts = None
-            filling_already_active = self.runtime.filling_since_ts is not None
+            filling_already_active = self.runtime.filling_since_ts is not None and not self.runtime.filling_external
             allowed_to_start = bool(test_mode) or _hour_in_window(now_dt.hour, start_hour, end_hour)
-            if not allowed_to_start and not filling_already_active:
+            if self.runtime.filling_since_ts is not None and self.runtime.filling_external:
+                if actual_fill_active:
+                    reason = "fuellt_istventil"
+                    self._continue_fill(
+                        now_ts,
+                        water_flow_l_min,
+                        fresh_ml_per_l,
+                        pump_ml_min,
+                        water_meter_total_l,
+                        fresh_dose_min_l,
+                    )
+                    actual_fill_handled = True
+                else:
+                    reason = "pool_voll"
+                    if self._finish_fill(now_ts, fresh_ml_per_l, pump_ml_min, water_meter_total_l, meter_settle_s):
+                        reason = "warte_wasserzaehler"
+            elif not allowed_to_start and not filling_already_active:
                 reason = "wartet_bis_startzeit"
                 self.runtime.pending_since_ts = None
             elif not test_mode and self.runtime.max_fill_blocked_day == today and not filling_already_active:
@@ -314,19 +376,47 @@ class PoolController:
                     if elapsed_pending < fill_delay_s:
                         reason = "verzoegerung"
                     else:
-                        self.runtime.filling_since_ts = now_ts
-                        self.runtime.fill_start_meter_l = _optional_float(water_meter_total_l)
+                        self._start_fill(now_ts, water_meter_total_l, external=False)
                 if self.runtime.filling_since_ts is not None:
                     fill_elapsed_s = now_ts - self.runtime.filling_since_ts
                     if fill_elapsed_s <= max_fill_s:
                         valve_open = True
                         reason = "fuellt"
+                        self._continue_fill(
+                            now_ts,
+                            water_flow_l_min,
+                            fresh_ml_per_l,
+                            pump_ml_min,
+                            water_meter_total_l,
+                            fresh_dose_min_l,
+                        )
                     else:
                         reason = "max_fuellzeit_erreicht"
                         if not test_mode:
                             self.runtime.max_fill_blocked_day = today
                         if self._finish_fill(now_ts, fresh_ml_per_l, pump_ml_min, water_meter_total_l, meter_settle_s):
                             reason = "warte_wasserzaehler"
+
+        if actual_fill_active and not valve_open and self.runtime.filling_since_ts is None:
+            self._start_fill(now_ts, water_meter_total_l, external=True)
+            reason = "fuellt_istventil"
+        if (
+            actual_fill_active
+            and not actual_fill_handled
+            and not valve_open
+            and self.runtime.filling_since_ts is not None
+        ):
+            self.runtime.filling_external = True
+            self.runtime.full_since_ts = None
+            reason = "fuellt_istventil"
+            self._continue_fill(
+                now_ts,
+                water_flow_l_min,
+                fresh_ml_per_l,
+                pump_ml_min,
+                water_meter_total_l,
+                fresh_dose_min_l,
+            )
 
         self._schedule_daily_dose(today, now_dt.hour, daily_dose_hour, daily_dose_ml, pump_ml_min, now_ts)
         dosing_on = bool(self.runtime.dosing_until_ts is not None and now_ts < self.runtime.dosing_until_ts)
@@ -343,6 +433,8 @@ class PoolController:
             dosing_on,
             canister_warn_ml=canister_warn_ml,
             canister_critical_ml=canister_critical_ml,
+            water_meter_total_l=water_meter_total_l,
+            fill_active=valve_open or actual_fill_active,
         )
         self._save()
         return self.state
@@ -365,6 +457,33 @@ class PoolController:
         self._save()
         return self.state
 
+    def add_manual_flockung_dose(
+        self,
+        now_ts: float,
+        dose_ml: float,
+        pump_ml_min: float,
+        *,
+        reason: str = "manuell",
+    ) -> PoolControlState:
+        dose_ml = max(0.0, float(dose_ml))
+        pump_ml_min = max(0.1, float(pump_ml_min))
+        self._add_dose_seconds(
+            dose_ml / pump_ml_min * 60.0,
+            now_ts,
+            dose_ml=dose_ml,
+            reason=reason,
+        )
+        self.state = self._state(
+            self.state.enabled,
+            self.state.float_empty,
+            self.state.valve_open,
+            reason,
+            now_ts,
+            True,
+        )
+        self._save()
+        return self.state
+
     def _finish_fill(
         self,
         now_ts: float,
@@ -381,8 +500,27 @@ class PoolController:
                 and self.runtime.fill_start_meter_l is not None
                 and meter_total_l > self.runtime.fill_start_meter_l
             ):
-                liters = meter_total_l - self.runtime.fill_start_meter_l
-                self._record_fill_and_dose(liters, duration_s, fresh_ml_per_l, pump_ml_min, now_ts)
+                liters = max(
+                    meter_total_l - self.runtime.fill_start_meter_l,
+                    self.runtime.integrated_fill_liters,
+                )
+                self._record_fill_and_dose(
+                    liters,
+                    duration_s,
+                    fresh_ml_per_l,
+                    pump_ml_min,
+                    now_ts,
+                    already_dosed_liters=self.runtime.dosed_fill_liters,
+                )
+            elif self.runtime.integrated_fill_liters > 0.0:
+                self._record_fill_and_dose(
+                    self.runtime.integrated_fill_liters,
+                    duration_s,
+                    fresh_ml_per_l,
+                    pump_ml_min,
+                    now_ts,
+                    already_dosed_liters=self.runtime.dosed_fill_liters,
+                )
             elif self.runtime.fill_start_meter_l is not None and meter_settle_s > 0:
                 self.runtime.pending_meter_since_ts = now_ts
                 self.runtime.pending_meter_start_l = self.runtime.fill_start_meter_l
@@ -435,23 +573,104 @@ class PoolController:
         fresh_ml_per_l: float,
         pump_ml_min: float,
         now_ts: float,
+        *,
+        already_dosed_liters: float = 0.0,
     ) -> None:
         liters = max(0.0, float(liters))
         self.runtime.last_fill_seconds = max(0.0, float(duration_s))
         self.runtime.last_fill_liters = liters
-        dose_ml = liters * max(0.0, fresh_ml_per_l)
+        remaining_liters = max(0.0, liters - max(0.0, float(already_dosed_liters)))
+        dose_ml = remaining_liters * max(0.0, fresh_ml_per_l)
         self._add_dose_seconds(
             dose_ml / max(0.1, pump_ml_min) * 60.0,
             now_ts,
             dose_ml=dose_ml,
-            reason="frischwasser",
+            reason="brunnenwasser",
         )
+
+    def _dose_running_fill_delta(
+        self,
+        now_ts: float,
+        fresh_ml_per_l: float,
+        pump_ml_min: float,
+        water_meter_total_l: float | None,
+        fresh_dose_min_l: float,
+    ) -> None:
+        if fresh_ml_per_l <= 0.0:
+            return
+        current_liters = self._current_fill_liters(water_meter_total_l)
+        delta_liters = current_liters - max(0.0, self.runtime.dosed_fill_liters)
+        if delta_liters < max(1.0, float(fresh_dose_min_l)):
+            return
+        dose_ml = delta_liters * max(0.0, fresh_ml_per_l)
+        self._add_dose_seconds(
+            dose_ml / max(0.1, pump_ml_min) * 60.0,
+            now_ts,
+            dose_ml=dose_ml,
+            reason="brunnenwasser_laufend",
+        )
+        self.runtime.dosed_fill_liters += delta_liters
+
+    def _integrate_running_fill(self, now_ts: float, water_flow_l_min: float | None) -> None:
+        flow_l_min = _optional_float(water_flow_l_min)
+        if flow_l_min is None:
+            self.runtime.last_flow_integrated_ts = now_ts
+            return
+        if self.runtime.last_flow_integrated_ts is None:
+            self.runtime.last_flow_integrated_ts = now_ts
+            return
+        dt_s = max(0.0, now_ts - self.runtime.last_flow_integrated_ts)
+        self.runtime.last_flow_integrated_ts = now_ts
+        if flow_l_min <= 0.0 or dt_s <= 0.0:
+            return
+        self.runtime.integrated_fill_liters += flow_l_min * dt_s / 60.0
+
+    def _start_fill(self, now_ts: float, water_meter_total_l: float | None, *, external: bool) -> None:
+        self.runtime.filling_since_ts = now_ts
+        self.runtime.fill_start_meter_l = _optional_float(water_meter_total_l)
+        self.runtime.dosed_fill_liters = 0.0
+        self.runtime.integrated_fill_liters = 0.0
+        self.runtime.last_flow_integrated_ts = now_ts
+        self.runtime.filling_external = external
+
+    def _continue_fill(
+        self,
+        now_ts: float,
+        water_flow_l_min: float | None,
+        fresh_ml_per_l: float,
+        pump_ml_min: float,
+        water_meter_total_l: float | None,
+        fresh_dose_min_l: float,
+    ) -> None:
+        self._integrate_running_fill(now_ts, water_flow_l_min)
+        self._dose_running_fill_delta(
+            now_ts,
+            fresh_ml_per_l,
+            pump_ml_min,
+            water_meter_total_l,
+            fresh_dose_min_l,
+        )
+
+    def _current_fill_liters(self, water_meter_total_l: float | None) -> float:
+        meter_total_l = _optional_float(water_meter_total_l)
+        meter_delta_l = 0.0
+        if (
+            self.runtime.filling_since_ts is not None
+            and self.runtime.fill_start_meter_l is not None
+            and meter_total_l is not None
+        ):
+            meter_delta_l = max(0.0, meter_total_l - self.runtime.fill_start_meter_l)
+        return max(meter_delta_l, self.runtime.integrated_fill_liters)
 
     def _reset_fill(self) -> None:
         self.runtime.pending_since_ts = None
         self.runtime.filling_since_ts = None
         self.runtime.full_since_ts = None
         self.runtime.fill_start_meter_l = None
+        self.runtime.dosed_fill_liters = 0.0
+        self.runtime.integrated_fill_liters = 0.0
+        self.runtime.last_flow_integrated_ts = None
+        self.runtime.filling_external = False
 
     def _reset_pending_meter(self) -> None:
         self.runtime.pending_meter_since_ts = None
@@ -503,10 +722,13 @@ class PoolController:
         dosing_on: bool | None = None,
         canister_warn_ml: float = 750.0,
         canister_critical_ml: float = 250.0,
+        water_meter_total_l: float | None = None,
+        fill_active: bool | None = None,
     ) -> PoolControlState:
         fill_elapsed_s = 0.0
         if self.runtime.filling_since_ts is not None:
             fill_elapsed_s = max(0.0, now_ts - self.runtime.filling_since_ts)
+        current_fill_liters = self._current_fill_liters(water_meter_total_l)
         dosing_remaining_s = 0.0
         if self.runtime.dosing_until_ts is not None:
             dosing_remaining_s = max(0.0, self.runtime.dosing_until_ts - now_ts)
@@ -529,9 +751,10 @@ class PoolController:
             valve_open=valve_open,
             dosing_pump_on=bool(dosing_on) if dosing_on is not None else dosing_remaining_s > 0,
             pending=self.runtime.pending_since_ts is not None and self.runtime.filling_since_ts is None,
-            filling=self.runtime.filling_since_ts is not None and valve_open,
+            filling=self.runtime.filling_since_ts is not None and (valve_open if fill_active is None else fill_active),
             reason=reason,
             fill_elapsed_s=fill_elapsed_s,
+            current_fill_liters=current_fill_liters,
             dosing_remaining_s=dosing_remaining_s,
             last_fill_liters=self.runtime.last_fill_liters,
             last_dose_ts=self.runtime.last_dose_ts,

@@ -185,6 +185,18 @@ def compute_routing(
         "K-AO04": 100.0 if "hk_backup" in common_active else 0.0,
     }
 
+    # Native SUNEX commands belong to the single bus owner, never to RevPi A/D I/O.
+    if _setting(settings, "wp.interface", "legacy_io") == "sunex_bus":
+        # Independent circulation through the outdoor exchanger, even when the
+        # native compressor is off. Commission explicitly; pressure gate follows.
+        if (_setting(settings, "wp.umwaelzpumpe_dauerlauf", False) is True
+                or _setting(settings, "wp.umwaelzpumpe_automatik", False) is True):
+            do["DO23"] = True
+        for channel in ("DO03", "DO04"):
+            do.pop(channel, None)
+        for channel in ("AO01", "AO02"):
+            ao.pop(channel, None)
+
     return state, do, ao
 
 

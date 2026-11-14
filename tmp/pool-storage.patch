@@ -1,0 +1,158 @@
+--- a/src/heizung/__main__.py
++++ b/src/heizung/__main__.py
+@@ -34,2 +34,3 @@
+ from .lib.pool_heating import PoolHeatingState, compute_pool_heating
++from .lib.pool_storage import PoolStorageState, compute_pool_storage
+ from .lib.prodino_modbus import ProdinoPoolModbusClient, ProdinoPoolSnapshot
+@@ -404,2 +405,13 @@
+                 pool_request = mqtt.demands.get("pool")
++                pool_storage_state = compute_pool_storage(
++                    enabled=bool(controller_config.setting("pool.speicher_kaskade", False))
++                    and controller_config.setting("brauchwasser.system", "bestand") == "bestand",
++                    mode=regler.pool_speicher_modus,
++                    actual_c=_pool_temperature_for_control(controller_config, mqtt, snapshot, now_ts),
++                    target_c=regler.pool_zieltemperatur_c,
++                    maximum_c=regler.pool_speicher_max_c,
++                    gain=regler.pool_speicher_verstaerkung,
++                    manual_target_c=regler.brauchwasser_soll_c,
++                )
++                mqtt.publish_json(f"{mqtt.base}/pool/speicher/state", pool_storage_state.as_payload(), retain=True)
+                 pool_heating_state = compute_pool_heating(
+@@ -441,2 +453,3 @@
+                     pool_heating_state,
++                    pool_storage_state,
+                 )
+@@ -1373,3 +1386,10 @@
+     pool_heating_state: PoolHeatingState | None = None,
++    pool_storage_state: PoolStorageState | None = None,
+ ) -> tuple[RoutingState, BrauchwasserState, BrunnenPressureState, dict[str, bool], dict[str, float], bool, bool]:
++    bw_regler = regler
++    if pool_storage_state is not None and pool_storage_state.enabled:
++        bw_regler = replace(regler, brauchwasser_soll_c=(
++            pool_storage_state.storage_target_c
++            if pool_storage_state.storage_target_c is not None else pool_storage_state.target_c
++        ))
+     demands = dict(mqtt.demands)
+@@ -1403,3 +1423,3 @@
+         freigaben,
+-        regler,
++        bw_regler,
+         brauchwasser_previous_active,
+@@ -1412,3 +1432,11 @@
+     )
+-    if brauchwasser_abwesenheit_state is not None and not brauchwasser_abwesenheit_state.allowed:
++    if pool_storage_state is not None and pool_storage_state.enabled:
++        brauchwasser_state = replace(
++            brauchwasser_state,
++            active=brauchwasser_state.active and pool_storage_state.allowed,
++            reason=(brauchwasser_state.reason if pool_storage_state.allowed
++                    else f"pool_speicher_{pool_storage_state.reason}"),
++        )
++    if (brauchwasser_abwesenheit_state is not None and not brauchwasser_abwesenheit_state.allowed
++            and not (pool_storage_state is not None and pool_storage_state.enabled)):
+         brauchwasser_state = replace(
+@@ -3153,2 +3181,3 @@
+     _publish_pool_heating_discovery(mqtt, prefix, device_payload)
++    _publish_pool_storage_discovery(mqtt, prefix, device_payload)
+     _publish_oelverbrauch_discovery(mqtt, prefix, device_payload)
+@@ -3659,2 +3688,31 @@
+     )
++
++
++def _publish_pool_storage_discovery(mqtt: MqttBridge, prefix: str, device_payload: dict[str, Any]) -> None:
++    topic = f"{mqtt.base}/pool/speicher/state"
++    _publish_discovery_entity(mqtt, prefix, "select", "pool_speicher_modus", {
++        "name": "Pool Speicher Modus", "device": device_payload,
++        "state_topic": f"{mqtt.base}/regler/pool_speicher_modus/state",
++        "command_topic": f"{mqtt.base}/regler/pool_speicher_modus/set",
++        "options": ["Auto", "Hand", "Aus"], "icon": "mdi:state-machine",
++    })
++    for key, name, field in (
++        ("pool_speicher_soll", "Pool Speicher Soll", "storage_target_c"),
++        ("pool_speicher_pool_ist", "Pool Speicher Pool Ist", "actual_c"),
++    ):
++        _publish_discovery_entity(mqtt, prefix, "sensor", key, {
++            "name": name, "device": device_payload, "state_topic": topic,
++            "value_template": "{{ value_json." + field + " }}",
++            "unit_of_measurement": "°C", "device_class": "temperature",
++            "state_class": "measurement", "availability_mode": "all",
++            "availability": [
++                {"topic": f"{mqtt.base}/status"},
++                {"topic": topic, "value_template": "{{ 'online' if value_json."
++                 + field + " is number else 'offline' }}"},
++            ],
++        })
++    _publish_discovery_entity(mqtt, prefix, "sensor", "pool_speicher_grund", {
++        "name": "Pool Speicher Regelgrund", "device": device_payload,
++        "state_topic": topic, "value_template": "{{ value_json.reason }}",
++    })
+ 
+@@ -4299,2 +4357,12 @@
+         {
++            "key": "pool_speicher_max_c", "object_name": "pool_speicher_max_c",
++            "name": "Pool Speicher Maximum", "min": 35, "max": 60,
++            "step": 0.5, "unit": "C",
++        },
++        {
++            "key": "pool_speicher_verstaerkung", "object_name": "pool_speicher_verstaerkung",
++            "name": "Pool Speicher Verstärkung", "min": 0, "max": 20,
++            "step": 0.5, "unit": "",
++        },
++        {
+             "key": "pool_heizung_hysterese_k",
+--- a/src/heizung/lib/regler.py
++++ b/src/heizung/lib/regler.py
+@@ -5,2 +5,3 @@
+ from copy import deepcopy
++import math
+ from dataclasses import dataclass
+@@ -20,2 +21,5 @@
+     pool_zieltemperatur_c: float = 35.0
++    pool_speicher_modus: str = "Hand"
++    pool_speicher_max_c: float = 55.0
++    pool_speicher_verstaerkung: float = 10.0
+     pool_heizung_hysterese_k: float = 0.5
+@@ -63,2 +67,5 @@
+             pool_zieltemperatur_c=float(_setting(settings, "pool.zieltemperatur_c", _setting(settings, "pool.soll_winter", 35.0))),
++            pool_speicher_modus=str(_setting(settings, "pool.speicher_modus", "Hand")),
++            pool_speicher_max_c=float(_setting(settings, "pool.speicher_max_c", 55.0)),
++            pool_speicher_verstaerkung=float(_setting(settings, "pool.speicher_verstaerkung", 10.0)),
+             pool_heizung_hysterese_k=float(_setting(settings, "pool.heizung_hysterese_k", 0.5)),
+@@ -101,3 +108,13 @@
+     def set(self, name: str, value: Any) -> bool:
+-        if name == "mischer_reserve_k":
++        if name == "pool_speicher_modus":
++            if str(value) not in {"Auto", "Hand", "Aus"}:
++                return False
++            self.pool_speicher_modus = str(value)
++        elif name in {"pool_speicher_max_c", "pool_speicher_verstaerkung"}:
++            number = float(str(value).replace(",", "."))
++            if not math.isfinite(number):
++                return False
++            low, high = (35.0, 60.0) if name == "pool_speicher_max_c" else (0.0, 20.0)
++            setattr(self, name, max(low, min(high, number)))
++        elif name == "mischer_reserve_k":
+             self.mischer_reserve_k = max(0.0, min(15.0, float(str(value).replace(",", "."))))
+@@ -208,2 +225,5 @@
+         settings.setdefault("pool", {})["heizung_hysterese_k"] = self.pool_heizung_hysterese_k
++        settings["pool"]["speicher_modus"] = self.pool_speicher_modus
++        settings["pool"]["speicher_max_c"] = self.pool_speicher_max_c
++        settings["pool"]["speicher_verstaerkung"] = self.pool_speicher_verstaerkung
+         settings.setdefault("pool", {})["heizung_vl_min_c"] = self.pool_heizung_vl_min_c
+@@ -243,3 +263,3 @@
+ 
+-    def snapshot(self) -> dict[str, float | int]:
++    def snapshot(self) -> dict[str, float | int | str]:
+         return {
+@@ -252,2 +272,5 @@
+             "pool_heizung_hysterese_k": self.pool_heizung_hysterese_k,
++            "pool_speicher_modus": self.pool_speicher_modus,
++            "pool_speicher_max_c": self.pool_speicher_max_c,
++            "pool_speicher_verstaerkung": self.pool_speicher_verstaerkung,
+             "pool_heizung_vl_min_c": self.pool_heizung_vl_min_c,
+@@ -306,2 +329,5 @@
+                     "pool_zieltemperatur_c",
++                    "pool_speicher_modus",
++                    "pool_speicher_max_c",
++                    "pool_speicher_verstaerkung",
+                     "pool_heizung_hysterese_k",

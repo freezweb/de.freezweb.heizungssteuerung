@@ -22,7 +22,7 @@ mqtt:
       value_template: "{{ value_json.common_demands | join(', ') if value_json.common_demands is defined else value }}"
       json_attributes_topic: "heizung/routing/state"
 
-    - name: "Heizung Waermebedarf"
+    - name: "Heizung Wärmebedarf"
       unique_id: heizung_gesamt_waermebedarf_kw
       state_topic: "heizung/gesamt/waermebedarf_kw/state"
       unit_of_measurement: "kW"
@@ -43,7 +43,8 @@ mqtt:
       device_class: power
       state_class: measurement
 
-    - name: "Heizung VL Sammel"
+    # Historical topic/unique ID retained: this probe remains inside the oil boiler.
+    - name: "Oelkessel Temperatur"
       unique_id: heizung_temp_vl_sammel
       state_topic: "heizung/temp/vl_sammel/state"
       unit_of_measurement: "°C"
@@ -85,14 +86,14 @@ mqtt:
       device_class: temperature
       state_class: measurement
 
-    - name: "Nebengebaeude VL"
+    - name: "Nebengebäude VL"
       unique_id: heizung_temp_vl_nebengeb
       state_topic: "heizung/temp/vl_nebengeb/state"
       unit_of_measurement: "°C"
       device_class: temperature
       state_class: measurement
 
-    - name: "Nebengebaeude RL"
+    - name: "Nebengebäude RL"
       unique_id: heizung_temp_rl_nebengeb
       state_topic: "heizung/temp/rl_nebengeb/state"
       unit_of_measurement: "°C"
@@ -143,17 +144,17 @@ mqtt:
       payload_on: "1"
       payload_off: "0"
 
-    - name: "Tor Fluegel Links Zu"
+    - name: "Tor Flügel Links Zu"
       unique_id: heizung_tor_fluegel_links_zu
-      state_topic: "heizung/di/tor_fluegel_links_zu/state"
-      payload_on: "1"
-      payload_off: "0"
+      state_topic: "heizung/tor/kamera/position"
+      payload_on: "geschlossen"
+      payload_off: "offen"
 
-    - name: "Tor Fluegel Rechts Zu"
+    - name: "Tor Flügel Rechts Zu"
       unique_id: heizung_tor_fluegel_rechts_zu
-      state_topic: "heizung/di/tor_fluegel_rechts_zu/state"
-      payload_on: "1"
-      payload_off: "0"
+      state_topic: "heizung/tor/kamera/position"
+      payload_on: "geschlossen"
+      payload_off: "offen"
 
     - name: "Tor Lichtschranke"
       unique_id: heizung_tor_lichtschranke
@@ -162,14 +163,14 @@ mqtt:
       payload_off: "1"
       device_class: safety
 
-    - name: "WP1 Stoerung"
+    - name: "WP1 Störung"
       unique_id: heizung_wp1_stoerung
       state_topic: "heizung/di/wp1_stoerung/state"
       payload_on: "1"
       payload_off: "0"
       device_class: problem
 
-    - name: "WP2 Stoerung"
+    - name: "WP2 Störung"
       unique_id: heizung_wp2_stoerung
       state_topic: "heizung/di/wp2_stoerung/state"
       payload_on: "1"
@@ -194,8 +195,15 @@ mqtt:
       payload_on: "1"
       payload_off: "0"
 
+    - name: "Brunnenpumpe Störung"
+      unique_id: heizung_hauptsteuerung_brunnenpumpe_stoerung
+      state_topic: "heizung/brunnen/stoerung"
+      payload_on: "1"
+      payload_off: "0"
+      device_class: problem
+
   switch:
-    - name: "Freigabe Oelbrenner"
+    - name: "Freigabe Ölbrenner"
       unique_id: heizung_freigabe_oelbrenner
       state_topic: "heizung/freigabe/quellen/oelbrenner/state"
       command_topic: "heizung/freigabe/quellen/oelbrenner/set"
@@ -361,7 +369,9 @@ input_boolean:
   heizung_pool_flockung_kanister_alarm_gesendet:
     name: "Pool Flockung Kanister Alarm Gesendet"
     icon: mdi:bell-check
-
+  heizung_ww_zapfung_aktiv:
+    name: "Warmwasser Zapfung Aktiv"
+    icon: mdi:water-pump
 input_number:
   heizung_vl_fbh_eg:
     name: "VL Soll FBH EG"
@@ -406,7 +416,45 @@ input_number:
     max: 20
     step: 1
     mode: box
-
+  heizung_ww_zirkulation_kurz_s:
+    name: "WW Zirkulation kurz"
+    min: 30
+    max: 1800
+    step: 30
+    unit_of_measurement: "s"
+    mode: box
+    initial: 180
+  heizung_ww_zirkulation_bad_s:
+    name: "WW Zirkulation Badewanne"
+    min: 60
+    max: 3600
+    step: 60
+    unit_of_measurement: "s"
+    mode: box
+    initial: 1200
+  heizung_ww_zapfung_bad_liter_schwelle:
+    name: "WW Badewanne ab Liter"
+    min: 5
+    max: 300
+    step: 5
+    unit_of_measurement: "L"
+    mode: box
+    initial: 40
+  heizung_ww_zapfung_flow_min_l_min:
+    name: "WW Zapfung Min Flow"
+    min: 0.1
+    max: 20
+    step: 0.1
+    unit_of_measurement: "L/min"
+    mode: box
+    initial: 0.5
+  heizung_ww_zapfung_start_liter:
+    name: "WW Zapfung Start Liter"
+    min: 0
+    max: 9999999
+    step: 0.001
+    unit_of_measurement: "L"
+    mode: box
 input_text:
   heizung_pool_flockung_grocy_bestand_entity:
     name: "Pool Flockung Grocy Bestand Entity"
@@ -417,10 +465,270 @@ input_text:
     initial: "codex://threads/019f5032-b294-7df1-ad58-e2984d4adb98"
     max: 120
 
+input_select:
+  heizung_brauchwasser_abwesenheit_modus:
+    name: "Brauchwasser Abwesenheit Modus"
+    options:
+      - "Auto"
+      - "Fest ein"
+      - "Fest aus"
+    initial: "Auto"
+    icon: mdi:water-boiler
+  heizung_ww_zirkulation_modus:
+    name: "WW Zirkulation Modus"
+    options:
+      - "Auto"
+      - "Fest ein"
+      - "Fest aus"
+    initial: "Auto"
+    icon: mdi:water-sync
+
+template:
+  - binary_sensor:
+      - name: "Heizung Haus Anwesenheit"
+        unique_id: heizung_haus_anwesenheit
+        device_class: occupancy
+        state: >-
+          {{ expand('person.daniel_eschenlohr', 'person.lau_a_470', 'person.antonia')
+             | selectattr('state', 'eq', 'home') | list | count > 0 }}
+  - sensor:
+      - name: "WW Zapfung Flow"
+        unique_id: heizung_ww_zapfung_flow
+        unit_of_measurement: "L/min"
+        state_class: measurement
+        state: >-
+          {% set fresh_rate = states('sensor.stadtwasser_vm_erkennung_stadtwasser_vm_durchfluss') %}
+          {% set problem = is_state('binary_sensor.stadtwasser_vm_erkennung_stadtwasser_vm_problem', 'on')
+             or is_state('binary_sensor.stadtwasser_vm_erkennung_stadtwasser_vm_veraltet', 'on') %}
+          {% set flow_l_min = fresh_rate | float(0) %}
+          {% if fresh_rate not in ['unknown', 'unavailable', 'none', ''] and not problem and flow_l_min >= 0 and flow_l_min <= 50 %}
+            {{ flow_l_min | round(3) }}
+          {% else %}
+            0
+          {% endif %}
+      - name: "WW Zapfung Wasserzaehler"
+        unique_id: heizung_ww_zapfung_wasserzaehler
+        unit_of_measurement: "L"
+        state_class: total_increasing
+        state: >-
+          {% set fresh_total = states('sensor.stadtwasser_vm_erkennung_stadtwasser_vm_zahlerstand') %}
+          {% if fresh_total not in ['unknown', 'unavailable', 'none', ''] %}
+            {{ (fresh_total | float(0) * 1000) | round(3) }}
+          {% else %}
+            0
+          {% endif %}
+      - name: "WW Zapfung Liter Aktuell"
+        unique_id: heizung_ww_zapfung_liter_aktuell
+        unit_of_measurement: "L"
+        state_class: measurement
+        state: >-
+          {% if is_state('input_boolean.heizung_ww_zapfung_aktiv', 'on') %}
+            {% set current = states('sensor.ww_zapfung_wasserzaehler') | float(0) %}
+            {% set start = states('input_number.heizung_ww_zapfung_start_liter') | float(0) %}
+            {{ [current - start, 0] | max | round(3) }}
+          {% else %}
+            0
+          {% endif %}
+
 automation:
-  - alias: "Heizung Gebaeudeanforderungen an RevPi senden"
+  - alias: "Heizung Anwesenheit an RevPi senden"
+    id: heizung_anwesenheit_revpi_senden
+    mode: restart
+    trigger:
+      - platform: homeassistant
+        event: start
+      - platform: time_pattern
+        minutes: "/5"
+      - platform: state
+        entity_id:
+          - binary_sensor.heizung_haus_anwesenheit
+    action:
+      - service: mqtt.publish
+        data:
+          topic: "heizung/anwesenheit/zuhause/state"
+          retain: true
+          payload: "{{ '1' if is_state('binary_sensor.heizung_haus_anwesenheit', 'on') else '0' }}"
+
+  - alias: "Heizung Brauchwasser Abwesenheitsmodus an RevPi senden"
+    id: heizung_brauchwasser_abwesenheitsmodus_revpi_senden
+    mode: restart
+    trigger:
+      - platform: homeassistant
+        event: start
+      - platform: time_pattern
+        minutes: "/5"
+      - platform: state
+        entity_id:
+          - input_select.heizung_brauchwasser_abwesenheit_modus
+    action:
+      - service: mqtt.publish
+        data:
+          topic: "heizung/brauchwasser/abwesenheit/mode/set"
+          retain: true
+          payload: >-
+            {% set mode = states('input_select.heizung_brauchwasser_abwesenheit_modus') %}
+            {{ {'Auto': 'auto', 'Fest ein': 'force_on', 'Fest aus': 'force_off'}.get(mode, 'auto') }}
+
+  - alias: "Warmwasser Zirkulation Modus anwenden"
+    id: heizung_ww_zirkulation_modus_anwenden
+    mode: restart
+    trigger:
+      - platform: homeassistant
+        event: start
+      - platform: state
+        entity_id:
+          - input_select.heizung_ww_zirkulation_modus
+          - binary_sensor.heizung_haus_anwesenheit
+    action:
+      - choose:
+          - conditions:
+              - condition: state
+                entity_id: input_select.heizung_ww_zirkulation_modus
+                state: "Fest ein"
+            sequence:
+              - service: timer.cancel
+                target:
+                  entity_id: timer.umwaelzpumpe_bad
+              - service: switch.turn_on
+                target:
+                  entity_id: switch.umwalzpumpe_warmwasser
+          - conditions:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity_id: input_select.heizung_ww_zirkulation_modus
+                    state: "Fest aus"
+                  - condition: and
+                    conditions:
+                      - condition: state
+                        entity_id: input_select.heizung_ww_zirkulation_modus
+                        state: "Auto"
+                      - condition: state
+                        entity_id: binary_sensor.heizung_haus_anwesenheit
+                        state: "off"
+            sequence:
+              - service: timer.cancel
+                target:
+                  entity_id: timer.umwaelzpumpe_bad
+              - service: switch.turn_off
+                target:
+                  entity_id: switch.umwalzpumpe_warmwasser
+
+  - alias: "Warmwasser Zapfung Start erkennen"
+    id: heizung_ww_zapfung_start_erkennen
+    mode: single
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.stadtwasser_vm_erkennung_stadtwasser_vm_durchfluss
+        above: input_number.heizung_ww_zapfung_flow_min_l_min
+        for: "00:00:10"
+    condition:
+      - condition: state
+        entity_id: input_boolean.heizung_ww_zapfung_aktiv
+        state: "off"
+      - condition: state
+        entity_id: binary_sensor.stadtwasser_vm_erkennung_stadtwasser_vm_problem
+        state: "off"
+      - condition: state
+        entity_id: binary_sensor.stadtwasser_vm_erkennung_stadtwasser_vm_veraltet
+        state: "off"
+      - condition: template
+        value_template: >-
+          {{ is_state('input_select.heizung_ww_zirkulation_modus', 'Fest ein')
+             or (is_state('input_select.heizung_ww_zirkulation_modus', 'Auto')
+                 and is_state('binary_sensor.heizung_haus_anwesenheit', 'on')) }}
+    action:
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.heizung_ww_zapfung_start_liter
+        data:
+          value: "{{ states('sensor.ww_zapfung_wasserzaehler') | float(0) }}"
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.heizung_ww_zapfung_aktiv
+      - service: switch.turn_on
+        target:
+          entity_id: switch.umwalzpumpe_warmwasser
+
+  - alias: "Warmwasser Zirkulation Bad-Bewegung Fallback"
+    id: heizung_ww_zirkulation_bad_bewegung_fallback
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id:
+          - binary_sensor.eg_bad_motion
+          - binary_sensor.og_bad_motion
+        to: "on"
+    condition:
+      - condition: template
+        value_template: >-
+          {{ is_state('input_select.heizung_ww_zirkulation_modus', 'Fest ein')
+             or (is_state('input_select.heizung_ww_zirkulation_modus', 'Auto')
+                 and is_state('binary_sensor.heizung_haus_anwesenheit', 'on')) }}
+    action:
+      - service: timer.start
+        target:
+          entity_id: timer.umwaelzpumpe_bad
+        data:
+          duration: "{{ states('input_number.heizung_ww_zirkulation_kurz_s') | int(180) }}"
+      - service: switch.turn_on
+        target:
+          entity_id: switch.umwalzpumpe_warmwasser
+
+  - alias: "Warmwasser Zapfung Ende Nachlauf setzen"
+    id: heizung_ww_zapfung_ende_nachlauf_setzen
+    mode: restart
+    trigger:
+      - platform: numeric_state
+        entity_id: sensor.stadtwasser_vm_erkennung_stadtwasser_vm_durchfluss
+        below: input_number.heizung_ww_zapfung_flow_min_l_min
+        for: "00:00:20"
+    condition:
+      - condition: state
+        entity_id: input_boolean.heizung_ww_zapfung_aktiv
+        state: "on"
+      - condition: template
+        value_template: >-
+          {{ is_state('input_select.heizung_ww_zirkulation_modus', 'Fest ein')
+             or (is_state('input_select.heizung_ww_zirkulation_modus', 'Auto')
+                 and is_state('binary_sensor.heizung_haus_anwesenheit', 'on')) }}
+    action:
+      - variables:
+          liter: "{{ states('sensor.ww_zapfung_liter_aktuell') | float(0) }}"
+          bad_s: "{{ states('input_number.heizung_ww_zirkulation_bad_s') | int(1200) }}"
+          kurz_s: "{{ states('input_number.heizung_ww_zirkulation_kurz_s') | int(180) }}"
+          bad_ab_l: "{{ states('input_number.heizung_ww_zapfung_bad_liter_schwelle') | float(40) }}"
+      - service: timer.start
+        target:
+          entity_id: timer.umwaelzpumpe_bad
+        data:
+          duration: "{{ bad_s if liter >= bad_ab_l else kurz_s }}"
+      - service: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.heizung_ww_zapfung_aktiv
+
+  - alias: "Warmwasser Zirkulation Timer aus"
+    id: heizung_ww_zirkulation_timer_aus
+    mode: single
+    trigger:
+      - platform: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.umwaelzpumpe_bad
+    condition:
+      - condition: not
+        conditions:
+          - condition: state
+            entity_id: input_select.heizung_ww_zirkulation_modus
+            state: "Fest ein"
+    action:
+      - service: switch.turn_off
+        target:
+          entity_id: switch.umwalzpumpe_warmwasser
+
+  - alias: "Heizung Gebäudeanforderungen an RevPi senden"
     id: heizung_sync_gebaeudeanforderungen_revpi
-    description: "Sendet die RevPi-MQTT-Anforderungen mit Solltemperatur und berechnetem Waermebedarf aus HA."
+    description: "Sendet die RevPi-MQTT-Anforderungen mit Solltemperatur und berechnetem Wärmebedarf aus HA."
     mode: restart
     trigger:
       - platform: homeassistant
@@ -431,8 +739,8 @@ automation:
         entity_id:
           - sensor.heizanforderung_eg_prozent
           - sensor.heizanforderung_og_prozent
-          - input_number.heizung_vl_fbh_eg
-          - input_number.heizung_vl_hk_backup
+          - number.heizung_hauptsteuerung_vl_soll_fbh_eg
+          - number.heizung_hauptsteuerung_vl_soll_hk_backup
           - number.heizung_kuche_ventilstellung
           - number.wohnzimmer_1_ventilstellung
           - number.wohnzimmer_2_ventilstellung
@@ -465,9 +773,10 @@ automation:
               {% set pct = fallback if raw in ['unknown', 'unavailable', 'none', ''] else raw | float(0) %}
               {% set ns.kw = ns.kw + (pct / 100 * kw) %}
             {% endfor %}
+            {% set vl_soll = states('number.heizung_hauptsteuerung_vl_soll_fbh_eg') | float(35) %}
             {{ {
               'aktiv': ns.kw > 0.05,
-              'vl_soll': states('input_number.heizung_vl_fbh_eg') | float(30),
+              'vl_soll': vl_soll,
               'leistung_kw': ns.kw | round(2),
               'quelle': 'ha_leistungsbedarf'
             } | to_json }}
@@ -490,25 +799,86 @@ automation:
               {% set pct = fallback if raw in ['unknown', 'unavailable', 'none', ''] else raw | float(0) %}
               {% set ns.kw = ns.kw + (pct / 100 * kw) %}
             {% endfor %}
+            {% set vl_soll = states('number.heizung_hauptsteuerung_vl_soll_hk_backup') | float(50) %}
             {{ {
               'aktiv': ns.kw > 0.05,
-              'vl_soll': states('input_number.heizung_vl_hk_backup') | float(40),
+              'vl_soll': vl_soll,
               'leistung_kw': ns.kw | round(2),
               'quelle': 'ha_leistungsbedarf'
             } | to_json }}
+
+  - alias: "Heizung Rasenbewässerung Wetterdaten an RevPi senden"
+    id: heizung_rasenbewaesserung_wetterdaten_revpi_senden
+    description: "Sendet nur gueltige DWD-Tageswerte an die RevPi-Bewaesserung; fehlende Werte werden als unknown uebergeben."
+    mode: restart
+    trigger:
+      - platform: homeassistant
+        event: start
+      - platform: time_pattern
+        minutes: "/30"
+      - platform: time
+        at: "03:55:00"
+      - platform: state
+        entity_id: sensor.lenzen_elbe_niederschlag
+    action:
+      - service: weather.get_forecasts
+        target:
+          entity_id: weather.lenzen_elbe
+        data:
+          type: daily
+        response_variable: rasen_wetter
+      - variables:
+          forecast: "{{ rasen_wetter['weather.lenzen_elbe'].forecast if rasen_wetter is defined and rasen_wetter['weather.lenzen_elbe'] is defined else [] }}"
+          heute: "{{ forecast[0] if forecast | count > 0 else dict() }}"
+          regen_mm: "{{ heute.precipitation if heute.precipitation is defined and heute.precipitation is not none else 'unknown' }}"
+          regen_pct: "{{ heute.precipitation_probability if heute.precipitation_probability is defined and heute.precipitation_probability is not none else 'unknown' }}"
+          regen_intensitaet: >-
+            {{ states('sensor.lenzen_elbe_niederschlag')
+               if states('sensor.lenzen_elbe_niederschlag') not in ['unknown', 'unavailable', 'none', '']
+               else 'unknown' }}
+          temp_max: "{{ heute.temperature if heute.temperature is defined and heute.temperature is not none else 'unknown' }}"
+          gueltig: >-
+            {{ regen_mm not in ['unknown', 'unavailable', 'none', '']
+               and regen_pct not in ['unknown', 'unavailable', 'none', '']
+               and temp_max not in ['unknown', 'unavailable', 'none', ''] }}
+      - service: mqtt.publish
+        data:
+          topic: "heizung/rasen_bewaesserung/regen_vorhersage_heute_mm/set"
+          retain: true
+          payload: "{{ regen_mm }}"
+      - service: mqtt.publish
+        data:
+          topic: "heizung/rasen_bewaesserung/regen_wahrscheinlichkeit_heute_pct/set"
+          retain: true
+          payload: "{{ regen_pct }}"
+      - service: mqtt.publish
+        data:
+          topic: "heizung/rasen_bewaesserung/regen_intensitaet_mm_h/set"
+          retain: false
+          payload: "{{ regen_intensitaet }}"
+      - service: mqtt.publish
+        data:
+          topic: "heizung/rasen_bewaesserung/temperatur_max_heute_c/set"
+          retain: true
+          payload: "{{ temp_max }}"
+      - service: mqtt.publish
+        data:
+          topic: "heizung/rasen_bewaesserung/wetter_update_ts/set"
+          retain: true
+          payload: "{{ now().timestamp() | int if gueltig else 'unknown' }}"
 
   - alias: "Heizung HA Heartbeat"
     id: heizung_ha_heartbeat
     trigger:
       - platform: time_pattern
-        seconds: "/60"
+        seconds: "0"
     action:
       - service: mqtt.publish
         data:
           topic: "heizung/ha/heartbeat"
-          payload_template: "{{ now().timestamp() | int }}"
+          payload: "{{ now().timestamp() | int }}"
 
-  - alias: "Heizung Oelbrenner Sicherheitsmeldungen Telegram"
+  - alias: "Heizung Ölbrenner Sicherheitsmeldungen Telegram"
     id: heizung_oelbrenner_stoerung_telegram
     mode: queued
     max: 10
@@ -563,16 +933,16 @@ automation:
         data:
           title: >-
             {% if trigger.to_state.state == 'on' %}
-            Heizung: Oelbrenner Stoerung
+            Heizung: Ölbrenner Störung
             {% else %}
-            Heizung: Oelbrenner wieder OK
+            Heizung: Ölbrenner wieder OK
             {% endif %}
           message: >-
             {{ trigger.to_state.attributes.friendly_name | default(trigger.entity_id) }} ist {{ 'aktiv' if trigger.to_state.state == 'on' else 'wieder OK' }}.
 
   - alias: "Heizung R421B16 Modbus Telegram"
     id: heizung_r421b16_modbus_telegram
-    description: "Sendet die OK-Meldung nur, wenn vorher wirklich ein Stoeralarm verschickt wurde."
+    description: "Sendet die OK-Meldung nur, wenn vorher wirklich ein Störalarm verschickt wurde."
     mode: queued
     max: 5
     trigger:
@@ -606,7 +976,7 @@ automation:
                     Zeit: {{ now().strftime('%Y-%m-%d %H:%M:%S') }}.
               - service: persistent_notification.create
                 data:
-                  title: "Heizung: R421B16 Modbus Stoerung"
+                  title: "Heizung: R421B16 Modbus Störung"
                   message: >-
                     Das Keller-Relaismodul 10.1.100.169 antwortet nicht auf den zyklischen Modbus-Statuspoll.
                     Fehler: {{ states('sensor.heizung_hauptsteuerung_r421b16_modbus_fehler') }}.
@@ -636,6 +1006,48 @@ automation:
               - service: input_boolean.turn_off
                 target:
                   entity_id: input_boolean.heizung_r421b16_modbus_alarm_gesendet
+
+  - alias: "Heizung Brunnenpumpe Wassersaeule Telegram"
+    id: heizung_brunnenpumpe_wassersaeule_telegram
+    description: "Meldet abgebrochene Wassersaeule, Wiederanlaufversuche und OK ueber das RevPi-Ereignis-Topic."
+    mode: queued
+    max: 20
+    trigger:
+      - platform: mqtt
+        topic: "heizung/brunnen/event"
+    action:
+      - variables:
+          typ: "{{ trigger.payload_json.type | default('unknown') }}"
+          text: "{{ trigger.payload_json.message | default('Brunnenpumpe Ereignis') }}"
+          grund: "{{ trigger.payload_json.reason | default(states('sensor.heizung_hauptsteuerung_brunnen_regelgrund')) }}"
+          druck: "{{ trigger.payload_json.pressure_bar | default(states('sensor.heizung_hauptsteuerung_brunnen_druck')) }}"
+          flow: "{{ trigger.payload_json.flow_l_min | default(states('sensor.heizung_hauptsteuerung_brunnen_fluss')) }}"
+          fu: "{{ trigger.payload_json.speed_pct | default(states('sensor.heizung_hauptsteuerung_brunnen_fu_soll')) }}"
+          versuch: "{{ trigger.payload_json.retry_count | default(0) }}"
+      - service: telegram_bot.send_message
+        continue_on_error: true
+        data:
+          parse_mode: plain_text
+          chat_id:
+            - "-4649956506"
+          message: >-
+            Heizung: {{ text }}.
+            Typ: {{ typ }}, Versuch: {{ versuch }}.
+            Druck: {{ druck }} bar, Flow: {{ flow }} L/min, FU: {{ fu }} %.
+            Grund: {{ grund }}.
+            Zeit: {{ now().strftime('%Y-%m-%d %H:%M:%S') }}.
+      - service: persistent_notification.create
+        data:
+          title: >-
+            {% if typ == 'ok' %}
+            Heizung: Brunnenpumpe wieder OK
+            {% elif typ == 'retry' %}
+            Heizung: Brunnenpumpe Wiederanlauf nach Wassersaeulenfehler
+            {% else %}
+            Heizung: Brunnenpumpe Wassersaeule abgebrochen
+            {% endif %}
+          message: >-
+            {{ text }}. Druck={{ druck }} bar, Flow={{ flow }} L/min, FU={{ fu }} %, Grund={{ grund }}.
 
   - alias: "Pool Flockung Kanister Telegram"
     id: heizung_pool_flockung_kanister_telegram
@@ -677,10 +1089,10 @@ automation:
                   chat_id:
                     - "-4649956506"
                   message: >-
-                    {% set rest_l = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_l') | float(0) %}
-                    {% set rest_pct = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_pct') | float(0) %}
-                    {% set verbrauch_tag = states('sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag_ml') | float(0) %}
-                    {% set reichweite = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite_tage') %}
+                    {% set rest_l = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest') | float(0) %}
+                    {% set rest_pct = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_prozent') | float(0) %}
+                    {% set verbrauch_tag = states('sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag') | float(0) %}
+                    {% set reichweite = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite') %}
                     {% set leer = states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_voraussichtlich_leer') %}
                     {% set grocy_entity = states('input_text.heizung_pool_flockung_grocy_bestand_entity') %}
                     {% set grocy_raw = states(grocy_entity) if grocy_entity not in ['unknown', 'unavailable', 'none', ''] else 'unknown' %}
@@ -703,9 +1115,9 @@ automation:
                 data:
                   title: "Pool: Flockungsmittel nachsehen"
                   message: >-
-                    Rest im Kanister: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_l') }} l.
-                    Verbrauch pro Tag: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag_ml') }} ml.
-                    Reichweite: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite_tage') }} Tage.
+                    Rest im Kanister: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest') }} l.
+                    Verbrauch pro Tag: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag') }} ml.
+                    Reichweite: {{ states('sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite') }} Tage.
                     Grocy-Bestand: {{ states(states('input_text.heizung_pool_flockung_grocy_bestand_entity')) }}.
                     Nachbestellung: {{ states('input_text.heizung_pool_flockung_nachbestellung_thread_uri') }}
               - service: input_boolean.turn_on

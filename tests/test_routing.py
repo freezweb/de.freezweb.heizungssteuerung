@@ -218,3 +218,37 @@ def test_hk_backup_mixer_is_not_driven_on_main_controller():
     assert do["DO16"] is False
     assert do["DO17"] is False
     assert ao["AO05"] == 0.0
+
+
+def test_sunex_bus_removes_legacy_outputs_but_preserves_mixers_and_demands():
+    settings={"wp":{"interface":"sunex_bus","parallel_ab_aktive_kreise":1}}
+    state, do, ao=compute_routing(settings, {"fbh_eg":Demand(aktiv=True,vl_soll=35)}, FailsafeState(False,(),None))
+    assert not ({"DO03","DO04"} & do.keys())
+    assert not ({"AO01","AO02"} & ao.keys())
+    assert state.active_sources == ("oelbrenner","wp1","wp2")
+    assert state.vl_soll == 40
+    assert do['DO08'] and do['DO10']
+    assert ao['AO06'] == ao['AO07'] == 100
+    assert 'DO23' not in do  # Commissioning output is not tied to compressor demand.
+
+
+def test_sunex_bus_failsafe_does_not_restore_legacy_outputs():
+    _, do, ao=compute_routing({'wp':{'interface':'sunex_bus'}}, {}, FailsafeState(True,('mqtt_timeout',),38))
+    assert not ({'DO03','DO04'} & do.keys())
+    assert not ({'AO01','AO02'} & ao.keys())
+
+
+def test_sunex_circulation_is_opt_in_and_independent_of_heat_requests():
+    for failsafe in (FailsafeState(False,(),None), FailsafeState(True,('mqtt_timeout',),38)):
+        for demands in ({}, {'fbh_eg':Demand(aktiv=True,vl_soll=35)}):
+            settings={'wp':{'interface':'sunex_bus','umwaelzpumpe_dauerlauf':True}}
+            _,do,_=compute_routing(settings,demands,failsafe)
+            assert do['DO23'] is True
+            assert not ({'DO03','DO04'} & do.keys())
+
+
+def test_circulation_not_enabled_by_strings_or_legacy_interface():
+    for interface,value in [('sunex_bus',False),('sunex_bus','false'),('legacy_io',True)]:
+        _,do,_=compute_routing({'wp':{'interface':interface,'umwaelzpumpe_dauerlauf':value}},
+                              {},FailsafeState(False,(),None))
+        assert 'DO23' not in do

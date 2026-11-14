@@ -1,0 +1,20 @@
+﻿{
+    "entity_id":  "automation.hausturklingel",
+    "state":  "on",
+    "attributes":  {
+                       "id":  "1766657268817",
+                       "last_triggered":  "2026-07-29T01:05:26.969865+00:00",
+                       "mode":  "queued",
+                       "current":  0,
+                       "max":  5,
+                       "friendly_name":  "HaustÃ¼rklingel"
+                   },
+    "last_changed":  "2026-07-28T02:24:26.238059+00:00",
+    "last_reported":  "2026-07-29T01:05:30.786790+00:00",
+    "last_updated":  "2026-07-29T01:05:30.786790+00:00",
+    "context":  {
+                    "id":  "01KYNPFBXSYWE5SP9QMGS28YQ9",
+                    "parent_id":  "01KYNPFBXSE9JAK8KC4JDVRAYX",
+                    "user_id":  null
+                }
+}

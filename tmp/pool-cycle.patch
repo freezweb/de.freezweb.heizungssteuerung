@@ -1,0 +1,44 @@
+--- a/src/heizung/__main__.py
++++ b/src/heizung/__main__.py
+@@ -34,4 +34,5 @@
+ from .lib.pool_heating import PoolHeatingState, compute_pool_heating
+ from .lib.pool_storage import PoolStorageState, compute_pool_storage
++from .lib.pool_storage_cycle import PoolStorageCycle
+ from .lib.prodino_modbus import ProdinoPoolModbusClient, ProdinoPoolSnapshot
+ from .lib.pumpengruppe import (
+@@ -249,4 +250,9 @@
+     klima_og_cooling_active = False
+     pool_heating_state = PoolHeatingState(False, False, regler.pool_zieltemperatur_c, None, None, None, "deaktiviert")
++    pool_storage_cycle = PoolStorageCycle(
++        start_confirm_s=controller_config.setting("pool.speicher_start_bestaetigung_s", 30.0),
++        stop_confirm_s=controller_config.setting("pool.speicher_stop_bestaetigung_s", 30.0),
++        min_off_s=controller_config.setting("pool.speicher_wiedereinschaltsperre_s", 120.0),
++    )
+     pool_state = PoolControlState(
+         False,
+@@ -454,4 +460,5 @@
+                     pool_heating_state,
+                     pool_storage_state,
++                    pool_storage_cycle,
+                 )
+                 oelverbrauch_snapshot = oelverbrauch.update(
+@@ -1387,4 +1394,5 @@
+     pool_heating_state: PoolHeatingState | None = None,
+     pool_storage_state: PoolStorageState | None = None,
++    pool_storage_cycle: PoolStorageCycle | None = None,
+ ) -> tuple[RoutingState, BrauchwasserState, BrunnenPressureState, dict[str, bool], dict[str, float], bool, bool]:
+     bw_regler = regler
+@@ -1439,4 +1447,13 @@
+                     else f"pool_speicher_{pool_storage_state.reason}"),
+         )
++    if pool_storage_cycle is not None:
++        if pool_storage_state is not None and pool_storage_state.enabled and pool_storage_state.mode == "Auto":
++            brauchwasser_state = pool_storage_cycle.apply(
++                brauchwasser_state,
++                now_s=time.monotonic(),
++                permitted=not failsafe_state.active and not _oelbrenner_safety_reasons(app_config, snapshot),
++            )
++        else:
++            pool_storage_cycle.reset(time.monotonic())
+     if (brauchwasser_abwesenheit_state is not None and not brauchwasser_abwesenheit_state.allowed
+             and not (pool_storage_state is not None and pool_storage_state.enabled)):

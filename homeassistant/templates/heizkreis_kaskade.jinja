@@ -1,0 +1,90 @@
+{# Slow trim/respond leader; the existing RevPi mixer remains the follower.
+   data is a validated snapshot. State is persisted in the status MQTT packet.
+   No room, pump, burner, DHW or pool command is issued here. #}
+{% set data = data | from_json if data is string else data %}
+{% set ns = namespace(mode='Halten', direction=0, count=0, since=data.now, target=data.current,
+                      errors=[], openings=[], requests=[], incomplete=false) %}
+{% for r in data.rooms %}
+  {% if r.enabled is none %}{% set ns.incomplete = true %}
+  {% elif r.enabled %}
+    {% if r.temperature is not number or r.target is not number or r.valve is not number
+          or not -10 <= r.temperature <= 50 or not 4 <= r.target <= 35
+          or not 0 <= r.valve <= 100 %}
+      {% set ns.incomplete = true %}
+    {% else %}
+      {% set error = r.target - r.temperature %}
+      {% set ns.errors = ns.errors + [error] %}
+      {% set ns.openings = ns.openings + [r.valve] %}
+      {% if error > 0.3 and r.valve >= 85 %}
+        {% set ns.requests = ns.requests + [r.name] %}
+      {% endif %}
+      {% if r.command is number and (r.command - r.valve) | abs > 15 %}
+        {% set ns.incomplete = true %}
+      {% endif %}
+    {% endif %}
+  {% endif %}
+{% endfor %}
+{% set max_error = ns.errors | max if ns.errors else none %}
+{% set max_valve = ns.openings | max if ns.openings else none %}
+{% set current_valid = data.current is number and 20 <= data.current <= 55 %}
+{% set feedback_valid = data.fresh and data.actual is number and -10 <= data.actual <= 80
+       and data.inlet is number and -10 <= data.inlet <= 110 %}
+{% if data.manual %}
+  {% set ns.mode = 'Handbetrieb' %}
+{% elif not current_valid %}
+  {% set ns.mode = 'Vorgabe fehlt' %}
+{% elif not feedback_valid or ns.incomplete %}
+  {% set ns.mode = 'Messwerte fehlen' %}
+{% elif data.current > data.maximum %}
+  {% set ns.target = data.maximum %}
+  {% set ns.mode = 'Obergrenze' %}
+{% elif not data.active or not data.pump_on %}
+  {% set ns.mode = 'Keine aktive Heizphase' %}
+{% elif not ns.errors %}
+  {% set ns.mode = 'Keine aktiven Raumregler' %}
+{% elif max_error < -0.3 or (max_error <= 0.2 and max_valve < 60) %}
+  {% set ns.direction = -1 %}
+  {% set ns.mode = 'Absenken vorbereiten' %}
+{% elif ns.requests %}
+  {% if data.actual < data.current - 1.0 %}
+    {% set ns.mode = 'Folgekreis erreicht Soll nicht' %}
+  {% elif data.inlet < data.current + 2.0 %}
+    {% set ns.mode = 'Waermezufuhr begrenzt' %}
+  {% else %}
+    {% set ns.direction = 1 %}
+    {% set ns.mode = 'Anheben vorbereiten' %}
+  {% endif %}
+{% endif %}
+{# Count only continuous minute observations, and restart dwell after a manual
+   target change, lost MQTT packet, restart, changed room target or reversal. #}
+{% if ns.direction != 0 %}
+  {% set prior = data.previous %}
+  {% set continuous = prior is mapping and prior.get('at') is number
+       and 40 <= data.now - prior.at <= 100
+       and prior.get('direction') == ns.direction
+       and prior.get('target') == data.current
+       and prior.get('signature') == data.signature
+       and prior.get('count') is number and 0 <= prior.count <= data.dwell + 1
+       and prior.get('since') is number and 0 <= data.now - prior.since <= (data.dwell + 2)*60 %}
+  {% set ns.count = (prior.count | int + 1) if continuous else 1 %}
+  {% set ns.since = prior.since if continuous else data.now %}
+  {% if data.now - ns.since >= data.dwell * 60 %}
+    {% if ns.direction > 0 %}
+      {% set ns.target = [data.current, [data.maximum, data.current + 0.5] | min] | max %}
+    {% else %}
+      {% set ns.target = [data.current, [data.minimum, data.current - 0.5] | max] | min %}
+    {% endif %}
+    {% set ns.mode = 'Anheben' if ns.direction > 0 else 'Absenken' %}
+    {% if ns.target == data.current %}{% set ns.mode = 'Stellgrenze' %}{% endif %}
+    {% set ns.count = 0 %}
+    {% set ns.since = data.now %}
+  {% endif %}
+{% endif %}
+{{ {'mode': ns.mode, 'target': ns.target, 'direction': ns.direction, 'count': ns.count,
+    'at': data.now, 'since': ns.since, 'signature': data.signature, 'current': data.current,
+    'actual': data.actual, 'inlet': data.inlet, 'max_room_error': max_error,
+    'max_valve': max_valve, 'request_rooms': ns.requests,
+    'minimum': data.minimum, 'maximum': data.maximum, 'dwell_minutes': data.dwell,
+    'flow_measured': false, 'weather_only': false,
+    'write': current_valid and ns.target is number and ns.target != data.current and not data.manual
+  } | to_json }}

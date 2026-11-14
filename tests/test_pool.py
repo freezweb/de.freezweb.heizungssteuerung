@@ -140,8 +140,151 @@ def test_fresh_water_uses_water_meter_delta_when_available():
     assert state.dosing_pump_on is True
     assert state.last_fill_liters == 25.0
     assert state.last_dose_ml == 2.5
-    assert state.last_dose_reason == "frischwasser"
+    assert state.last_dose_reason == "brunnenwasser"
     assert state.last_dose_ts == 1060.0
+
+
+def test_running_fill_counts_flow_and_doses_before_finish_when_total_meter_is_stuck():
+    controller = PoolController(PoolProdinoConfig(enabled=True))
+    controller.compute(
+        now_ts=1000.0,
+        float_empty=True,
+        test_mode=True,
+        fill_delay_s=0.0,
+        start_hour=2,
+        end_hour=8,
+        close_delay_s=0.0,
+        meter_settle_s=120.0,
+        max_fill_s=3600.0,
+        daily_dose_ml=0.0,
+        daily_dose_hour=2,
+        fresh_ml_per_l=0.1,
+        pump_ml_min=133.33,
+        fresh_dose_min_l=50.0,
+        water_meter_total_l=1000.0,
+        water_flow_l_min=0.0,
+    )
+
+    state = controller.compute(
+        now_ts=1060.0,
+        float_empty=True,
+        test_mode=True,
+        fill_delay_s=0.0,
+        start_hour=2,
+        end_hour=8,
+        close_delay_s=0.0,
+        meter_settle_s=120.0,
+        max_fill_s=3600.0,
+        daily_dose_ml=0.0,
+        daily_dose_hour=2,
+        fresh_ml_per_l=0.1,
+        pump_ml_min=133.33,
+        fresh_dose_min_l=50.0,
+        water_meter_total_l=1000.0,
+        water_flow_l_min=100.0,
+    )
+
+    assert state.filling is True
+    assert state.current_fill_liters == pytest.approx(100.0)
+    assert state.dosing_pump_on is True
+    assert state.last_dose_ml == pytest.approx(10.0)
+    assert state.last_dose_reason == "brunnenwasser_laufend"
+
+
+def test_actual_open_valve_counts_external_pool_fill_without_commanding_valve():
+    controller = PoolController(PoolProdinoConfig(enabled=True))
+    controller.compute(
+        now_ts=1000.0,
+        float_empty=False,
+        test_mode=False,
+        fill_delay_s=30.0,
+        start_hour=2,
+        end_hour=8,
+        close_delay_s=10.0,
+        meter_settle_s=120.0,
+        max_fill_s=3600.0,
+        daily_dose_ml=0.0,
+        daily_dose_hour=2,
+        fresh_ml_per_l=0.1,
+        pump_ml_min=133.33,
+        fresh_dose_min_l=50.0,
+        water_meter_total_l=1000.0,
+        valve_actual_open=True,
+    )
+
+    state = controller.compute(
+        now_ts=1060.0,
+        float_empty=False,
+        test_mode=False,
+        fill_delay_s=30.0,
+        start_hour=2,
+        end_hour=8,
+        close_delay_s=10.0,
+        meter_settle_s=120.0,
+        max_fill_s=3600.0,
+        daily_dose_ml=0.0,
+        daily_dose_hour=2,
+        fresh_ml_per_l=0.1,
+        pump_ml_min=133.33,
+        fresh_dose_min_l=50.0,
+        water_meter_total_l=1060.0,
+        valve_actual_open=True,
+    )
+
+    assert state.valve_open is False
+    assert state.filling is True
+    assert state.reason == "fuellt_istventil"
+    assert state.current_fill_liters == pytest.approx(60.0)
+    assert state.dosing_pump_on is True
+    assert state.last_dose_ml == pytest.approx(6.0)
+    assert state.last_dose_reason == "brunnenwasser_laufend"
+
+
+def test_actual_open_valve_records_external_fill_when_it_closes():
+    controller = PoolController(PoolProdinoConfig(enabled=True))
+    controller.compute(
+        now_ts=1000.0,
+        float_empty=False,
+        test_mode=False,
+        fill_delay_s=30.0,
+        start_hour=2,
+        end_hour=8,
+        close_delay_s=10.0,
+        meter_settle_s=120.0,
+        max_fill_s=3600.0,
+        daily_dose_ml=0.0,
+        daily_dose_hour=2,
+        fresh_ml_per_l=0.1,
+        pump_ml_min=133.33,
+        fresh_dose_min_l=1000.0,
+        water_meter_total_l=1000.0,
+        valve_actual_open=True,
+    )
+
+    state = controller.compute(
+        now_ts=1060.0,
+        float_empty=False,
+        test_mode=False,
+        fill_delay_s=30.0,
+        start_hour=2,
+        end_hour=8,
+        close_delay_s=10.0,
+        meter_settle_s=120.0,
+        max_fill_s=3600.0,
+        daily_dose_ml=0.0,
+        daily_dose_hour=2,
+        fresh_ml_per_l=0.1,
+        pump_ml_min=133.33,
+        fresh_dose_min_l=1000.0,
+        water_meter_total_l=1075.0,
+        valve_actual_open=False,
+    )
+
+    assert state.valve_open is False
+    assert state.filling is False
+    assert state.last_fill_liters == pytest.approx(75.0)
+    assert state.last_dose_ml == pytest.approx(7.5)
+    assert state.last_dose_reason == "brunnenwasser"
 
 
 def test_daily_flockung_records_last_dose():
@@ -218,6 +361,21 @@ def test_flockung_canister_warning_and_reset():
     assert state.flockung_usage_today_ml == 0.0
     assert state.flockung_avg_daily_ml == 0.0
     assert state.flockung_days_remaining is None
+
+
+def test_manual_flockung_dose_records_usage_and_runtime():
+    controller = PoolController(PoolProdinoConfig(enabled=True))
+    now_ts = 3600.0
+
+    state = controller.add_manual_flockung_dose(now_ts, 162.6, pump_ml_min=133.33)
+
+    assert state.dosing_pump_on is True
+    assert state.dosing_remaining_s == pytest.approx(162.6 / 133.33 * 60.0)
+    assert state.last_dose_ml == pytest.approx(162.6)
+    assert state.last_dose_reason == "manuell"
+    assert state.canister_remaining_ml == pytest.approx(5000.0 - 162.6)
+    assert state.canister_used_ml == pytest.approx(162.6)
+    assert state.flockung_usage_today_ml == pytest.approx(162.6)
 
 
 def test_normal_pool_fill_starts_after_delay_inside_time_window():
@@ -510,7 +668,7 @@ def test_fresh_water_dose_waits_for_late_water_meter_update():
     assert state.reason == "pool_voll"
     assert state.last_fill_liters == 12.0
     assert state.last_dose_ml == pytest.approx(1.2)
-    assert state.last_dose_reason == "frischwasser"
+    assert state.last_dose_reason == "brunnenwasser"
 
 
 def test_running_pool_fill_continues_after_time_window_end():

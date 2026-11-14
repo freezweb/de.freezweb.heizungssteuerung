@@ -1,0 +1,160 @@
+--- a/src/heizung/__main__.py
++++ b/src/heizung/__main__.py
+@@ -221,4 +221,8 @@
+     brunnen_purge_was_open = False
+     brunnen_control_last_monotonic: float | None = None
++    brunnen_cycle_max_s = 0.0
++    brunnen_cycle_count = 0
++    brunnen_cycle_slow_count = 0
++    brunnen_cycle_report_ts = time.monotonic()
+     flowmeter_next_poll_ts = 0.0
+     flowmeter_task: asyncio.Task | None = None
+@@ -227,4 +231,6 @@
+     applied_ao: dict[str, float] = {}
+     pump_group_snapshots: dict[str, PumpGroupSnapshot] = {}
++    pump_group_task: asyncio.Task | None = None
++    pool_prodino_task: asyncio.Task | None = None
+     keller_relay_last_ok_ts: float | None = None
+     keller_relay_online: bool | None = None
+@@ -324,23 +330,34 @@
+ 
+             snapshot = await io_backend.read_all()
++            if pump_group_task is not None and pump_group_task.done():
++                try:
++                    pump_group_snapshots = pump_group_task.result()
++                except Exception as exc:
++                    pump_group_snapshots = {name: PumpGroupSnapshot(online=False) for name in pump_group_clients}
++                    log.warning("Pumpengruppen Hintergrundabfrage fehlgeschlagen: %s", exc)
++                pump_group_task = None
++            if pool_prodino_task is not None and pool_prodino_task.done():
++                try:
++                    result, completed_ts = pool_prodino_task.result()
++                    if result is not None:
++                        pool_prodino_snapshot = result
++                        pool_prodino_online = True
++                        pool_prodino_last_ok_ts = completed_ts
++                        pool_prodino_error = ""
++                except Exception as exc:
++                    if pool_prodino_online is not False:
++                        log.warning("Pool-Prodino Modbus nicht erreichbar: %s", exc)
++                    pool_prodino_online = False
++                    pool_prodino_error = str(exc)
++                    pool_prodino_client.reset_cache()
++                pool_prodino_task = None
+             if heating_tick and pool_controller is not None:
+-                if pool_prodino_client is not None and now_ts >= pool_prodino_next_poll_ts:
+-                    pool_prodino_next_poll_ts = now_ts + pool_prodino_config.poll_interval_s
+-                    try:
+-                        pool_prodino_snapshot = await pool_prodino_client.read_snapshot()
+-                        pool_prodino_online = True
+-                        pool_prodino_last_ok_ts = now_ts
+-                        pool_prodino_error = ""
+-                    except Exception as exc:
+-                        if pool_prodino_online is not False:
+-                            log.warning("Pool-Prodino Modbus nicht erreichbar: %s", exc)
+-                        pool_prodino_online = False
+-                        pool_prodino_error = str(exc)
+-                        pool_prodino_client.reset_cache()
+                 if pool_prodino_client is not None:
+                     snapshot = _merge_prodino_pool_modbus_snapshot(
+                         controller_config,
+                         snapshot,
+-                        pool_prodino_snapshot if pool_prodino_online else None,
++                        pool_prodino_snapshot if _prodino_modbus_online(
++                            pool_prodino_last_ok_ts, pool_prodino_online, pool_prodino_config, time.time()
++                        ) else None,
+                         pool_prodino_config,
+                     )
+@@ -400,4 +417,21 @@
+             )
+             brunnen_control_now = time.monotonic()
++            actual_cycle_s = (cycle_s if brunnen_control_last_monotonic is None
++                              else brunnen_control_now - brunnen_control_last_monotonic)
++            brunnen_cycle_max_s = max(brunnen_cycle_max_s, actual_cycle_s)
++            brunnen_cycle_count += 1
++            brunnen_cycle_slow_count += int(actual_cycle_s > max(0.2, cycle_s * 2))
++            if brunnen_control_now - brunnen_cycle_report_ts >= 10.0:
++                mqtt.publish_json(f"{mqtt.base}/brunnen/zyklus/state", {
++                    "nominal_ms": round(cycle_s * 1000, 1),
++                    "max_ms": round(brunnen_cycle_max_s * 1000, 1),
++                    "mean_ms": round((brunnen_control_now - brunnen_cycle_report_ts) * 1000 / brunnen_cycle_count, 1),
++                    "cycles": brunnen_cycle_count,
++                    "slow_cycles": brunnen_cycle_slow_count,
++                }, retain=True)
++                brunnen_cycle_report_ts = brunnen_control_now
++                brunnen_cycle_max_s = 0.0
++                brunnen_cycle_count = 0
++                brunnen_cycle_slow_count = 0
+             brunnen_cycle_s = _elapsed_control_cycle_s(
+                 cycle_s,
+@@ -626,25 +660,19 @@
+             if pool_output_tick and pool_controller is not None:
+                 if pool_prodino_client is not None:
+-                    try:
+-                        await _write_prodino_pool_modbus_outputs(
+-                            pool_prodino_client,
+-                            controller_config,
+-                            applied_do,
+-                            pool_prodino_config,
+-                        )
+-                    except Exception as exc:
+-                        pool_prodino_online = False
+-                        pool_prodino_error = str(exc)
+-                        pool_prodino_client.reset_cache()
+-                        log.warning("Pool-Prodino Modbus Schreiben fehlgeschlagen: %s", exc)
++                    if pool_prodino_task is None:
++                        read_status = now_ts >= pool_prodino_next_poll_ts
++                        if read_status:
++                            pool_prodino_next_poll_ts = now_ts + pool_prodino_config.poll_interval_s
++                        pool_prodino_task = asyncio.create_task(_exchange_prodino_pool(
++                            pool_prodino_client, controller_config, dict(applied_do),
++                            pool_prodino_config, read_status=read_status,
++                        ))
+                 else:
+                     _write_prodino_pool_outputs(mqtt, controller_config, applied_do, pool_prodino_config)
+-            if heating_tick and pump_group_clients:
+-                await _write_pump_groups(controller_config, pump_group_clients, applied_do, applied_ao)
+-                pump_group_snapshots = await _read_pump_groups(
+-                    controller_config,
+-                    pump_group_clients,
+-                    pump_group_snapshots,
+-                )
++            if heating_tick and pump_group_clients and pump_group_task is None:
++                pump_group_task = asyncio.create_task(_exchange_pump_groups(
++                    controller_config, pump_group_clients, dict(applied_do),
++                    dict(applied_ao), dict(pump_group_snapshots),
++                ))
+             if heating_tick and keller_relay_client is not None:
+                 try:
+@@ -779,4 +807,6 @@
+             await _sleep_remaining(stop, cycle_s, started)
+     finally:
++        # No outstanding background write may run after the shutdown all-off command.
++        await _cancel_io_tasks(pool_prodino_task, pump_group_task)
+         await io_backend.set_cpu_leds({"A1": "off", "A2": "off", "A3": "off", "A4": "off", "A5": "off"})
+         if keller_relay_client is not None:
+@@ -969,4 +999,24 @@
+         return False
+     return now_ts - last_ok_ts <= config.health_timeout_s
++
++
++async def _cancel_io_tasks(*tasks: asyncio.Task | None) -> None:
++    active = [task for task in tasks if task is not None]
++    for task in active:
++        task.cancel()
++    if active:
++        await asyncio.gather(*active, return_exceptions=True)
++
++
++async def _exchange_prodino_pool(client, app_config, applied_do, config, *, read_status):
++    # One task owns both directions so commands cannot overlap on a Modbus client.
++    await _write_prodino_pool_modbus_outputs(client, app_config, applied_do, config)
++    result = await client.read_snapshot() if read_status else None
++    return result, time.time()
++
++
++async def _exchange_pump_groups(app_config, clients, applied_do, applied_ao, previous):
++    await _write_pump_groups(app_config, clients, applied_do, applied_ao)
++    return await _read_pump_groups(app_config, clients, previous)
+ 
+ 

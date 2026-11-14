@@ -1,0 +1,75 @@
+# Display-only water-side estimate. No actuator, MQTT write or control action.
+# Zero means no flow assumption, never a measured zero flow.
+input_number:
+  sunex_volumenstrom_annahme:
+    name: SUNEX Volumenstrom Annahme
+    min: 0
+    max: 4.02
+    step: 0.01
+    mode: box
+    unit_of_measurement: "m\u00b3/h"
+    icon: mdi:waves-arrow-right
+
+template:
+  - sensor:
+      - name: SUNEX Spreizung
+        unique_id: sunex_water_temperature_difference
+        unit_of_measurement: K
+        state_class: measurement
+        icon: mdi:thermometer-lines
+        availability: >-
+          {% set age = as_timestamp(now()) - as_timestamp(states('sensor.nexus_last_seen'), 0) %}
+          {% set hot = states('sensor.nexus_water_outlet_temperature') %}
+          {% set cold = states('sensor.nexus_water_inlet_temperature') %}
+          {{ 0 <= age < 120 and is_number(hot) and is_number(cold)
+             and -30 <= hot | float(-999) <= 100 and -30 <= cold | float(-999) <= 100 }}
+        state: >-
+          {% set hot = states('sensor.nexus_water_outlet_temperature') %}
+          {% set cold = states('sensor.nexus_water_inlet_temperature') %}
+          {{ ((hot | float - cold | float) | round(2)) if is_number(hot) and is_number(cold) else none }}
+      - name: SUNEX Waermeleistung geschaetzt
+        unique_id: sunex_water_thermal_power_estimated
+        unit_of_measurement: kW
+        device_class: power
+        state_class: measurement
+        icon: mdi:heat-wave
+        availability: >-
+          {% set age = as_timestamp(now()) - as_timestamp(states('sensor.nexus_last_seen'), 0) %}
+          {% set hot = states('sensor.nexus_water_outlet_temperature') %}
+          {% set cold = states('sensor.nexus_water_inlet_temperature') %}
+          {% set flow = states('input_number.sunex_volumenstrom_annahme') %}
+          {{ 0 <= age < 120 and is_number(hot) and is_number(cold)
+             and -30 <= hot | float(-999) <= 100 and -30 <= cold | float(-999) <= 100
+             and is_number(flow) and 0 < flow | float(0) <= 4.02
+             and is_state('binary_sensor.nexus_flow_switch_closed', 'on') }}
+        state: >-
+          {% set hot = states('sensor.nexus_water_outlet_temperature') %}
+          {% set cold = states('sensor.nexus_water_inlet_temperature') %}
+          {% set flow = states('input_number.sunex_volumenstrom_annahme') %}
+          {{ (1.163 * flow | float * (hot | float - cold | float)) | round(2)
+             if is_number(hot) and is_number(cold) and is_number(flow) and flow | float > 0 else none }}
+        attributes:
+          berechnung: "1.163 * Volumenstrom [m3/h] * (SUNEX Auslass - Einlass) [K]"
+          messgrenze: "Waermeeintrag an der SUNEX, vor Leitungsverlusten und Verteilung auf Haus/Pool"
+          qualitaet: "Schaetzung mit konstantem, manuell vorgegebenem Volumenstrom; kein Waermezaehler"
+          medium: "Wasser; nicht fuer unbekannte Glykolmischung kalibriert"
+          volumenstrom_annahme_m3_h: "{{ states('input_number.sunex_volumenstrom_annahme') | float(none) }}"
+      - name: SUNEX Waermeleistung Status
+        unique_id: sunex_water_thermal_power_status
+        icon: mdi:information-outline
+        state: >-
+          {% set age = as_timestamp(now()) - as_timestamp(states('sensor.nexus_last_seen'), 0) %}
+          {% set hot = states('sensor.nexus_water_outlet_temperature') %}
+          {% set cold = states('sensor.nexus_water_inlet_temperature') %}
+          {% if not 0 <= age < 120 %}Busdaten fehlen oder veraltet
+          {% elif not is_number(hot) or not is_number(cold) or not -30 <= hot | float(-999) <= 100 or not -30 <= cold | float(-999) <= 100 %}Temperaturdaten ungueltig
+          {% elif not 0 < states('input_number.sunex_volumenstrom_annahme') | float(0) <= 4.02 %}Volumenstrom fehlt
+          {% elif not is_state('binary_sensor.nexus_flow_switch_closed', 'on') %}Stroemung nicht bestaetigt
+          {% else %}Schaetzwert mit konstantem Volumenstrom{% endif %}
+      - name: SUNEX Waermeleistung Anzeige
+        unique_id: sunex_water_thermal_power_display
+        icon: mdi:heat-wave
+        state: >-
+          {% set power = states('sensor.sunex_waermeleistung_geschaetzt') %}
+          {% if is_number(power) %}Pth ~{{ power | float | round(1) }} kW
+          {% else %}Pth -- kW{% endif %}

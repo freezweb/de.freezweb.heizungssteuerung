@@ -1,0 +1,32 @@
+{
+  "DO02": {
+    "hand": true,
+    "seit_ts": 100.0,
+    "wert": false
+  },
+  "DO18": {
+    "hand": true,
+    "seit_ts": 100.0,
+    "wert": false
+  },
+  "DO19": {
+    "hand": true,
+    "seit_ts": 100.0,
+    "wert": false
+  },
+  "K-DO01": {
+    "hand": true,
+    "seit_ts": 100.0,
+    "wert": false
+  },
+  "K-DO02": {
+    "hand": true,
+    "seit_ts": 100.0,
+    "wert": false
+  },
+  "K-DO03": {
+    "hand": true,
+    "seit_ts": 100.0,
+    "wert": false
+  }
+}

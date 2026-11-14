@@ -1,0 +1,180 @@
+﻿{
+    "id":  "1785787300001",
+    "alias":  "Hoflicht gemeinsame Bewegungsschaltung",
+    "description":  "Ein Hof mit drei Bewegungsmelder-Orten: irgendein Bewegungsmelder schaltet alle Hoflichter ein; erst wenn alle Bewegungsmelder frei sind, startet der gemeinsame 5-Minuten-Nachlauf.",
+    "triggers":  [
+                     {
+                         "trigger":  "state",
+                         "entity_id":  [
+                                           "binary_sensor.garten_hoflicht_mull_eingang_0",
+                                           "binary_sensor.garten_hoflicht_heizung_eingang_0",
+                                           "binary_sensor.garage_hoflicht_gemuse_eingang_0"
+                                       ],
+                         "to":  "on",
+                         "id":  "motion_on"
+                     },
+                     {
+                         "trigger":  "state",
+                         "entity_id":  [
+                                           "binary_sensor.garten_hoflicht_mull_eingang_0",
+                                           "binary_sensor.garten_hoflicht_heizung_eingang_0",
+                                           "binary_sensor.garage_hoflicht_gemuse_eingang_0"
+                                       ],
+                         "to":  "off",
+                         "id":  "motion_clear"
+                     },
+                     {
+                         "trigger":  "state",
+                         "entity_id":  [
+                                           "binary_sensor.garten_hoflicht_mull_eingang_0",
+                                           "binary_sensor.garten_hoflicht_heizung_eingang_0",
+                                           "binary_sensor.garage_hoflicht_gemuse_eingang_0"
+                                       ],
+                         "to":  "unavailable",
+                         "id":  "motion_clear"
+                     },
+                     {
+                         "trigger":  "state",
+                         "entity_id":  [
+                                           "binary_sensor.garten_hoflicht_mull_eingang_0",
+                                           "binary_sensor.garten_hoflicht_heizung_eingang_0",
+                                           "binary_sensor.garage_hoflicht_gemuse_eingang_0"
+                                       ],
+                         "to":  "unknown",
+                         "id":  "motion_clear"
+                     },
+                     {
+                         "trigger":  "time_pattern",
+                         "minutes":  "/1",
+                         "id":  "check_clear"
+                     },
+                     {
+                         "trigger":  "homeassistant",
+                         "event":  "start",
+                         "id":  "check_clear"
+                     },
+                     {
+                         "trigger":  "event",
+                         "event_type":  "timer.finished",
+                         "event_data":  {
+                                            "entity_id":  "timer.hoflicht_bewegungsmelder_nachlauf"
+                                        },
+                         "id":  "timer_finished"
+                     }
+                 ],
+    "conditions":  [
+
+                   ],
+    "actions":  [
+                    {
+                        "choose":  [
+                                       {
+                                           "conditions":  [
+                                                              {
+                                                                  "condition":  "trigger",
+                                                                  "id":  "motion_on"
+                                                              },
+                                                              {
+                                                                  "condition":  "state",
+                                                                  "entity_id":  "input_boolean.hoflicht_bewegungsmelder_freigabe",
+                                                                  "state":  "on"
+                                                              }
+                                                          ],
+                                           "sequence":  [
+                                                            {
+                                                                "action":  "timer.cancel",
+                                                                "target":  {
+                                                                               "entity_id":  "timer.hoflicht_bewegungsmelder_nachlauf"
+                                                                           },
+                                                                "data":  {
+
+                                                                         }
+                                                            },
+                                                            {
+                                                                "action":  "homeassistant.turn_on",
+                                                                "target":  {
+                                                                               "entity_id":  [
+                                                                                                 "switch.garten_hoflicht_mull",
+                                                                                                 "switch.garten_hoflicht_heizung",
+                                                                                                 "switch.garage_hoflicht_gemuse"
+                                                                                             ]
+                                                                           },
+                                                                "data":  {
+
+                                                                         }
+                                                            }
+                                                        ]
+                                       },
+                                       {
+                                           "conditions":  [
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ trigger.id in [\u0027motion_clear\u0027, \u0027check_clear\u0027] }}"
+                                                              },
+                                                              {
+                                                                  "condition":  "state",
+                                                                  "entity_id":  "input_boolean.hoflicht_bewegungsmelder_freigabe",
+                                                                  "state":  "on"
+                                                              },
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ not is_state(\u0027binary_sensor.garten_hoflicht_mull_eingang_0\u0027, \u0027on\u0027) and not is_state(\u0027binary_sensor.garten_hoflicht_heizung_eingang_0\u0027, \u0027on\u0027) and not is_state(\u0027binary_sensor.garage_hoflicht_gemuse_eingang_0\u0027, \u0027on\u0027) }}"
+                                                              },
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ is_state(\u0027switch.garten_hoflicht_mull\u0027, \u0027on\u0027) or is_state(\u0027switch.garten_hoflicht_heizung\u0027, \u0027on\u0027) or is_state(\u0027switch.garage_hoflicht_gemuse\u0027, \u0027on\u0027) }}"
+                                                              },
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ trigger.id == \u0027motion_clear\u0027 or is_state(\u0027timer.hoflicht_bewegungsmelder_nachlauf\u0027, \u0027idle\u0027) }}"
+                                                              }
+                                                          ],
+                                           "sequence":  [
+                                                            {
+                                                                "action":  "timer.start",
+                                                                "target":  {
+                                                                               "entity_id":  "timer.hoflicht_bewegungsmelder_nachlauf"
+                                                                           },
+                                                                "data":  {
+                                                                             "duration":  "{% set seconds = (states(\u0027input_number.hoflicht_nachlauf_sollzeit\u0027) | float(5) * 60) | int %}\n{{ \u0027%02d:%02d:%02d\u0027 | format(seconds // 3600, (seconds % 3600) // 60, seconds % 60) }}"
+                                                                         }
+                                                            }
+                                                        ]
+                                       },
+                                       {
+                                           "conditions":  [
+                                                              {
+                                                                  "condition":  "trigger",
+                                                                  "id":  "timer_finished"
+                                                              },
+                                                              {
+                                                                  "condition":  "state",
+                                                                  "entity_id":  "input_boolean.hoflicht_bewegungsmelder_freigabe",
+                                                                  "state":  "on"
+                                                              },
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ not is_state(\u0027binary_sensor.garten_hoflicht_mull_eingang_0\u0027, \u0027on\u0027) and not is_state(\u0027binary_sensor.garten_hoflicht_heizung_eingang_0\u0027, \u0027on\u0027) and not is_state(\u0027binary_sensor.garage_hoflicht_gemuse_eingang_0\u0027, \u0027on\u0027) }}"
+                                                              }
+                                                          ],
+                                           "sequence":  [
+                                                            {
+                                                                "action":  "homeassistant.turn_off",
+                                                                "target":  {
+                                                                               "entity_id":  [
+                                                                                                 "switch.garten_hoflicht_mull",
+                                                                                                 "switch.garten_hoflicht_heizung",
+                                                                                                 "switch.garage_hoflicht_gemuse"
+                                                                                             ]
+                                                                           },
+                                                                "data":  {
+
+                                                                         }
+                                                            }
+                                                        ]
+                                       }
+                                   ]
+                    }
+                ],
+    "mode":  "restart"
+}

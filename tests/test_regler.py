@@ -15,6 +15,12 @@ def test_regler_parameters_overlay_settings(tmp_path: Path):
     assert regler.set("brauchwasser_soll_c", "52,5") is True
     assert regler.set("brauchwasser_hysterese_k", 6) is True
     assert regler.set("brauchwasser_kessel_reserve_k", 12) is True
+    assert regler.set("pool_zieltemperatur_c", "34,5") is True
+    assert regler.set("pool_heizung_hysterese_k", "0,7") is True
+    assert regler.set("pool_heizung_vl_min_c", 37) is True
+    assert regler.set("pool_heizung_vl_max_c", 49) is True
+    assert regler.set("pool_heizung_vl_basis_delta_k", 4) is True
+    assert regler.set("pool_heizung_vl_verstaerkung", "1,8") is True
     assert regler.set("brunnen_min_druck_bar", "2,1") is True
     assert regler.set("brunnen_max_druck_bar", "4,5") is True
     assert regler.set("brunnen_regeldruck_bar", "3,3") is True
@@ -23,6 +29,7 @@ def test_regler_parameters_overlay_settings(tmp_path: Path):
     assert regler.set("brunnen_kp_pct_pro_bar", "45") is True
     assert regler.set("brunnen_fu_ramp_up_pct_s", "120") is True
     assert regler.set("brunnen_fu_ramp_down_pct_s", "240") is True
+    assert regler.set("brunnen_fu_stop_ramp_down_pct_s", "30") is True
     assert regler.set("brunnen_flow_min_l_min", "0,3") is True
     assert regler.set("brunnen_flow_timeout_s", "180") is True
     assert regler.set("brunnen_flow_stop_tolerance_bar", "0,4") is True
@@ -48,6 +55,12 @@ def test_regler_parameters_overlay_settings(tmp_path: Path):
     assert settings["brauchwasser"]["soll_c"] == 52.5
     assert settings["brauchwasser"]["hysterese_k"] == 6.0
     assert settings["brauchwasser"]["kessel_reserve_k"] == 12.0
+    assert settings["pool"]["zieltemperatur_c"] == 34.5
+    assert settings["pool"]["heizung_hysterese_k"] == 0.7
+    assert settings["pool"]["heizung_vl_min_c"] == 37.0
+    assert settings["pool"]["heizung_vl_max_c"] == 49.0
+    assert settings["pool"]["heizung_vl_basis_delta_k"] == 4.0
+    assert settings["pool"]["heizung_vl_verstaerkung"] == 1.8
     assert settings["brunnen"]["min_druck_bar"] == 2.1
     assert settings["brunnen"]["max_druck_bar"] == 4.5
     assert settings["brunnen"]["regeldruck_bar"] == 3.3
@@ -56,6 +69,7 @@ def test_regler_parameters_overlay_settings(tmp_path: Path):
     assert settings["brunnen"]["kp_pct_pro_bar"] == 45.0
     assert settings["brunnen"]["fu_ramp_up_pct_s"] == 120.0
     assert settings["brunnen"]["fu_ramp_down_pct_s"] == 240.0
+    assert settings["brunnen"]["fu_stop_ramp_down_pct_s"] == 30.0
     assert settings["brunnen"]["flow_min_l_min"] == 0.3
     assert settings["brunnen"]["flow_timeout_s"] == 180.0
     assert settings["brunnen"]["flow_stop_regeldruck_tolerance_bar"] == 0.4
@@ -93,6 +107,7 @@ def test_brunnen_regler_parameters_are_clamped():
     assert regler.set("brunnen_kp_pct_pro_bar", 300) is True
     assert regler.set("brunnen_fu_ramp_up_pct_s", 0) is True
     assert regler.set("brunnen_fu_ramp_down_pct_s", 2000) is True
+    assert regler.set("brunnen_fu_stop_ramp_down_pct_s", 0) is True
     assert regler.set("brunnen_flow_min_l_min", 99) is True
     assert regler.set("brunnen_flow_timeout_s", 1) is True
     assert regler.set("brunnen_flow_stop_tolerance_bar", 99) is True
@@ -102,6 +117,7 @@ def test_brunnen_regler_parameters_are_clamped():
     assert regler.brunnen_kp_pct_pro_bar == 200.0
     assert regler.brunnen_fu_ramp_up_pct_s == 1.0
     assert regler.brunnen_fu_ramp_down_pct_s == 1000.0
+    assert regler.brunnen_fu_stop_ramp_down_pct_s == 1.0
     assert regler.brunnen_flow_min_l_min == 20.0
     assert regler.brunnen_flow_timeout_s == 10.0
     assert regler.brunnen_flow_stop_tolerance_bar == 2.0

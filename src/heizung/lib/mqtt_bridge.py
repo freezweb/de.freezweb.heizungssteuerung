@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import queue
 import time
 from dataclasses import dataclass
 from typing import Any
+
+from .outside_temperature import OutsideTemperatureSample
+from .plant_observer import PlantTelemetry
 
 log = logging.getLogger(__name__)
 
@@ -40,6 +44,14 @@ class MqttBridge:
         self.prodino_pool_online: bool | None = None
         self.prodino_pool_inputs: dict[int, bool] = {}
         self.prodino_pool_relays: dict[int, bool] = {}
+        self.pool_temperature_c: float | None = None
+        self.pool_temperature_last_seen_ts: float | None = None
+        self.outside_temperature: OutsideTemperatureSample | None = None
+        self.plant_telemetry: PlantTelemetry | None = None
+        self.sunex_packet = None
+        self.sunex_online = None
+        self.sunex_pump_start = None
+        self.house_occupied: bool | None = None
         self.demands: dict[str, Demand] = {}
         self.pv: dict[str, bool] = {"ueberschuss": False, "mangel": False}
         self._commands: queue.SimpleQueue[MqttCommand] = queue.SimpleQueue()
@@ -97,14 +109,17 @@ class MqttBridge:
                 return commands
 
     def publish(self, topic: str, payload: Any, retain: bool = False, force: bool = False) -> None:
-        if self._client is None:
+        if self._client is None or not self.connected:
             return
         if not isinstance(payload, str):
             payload = json.dumps(payload, separators=(",", ":"))
-        if not force and self._last_published.get(topic) == payload:
+        published = self._last_published
+        if not force and published.get(topic) == payload:
             return
-        self._last_published[topic] = payload
-        self._client.publish(topic, payload=payload, qos=0, retain=retain)
+        result = self._client.publish(topic, payload=payload, qos=0, retain=retain)
+        # A reconnect replaces this cache, including while publish is in flight.
+        if result.rc == 0 and self.connected and published is self._last_published:
+            published[topic] = payload
 
     def publish_json(self, topic: str, payload: dict[str, Any], retain: bool = False) -> None:
         self.publish(topic, payload, retain=retain)
@@ -150,6 +165,7 @@ class MqttBridge:
         if _reason_code_value(reason_code) != 0:
             log.warning("MQTT-Verbindung fehlgeschlagen: %s", reason_code)
             return
+        self._last_published = {}
         self.connected = True
         self.last_seen_ts = time.time()
         status_topic = self.config.get("topics", {}).get("status", f"{self.base}/status")
@@ -167,12 +183,24 @@ class MqttBridge:
             f"{self.base}/tor/+/cmd",
             f"{self.base}/failsafe/force",
             f"{self.base}/ha/heartbeat",
+            f"{self.base}/anwesenheit/zuhause/state",
+            f"{self.base}/brauchwasser/abwesenheit/mode/set",
             f"{self.base}/prodino_pool/status",
             f"{self.base}/prodino_pool/input/+/state",
             f"{self.base}/prodino_pool/relay/+/state",
             f"{self.base}/prodino_pool/pool_schwimmer_zu_leer/state",
             f"{self.base}/prodino_pool/pool_schwimmer_voll/state",
             f"{self.base}/pool/flockung/kanister/reset",
+            f"{self.base}/pool/flockung/manuelle_zugabe/set",
+            f"{self.base}/pool/temperatur/state",
+            f"{self.base}/ha/aussentemperatur/state",
+            f"{self.base}/ha/anlage/state",
+            f"{self.base}/nexus/state",
+            f"{self.base}/nexus/availability",
+            f"{self.base}/nexus/pump_start",
+            f"{self.base}/rasen_bewaesserung/+/set",
+            f"{self.base}/rasen_bewaesserung/start",
+            f"{self.base}/rasen_bewaesserung/stop",
             *self._peer_topics(),
         ):
             client.subscribe(topic)
@@ -180,6 +208,7 @@ class MqttBridge:
 
     def _on_disconnect(self, _client: Any, _userdata: Any, *args: Any) -> None:
         self.connected = False
+        self._last_published = {}
         log.warning("MQTT getrennt: %s", args[0] if args else "unbekannt")
 
     def _on_message(self, _client: Any, _userdata: Any, msg: Any) -> None:
@@ -192,10 +221,62 @@ class MqttBridge:
         except json.JSONDecodeError:
             payload = payload_raw
 
+        if payload_raw == "" and parts and parts[-1] == "set":
+            log.info("Leeres MQTT-Set-Kommando ignoriert: %s", topic)
+            return
+
+        if topic == f"{self.base}/ha/anlage/state":
+            sample = PlantTelemetry.parse(payload, time.time())
+            previous = self.plant_telemetry
+            if sample is not None and (previous is None or sample.sent_at > previous.sent_at):
+                self.plant_telemetry = sample
+            return
+
+        if topic == f"{self.base}/nexus/state":
+            self.sunex_packet = (payload, time.time())
+            return
+        if topic == f"{self.base}/nexus/availability":
+            self.sunex_online = payload_raw == 'online'
+            return
+        if topic == f"{self.base}/nexus/pump_start":
+            if not getattr(msg, 'retain', False):
+                self.sunex_pump_start = payload
+            return
+
+        if topic == f"{self.base}/ha/aussentemperatur/state":
+            if isinstance(payload, dict) and payload.get("available") is False:
+                self.outside_temperature = None
+                return
+            sample = OutsideTemperatureSample.parse(payload, time.time())
+            previous = self.outside_temperature
+            if sample is not None and (previous is None or sample.observed_at >= previous.observed_at):
+                self.outside_temperature = sample
+            return
+
+        if topic == f"{self.base}/pool/temperatur/state":
+            try:
+                value = float(str(payload).replace(",", "."))
+            except (TypeError, ValueError):
+                value = float("nan")
+            # Invalid telegrams must neither erase nor renew the last valid sample.
+            if math.isfinite(value) and 0.0 <= value <= 45.0:
+                self.pool_temperature_c = value
+                self.pool_temperature_last_seen_ts = time.time()
+            log.debug("Pooltemperatur per MQTT: %r", self.pool_temperature_c)
+            return
+
         log.info("MQTT Kommando empfangen: %s payload=%r", topic, payload_raw)
 
         if topic == f"{self.base}/ha/heartbeat":
             self.last_ha_heartbeat_ts = time.time()
+            return
+
+        if topic == f"{self.base}/anwesenheit/zuhause/state":
+            self.house_occupied = _as_bool(payload)
+            return
+
+        if topic == f"{self.base}/brauchwasser/abwesenheit/mode/set":
+            self._commands.put(MqttCommand("brauchwasser_abwesenheit_mode_set", "brauchwasser_abwesenheit", payload))
             return
 
         if topic in self._peer_topics():
@@ -296,6 +377,22 @@ class MqttBridge:
 
         if topic == f"{self.base}/pool/flockung/kanister/reset":
             self._commands.put(MqttCommand("pool_flockung_canister_reset", "pool_flockung", payload))
+            return
+
+        if topic == f"{self.base}/pool/flockung/manuelle_zugabe/set":
+            self._commands.put(MqttCommand("pool_flockung_manual_dose", "pool_flockung", payload))
+            return
+
+        if len(parts) == 4 and parts[1] == "rasen_bewaesserung" and parts[3] == "set":
+            self._commands.put(MqttCommand("rasen_bewaesserung_set", parts[2], payload))
+            return
+
+        if topic == f"{self.base}/rasen_bewaesserung/start":
+            self._commands.put(MqttCommand("rasen_bewaesserung_start", "rasen_bewaesserung", payload))
+            return
+
+        if topic == f"{self.base}/rasen_bewaesserung/stop":
+            self._commands.put(MqttCommand("rasen_bewaesserung_stop", "rasen_bewaesserung", payload))
             return
 
     def _handle_prodino_pool_message(self, parts: list[str], payload: Any) -> None:

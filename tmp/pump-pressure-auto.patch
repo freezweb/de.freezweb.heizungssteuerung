@@ -1,0 +1,39 @@
+--- a/src/heizung/__main__.py
++++ b/src/heizung/__main__.py
+@@ -2304,13 +2304,14 @@
+     for channel_id, channel in app_config.io_map.do.items():
+         if only_channel_ids is not None and channel_id not in only_channel_ids:
+             continue
+-        value, _hand = hand_auto.apply(channel, auto_do.get(channel_id, False), now_ts)
++        auto_value = auto_do.get(channel_id, False)
++        if _is_pressure_locked_heating_pump_output(channel, app_config, snapshot):
++            auto_value = False
++        value, _hand = hand_auto.apply(channel, auto_value, now_ts)
+         applied_do[channel_id] = bool(value)
+         if channel.komponente == "brunnen_pumpe_freigabe" and brunnen_ao_hand_zero:
+             applied_do[channel_id] = False
+         if _is_hard_locked_burner_output(channel, app_config, snapshot):
+-            applied_do[channel_id] = False
+-        if _is_hard_locked_heating_pump_output(channel, app_config, snapshot):
+             applied_do[channel_id] = False
+         if channel.komponente in (disabled_physical_output_components or set()):
+             continue
+@@ -2380,7 +2381,7 @@
+     return bool(_oelbrenner_hard_safety_reasons(app_config, snapshot))
+ 
+ 
+-def _is_hard_locked_heating_pump_output(
++def _is_pressure_locked_heating_pump_output(
+     channel: ChannelConfig,
+     app_config: AppConfig,
+     snapshot: HardwareSnapshot,
+@@ -2441,6 +2442,9 @@
+         "pumpe_klima_og",
+         "pumpe_hk_backup",
+     }
++    settings = getattr(app_config, "settings", {})
++    components.update(group.pump_component for group in pump_group_configs_from_settings(settings).values())
++    components.update(group.pump_component for group in KellerRelayConfig.from_settings(settings).groups.values())
+     ids: set[str] = set()
+     for channel in app_config.io_map.do.values():
+         if channel.komponente in components:

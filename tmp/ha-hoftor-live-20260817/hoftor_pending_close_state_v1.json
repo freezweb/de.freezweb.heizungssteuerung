@@ -1,0 +1,94 @@
+{
+    "id":  "hoftor_pending_close_state_v1",
+    "alias":  "Hoftor - Schliesswunsch persistent vormerken",
+    "description":  "Merkt jeden Schliesswunsch retained vor, bis die Kamera den geschlossenen Zustand bestaetigt. Ein neuer Oeffnungswunsch hebt die Vormerkung auf.",
+    "triggers":  [
+                     {
+                         "trigger":  "mqtt",
+                         "topic":  "heizung/tor/fahrwunsch",
+                         "id":  "fahrwunsch"
+                     },
+                     {
+                         "trigger":  "state",
+                         "entity_id":  "sensor.heizung_hauptsteuerung_tor_status",
+                         "to":  "Tor Geschlossen",
+                         "id":  "geschlossen"
+                     }
+                 ],
+    "conditions":  [
+
+                   ],
+    "actions":  [
+                    {
+                        "choose":  [
+                                       {
+                                           "conditions":  [
+                                                              {
+                                                                  "condition":  "trigger",
+                                                                  "id":  "geschlossen"
+                                                              }
+                                                          ],
+                                           "sequence":  [
+                                                            {
+                                                                "action":  "mqtt.publish",
+                                                                "data":  {
+                                                                             "topic":  "heizung/tor/schliesswunsch_ausstehend",
+                                                                             "payload":  "0",
+                                                                             "retain":  true,
+                                                                             "qos":  1
+                                                                         }
+                                                            }
+                                                        ]
+                                       },
+                                       {
+                                           "conditions":  [
+                                                              {
+                                                                  "condition":  "trigger",
+                                                                  "id":  "fahrwunsch"
+                                                              },
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ trigger.payload_json.command == \u0027schliessen\u0027 }}"
+                                                              }
+                                                          ],
+                                           "sequence":  [
+                                                            {
+                                                                "action":  "mqtt.publish",
+                                                                "data":  {
+                                                                             "topic":  "heizung/tor/schliesswunsch_ausstehend",
+                                                                             "payload":  "1",
+                                                                             "retain":  true,
+                                                                             "qos":  1
+                                                                         }
+                                                            }
+                                                        ]
+                                       },
+                                       {
+                                           "conditions":  [
+                                                              {
+                                                                  "condition":  "trigger",
+                                                                  "id":  "fahrwunsch"
+                                                              },
+                                                              {
+                                                                  "condition":  "template",
+                                                                  "value_template":  "{{ trigger.payload_json.command == \u0027oeffnen_ganz\u0027 }}"
+                                                              }
+                                                          ],
+                                           "sequence":  [
+                                                            {
+                                                                "action":  "mqtt.publish",
+                                                                "data":  {
+                                                                             "topic":  "heizung/tor/schliesswunsch_ausstehend",
+                                                                             "payload":  "0",
+                                                                             "retain":  true,
+                                                                             "qos":  1
+                                                                         }
+                                                            }
+                                                        ]
+                                       }
+                                   ]
+                    }
+                ],
+    "mode":  "queued",
+    "max":  10
+}

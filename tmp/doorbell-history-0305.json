@@ -1,0 +1,88 @@
+﻿[
+    {
+        "value":  [
+                      {
+                          "entity_id":  "automation.hausturklingel",
+                          "state":  "on",
+                          "attributes":  {
+                                             "friendly_name":  "HaustÃ¼rklingel"
+                                         },
+                          "last_changed":  "2026-07-29T00:50:00+00:00",
+                          "last_updated":  "2026-07-29T00:50:00+00:00"
+                      }
+                  ],
+        "Count":  1
+    },
+    {
+        "value":  [
+                      {
+                          "entity_id":  "binary_sensor.haupteingang_turklingel",
+                          "state":  "off",
+                          "attributes":  {
+                                             "device_class":  "occupancy",
+                                             "friendly_name":  "G4 Doorbell Pro TÃ¼rklingel"
+                                         },
+                          "last_changed":  "2026-07-29T00:50:00+00:00",
+                          "last_updated":  "2026-07-29T00:50:00+00:00"
+                      },
+                      {
+                          "entity_id":  "binary_sensor.haupteingang_turklingel",
+                          "state":  "unavailable",
+                          "attributes":  {
+                                             "device_class":  "occupancy",
+                                             "friendly_name":  "G4 Doorbell Pro TÃ¼rklingel"
+                                         },
+                          "last_changed":  "2026-07-29T01:03:43.255342+00:00",
+                          "last_updated":  "2026-07-29T01:03:43.255342+00:00"
+                      },
+                      {
+                          "entity_id":  "binary_sensor.haupteingang_turklingel",
+                          "state":  "off",
+                          "attributes":  {
+                                             "device_class":  "occupancy",
+                                             "friendly_name":  "G4 Doorbell Pro TÃ¼rklingel"
+                                         },
+                          "last_changed":  "2026-07-29T01:05:26.753812+00:00",
+                          "last_updated":  "2026-07-29T01:05:26.753812+00:00"
+                      }
+                  ],
+        "Count":  3
+    },
+    {
+        "value":  [
+                      {
+                          "entity_id":  "event.haupteingang_turklingel",
+                          "state":  "2026-07-19T10:57:12.770+00:00",
+                          "attributes":  {
+                                             "event_type":  "ring",
+                                             "device_class":  "doorbell",
+                                             "friendly_name":  "G4 Doorbell Pro TÃ¼rklingel"
+                                         },
+                          "last_changed":  "2026-07-29T00:50:00+00:00",
+                          "last_updated":  "2026-07-29T00:50:00+00:00"
+                      },
+                      {
+                          "entity_id":  "event.haupteingang_turklingel",
+                          "state":  "unavailable",
+                          "attributes":  {
+                                             "device_class":  "doorbell",
+                                             "friendly_name":  "G4 Doorbell Pro TÃ¼rklingel"
+                                         },
+                          "last_changed":  "2026-07-29T01:03:43.495559+00:00",
+                          "last_updated":  "2026-07-29T01:03:43.495559+00:00"
+                      },
+                      {
+                          "entity_id":  "event.haupteingang_turklingel",
+                          "state":  "2026-07-19T10:57:12.770+00:00",
+                          "attributes":  {
+                                             "event_type":  "ring",
+                                             "device_class":  "doorbell",
+                                             "friendly_name":  "G4 Doorbell Pro TÃ¼rklingel"
+                                         },
+                          "last_changed":  "2026-07-29T01:05:26.969388+00:00",
+                          "last_updated":  "2026-07-29T01:05:26.969388+00:00"
+                      }
+                  ],
+        "Count":  3
+    }
+]

@@ -1,0 +1,116 @@
+# Native SUNEX bus telemetry only; this package never sends process commands.
+input_text:
+  sunex_last_notified_fault:
+    name: SUNEX zuletzt gemeldeter Fehlerstatus
+    max: 255
+
+template:
+  - binary_sensor:
+      - name: SUNEX Bus aktuell
+        unique_id: sunex_bus_current
+        device_class: connectivity
+        state: >-
+          {% set age = as_timestamp(now()) - as_timestamp(states('sensor.nexus_last_seen'), 0) %}
+          {{ 0 <= age < 120 }}
+      - name: SUNEX Stoerung
+        unique_id: sunex_native_fault_active
+        device_class: problem
+        availability: >-
+          {{ is_state('binary_sensor.sunex_bus_aktuell', 'on') and
+             states('sensor.sunex_fehlerstatus') not in ['unknown', 'unavailable', ''] }}
+        state: >-
+          {{ states('sensor.sunex_fehlerstatus') != 'Keine gemeldeten Fehler' }}
+      - name: SUNEX Frostschutz Stufe 1
+        unique_id: sunex_primary_antifreeze_status
+        availability: "{{ is_state('binary_sensor.sunex_bus_aktuell','on') and is_number(states('sensor.nexus_r_800c')) }}"
+        state: "{{ (states('sensor.nexus_r_800c') | int(0) // 32) % 2 == 1 }}"
+      - name: SUNEX Frostschutz Stufe 2
+        unique_id: sunex_secondary_antifreeze_status
+        availability: "{{ is_state('binary_sensor.sunex_bus_aktuell','on') and is_number(states('sensor.nexus_r_800c')) }}"
+        state: "{{ (states('sensor.nexus_r_800c') | int(0) // 16) % 2 == 1 }}"
+    sensor:
+      - name: SUNEX Betriebszustand
+        unique_id: sunex_native_operating_state
+        state: >-
+          {% if not is_state('binary_sensor.sunex_bus_aktuell', 'on') %}
+            Busdaten fehlen
+          {% elif states('sensor.sunex_fehlerstatus') in ['unknown', 'unavailable', ''] %}
+            Fehlerstatus unbekannt
+          {% elif not is_state('sensor.sunex_fehlerstatus', 'Keine gemeldeten Fehler') %}
+            Stoerung
+          {% elif is_state('binary_sensor.nexus_defrost', 'on') %}
+            Abtauung
+          {% elif is_state('binary_sensor.sunex_frostschutz_stufe_2', 'on') %}
+            Frostschutz Stufe 2
+          {% elif is_state('binary_sensor.sunex_frostschutz_stufe_1', 'on') %}
+            Frostschutz Stufe 1
+          {% elif is_state('binary_sensor.nexus_compressor_running', 'on') %}
+            Verdichter aktiv
+          {% elif is_state('binary_sensor.nexus_enabled', 'on') %}
+            Bereitschaft
+          {% elif is_state('binary_sensor.nexus_enabled', 'off') %}
+            Ausgeschaltet
+          {% else %}
+            Zustand unbekannt
+          {% endif %}
+      - name: SUNEX Fehlerstatus
+        unique_id: sunex_native_fault_text_filtered
+        availability: >-
+          {{ is_state('binary_sensor.sunex_bus_aktuell', 'on') and
+             states('sensor.nexus_faults') not in ['unknown', 'unavailable', ''] }}
+        state: >-
+          {% set codes = states('sensor.nexus_faults').split(',') | map('trim')
+             | reject('in', ['primary_antifreeze', 'secondary_antifreeze', 'Keine gemeldeten Fehler']) | list %}
+          {{ codes | join(', ') if codes else 'Keine gemeldeten Fehler' }}
+
+automation:
+  - id: sunex_native_fault_notification
+    alias: SUNEX Busstoerung melden
+    description: Native Fehlerwechsel an HA und Telegram; keine Schaltaktionen.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: sensor.sunex_fehlerstatus
+        for: '00:00:15'
+      - trigger: time_pattern
+        minutes: '/1'
+      - trigger: homeassistant
+        event: start
+    variables:
+      fault: "{{ states('sensor.sunex_fehlerstatus') }}"
+      previous: "{{ states('input_text.sunex_last_notified_fault') }}"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.sunex_bus_aktuell
+        state: 'on'
+      - condition: template
+        value_template: "{{ fault not in ['unknown', 'unavailable', ''] and fault != previous }}"
+    actions:
+      - choose:
+          - conditions: "{{ fault != 'Keine gemeldeten Fehler' }}"
+            sequence:
+              - action: persistent_notification.create
+                data:
+                  notification_id: sunex_native_fault
+                  title: SUNEX Waermepumpe - Stoerung
+                  message: "{{ fault }}. Letzte Busantwort: {{ states('sensor.nexus_last_seen') }}"
+              - action: telegram_bot.send_message
+                data:
+                  entity_id: notify.homeassistant_parkstr_5_lanz_haus_4649956506
+                  parse_mode: plain_text
+                  message: "SUNEX Waermepumpe: {{ fault }}. Letzte Busantwort: {{ states('sensor.nexus_last_seen') }}"
+          - conditions: "{{ previous not in ['unknown', 'unavailable', '', 'Keine gemeldeten Fehler'] }}"
+            sequence:
+              - action: persistent_notification.dismiss
+                data:
+                  notification_id: sunex_native_fault
+              - action: telegram_bot.send_message
+                data:
+                  entity_id: notify.homeassistant_parkstr_5_lanz_haus_4649956506
+                  parse_mode: plain_text
+                  message: 'SUNEX Waermepumpe: Der zuvor gemeldete Fehler ist laut frischen Busdaten nicht mehr aktiv.'
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.sunex_last_notified_fault
+        data:
+          value: '{{ fault }}'

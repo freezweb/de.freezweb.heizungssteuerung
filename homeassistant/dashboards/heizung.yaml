@@ -40,7 +40,7 @@ views:
             prefix: "Kreis: "
             style: { left: 45%, top: 24%, color: "#ffffff", font-weight: 700, text-shadow: "0 1px 3px #000" }
           - type: state-label
-            entity: sensor.heizung_hauptsteuerung_heizung_vl_sammel
+            entity: sensor.nexus_water_outlet_temperature
             prefix: "VL "
             style: { left: 45%, top: 31%, color: "#ffdddd", font-weight: 700, text-shadow: "0 1px 3px #000" }
           - type: state-label
@@ -58,7 +58,7 @@ views:
             elements:
               - type: icon
                 icon: mdi:fire
-                title: Oelbrenner Betriebsmeldung
+                title: Ölbrenner Betriebsmeldung
                 style:
                   left: 17.6%
                   top: 17.4%
@@ -71,7 +71,7 @@ views:
             elements:
               - type: icon
                 icon: mdi:alert
-                title: Oelbrenner Stoermeldung
+                title: Ölbrenner Störmeldung
                 style:
                   left: 23.0%
                   top: 17.4%
@@ -98,6 +98,27 @@ views:
             style: { left: 50%, top: 91%, color: "#ffffff", font-weight: 700, text-shadow: "0 1px 3px #000" }
 
       - type: entities
+        title: SUNEX Busdaten und Bedienung
+        show_header_toggle: false
+        entities:
+          - entity: sensor.sunex_betriebszustand
+          - entity: sensor.nexus_water_outlet_temperature
+            name: Haus-Vorlauf / SUNEX Auslass
+          - entity: sensor.nexus_water_inlet_temperature
+            name: Haus-Ruecklauf / SUNEX Einlass
+          - entity: sensor.nexus_compressor_frequency
+          - entity: binary_sensor.nexus_defrost
+          - entity: binary_sensor.sunex_frostschutz_stufe_1
+          - entity: binary_sensor.sunex_frostschutz_stufe_2
+          - entity: binary_sensor.sunex_stoerung
+          - entity: sensor.sunex_fehlerstatus
+          - entity: binary_sensor.sunex_bus_aktuell
+          - entity: switch.nexus_control_enabled
+          - entity: select.nexus_mode
+          - entity: number.nexus_r_0091
+            name: Heizsollwert (Einlass/Ruecklauf)
+
+      - type: entities
         title: Freigaben Quellen
         entities:
           - entity: switch.heizung_hauptsteuerung_freigabe_oelbrenner
@@ -116,7 +137,7 @@ views:
           - entity: switch.heizung_hauptsteuerung_freigabe_brauchwasser
 
       - type: entities
-        title: Anforderungen Gesamtwaermekreis
+        title: Anforderungen Gesamtwärmekreis
         entities:
           - entity: switch.heizung_hauptsteuerung_anforderung_fbh_eg
           - entity: number.heizung_hauptsteuerung_vl_soll_fbh_eg
@@ -192,9 +213,19 @@ views:
           - entity: binary_sensor.heizung_hauptsteuerung_brauchwasser_ladung_aktiv
           - entity: sensor.heizung_hauptsteuerung_brauchwasser_ladegrund
           - entity: sensor.heizung_hauptsteuerung_brauchwasser_oben
-          - entity: sensor.heizung_hauptsteuerung_brauchwasser_unten
           - entity: number.heizung_hauptsteuerung_brauchwasser_soll_c
           - entity: number.heizung_hauptsteuerung_brauchwasser_hysterese_k
+          - entity: binary_sensor.heizung_haus_anwesenheit
+          - entity: select.heizung_hauptsteuerung_brauchwasser_abwesenheit_modus
+          - entity: binary_sensor.heizung_hauptsteuerung_brauchwasser_abwesenheit_blockiert
+          - entity: sensor.heizung_hauptsteuerung_brauchwasser_abwesenheit_grund
+          - entity: input_select.heizung_ww_zirkulation_modus
+          - entity: switch.umwalzpumpe_warmwasser
+          - entity: sensor.ww_zapfung_flow
+          - entity: sensor.ww_zapfung_liter_aktuell
+          - entity: input_number.heizung_ww_zirkulation_kurz_s
+          - entity: input_number.heizung_ww_zirkulation_bad_s
+          - entity: input_number.heizung_ww_zapfung_bad_liter_schwelle
           - entity: binary_sensor.heizung_hauptsteuerung_ausgang_brenner
           - entity: binary_sensor.heizung_hauptsteuerung_oelbrenner_betriebsmeldung
           - entity: binary_sensor.heizung_hauptsteuerung_oelbrenner_stoermeldung
@@ -230,12 +261,12 @@ views:
           - entity: sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_ml
           - entity: sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_laufzeit
           - entity: sensor.heizung_hauptsteuerung_pool_flockung_letzte_zugabe_grund
-          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_l
-          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_pct
-          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_verbrauch_ml
-          - entity: sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_heute_ml
-          - entity: sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag_ml
-          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite_tage
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_rest_prozent
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_verbrauch
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_heute
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_verbrauch_tag
+          - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_reichweite
           - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_voraussichtlich_leer
           - entity: sensor.heizung_hauptsteuerung_pool_flockung_kanister_letzter_reset
           - entity: binary_sensor.heizung_hauptsteuerung_pool_flockung_kanister_warnung
@@ -255,9 +286,57 @@ views:
           - entity: number.heizung_hauptsteuerung_pool_flockung_kritisch
 
       - type: entities
-        title: Handbetrieb Digitale Ausgaenge
+        title: Rasenbewässerung
         show_header_toggle: false
         entities:
+          - entity: switch.heizung_hauptsteuerung_rasenbewasserung_auto
+            name: Automatik
+          - entity: button.heizung_hauptsteuerung_rasenbewasserung_start
+            name: Jetzt starten
+          - entity: button.heizung_hauptsteuerung_rasenbewasserung_stop
+            name: Stoppen
+          - entity: number.heizung_hauptsteuerung_rasenbewasserung_laufzeit
+            name: Laufzeit
+          - type: divider
+          - entity: binary_sensor.heizung_hauptsteuerung_rasenbewasserung_aktiv
+            name: Aktiv
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_grund
+            name: Grund
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_geplante_dauer
+            name: Geplante Dauer
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_restzeit
+            name: Restzeit
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_letzter_start
+            name: Letzter Start
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_letzte_dauer
+            name: Letzte Dauer
+          - type: divider
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_regen_gestern
+            name: Gemessener Regen gestern
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_regen_heute
+            name: Gemessener Regen heute
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_regen_vorhersage_heute
+            name: Regenvorhersage heute
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_regen_wahrscheinlichkeit_heute
+            name: Regenwahrscheinlichkeit heute
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_temperatur_max_heute
+            name: Temperatur max heute
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_wetter_alter
+            name: Alter der Wetterdaten
+          - type: divider
+          - entity: binary_sensor.heizung_hauptsteuerung_rasenbewasserung_relais_storung
+            name: Relaisboard Störung
+          - entity: sensor.heizung_hauptsteuerung_rasenbewasserung_relais_fehler
+            name: Relaisboard Fehler
+
+      - type: entities
+        title: Handbetrieb Digitale Ausgänge
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.heizung_hauptsteuerung_ausgang_rasenbewaesserung_ventil_relais_1
+          - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_rasenbewaesserung_ventil_relais_1
+          - entity: switch.heizung_hauptsteuerung_handwert_rasenbewaesserung_ventil_relais_1
+          - entity: button.heizung_hauptsteuerung_auto_rasenbewaesserung_ventil_relais_1
           - entity: binary_sensor.heizung_hauptsteuerung_ausgang_r421b16_relais_1_fbh_eg_pumpe
           - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_r421b16_relais_1_fbh_eg_pumpe
           - entity: switch.heizung_hauptsteuerung_handwert_r421b16_relais_1_fbh_eg_pumpe
@@ -302,14 +381,6 @@ views:
           - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_pumpe_bw_lade
           - entity: switch.heizung_hauptsteuerung_handwert_pumpe_bw_lade
           - entity: button.heizung_hauptsteuerung_auto_pumpe_bw_lade
-          - entity: binary_sensor.heizung_hauptsteuerung_ausgang_wp1_freigabe
-          - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp1_freigabe
-          - entity: switch.heizung_hauptsteuerung_handwert_wp1_freigabe
-          - entity: button.heizung_hauptsteuerung_auto_wp1_freigabe
-          - entity: binary_sensor.heizung_hauptsteuerung_ausgang_wp2_freigabe
-          - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp2_freigabe
-          - entity: switch.heizung_hauptsteuerung_handwert_wp2_freigabe
-          - entity: button.heizung_hauptsteuerung_auto_wp2_freigabe
           - entity: binary_sensor.heizung_hauptsteuerung_ausgang_bwwp_freigabe
           - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_bwwp_freigabe
           - entity: switch.heizung_hauptsteuerung_handwert_bwwp_freigabe
@@ -394,10 +465,10 @@ views:
           - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do22
           - entity: switch.heizung_hauptsteuerung_handwert_reserve_do22
           - entity: button.heizung_hauptsteuerung_auto_reserve_do22
-          - entity: binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do23
-          - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do23
-          - entity: switch.heizung_hauptsteuerung_handwert_reserve_do23
-          - entity: button.heizung_hauptsteuerung_auto_reserve_do23
+          - entity: binary_sensor.heizung_hauptsteuerung_ausgang_sunex_mischerkreis_umwaelzpumpe
+          - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_sunex_mischerkreis_umwaelzpumpe
+          - entity: switch.heizung_hauptsteuerung_handwert_sunex_mischerkreis_umwaelzpumpe
+          - entity: button.heizung_hauptsteuerung_auto_sunex_mischerkreis_umwaelzpumpe
           - entity: binary_sensor.heizung_hauptsteuerung_ausgang_reserve_do24
           - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_reserve_do24
           - entity: switch.heizung_hauptsteuerung_handwert_reserve_do24
@@ -420,21 +491,13 @@ views:
           - entity: button.heizung_hauptsteuerung_auto_reserve_do28
 
       - type: entities
-        title: Handbetrieb Analoge Ausgaenge
+        title: Handbetrieb Analoge Ausgänge
         show_header_toggle: false
         entities:
           - entity: sensor.heizung_hauptsteuerung_ausgang_brunnen_fu_soll
           - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_brunnen_fu_soll
           - entity: number.heizung_hauptsteuerung_handwert_brunnen_fu_soll
           - entity: button.heizung_hauptsteuerung_auto_brunnen_fu_soll
-          - entity: sensor.heizung_hauptsteuerung_ausgang_wp1_vl_soll
-          - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp1_vl_soll
-          - entity: number.heizung_hauptsteuerung_handwert_wp1_vl_soll
-          - entity: button.heizung_hauptsteuerung_auto_wp1_vl_soll
-          - entity: sensor.heizung_hauptsteuerung_ausgang_wp2_vl_soll
-          - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_wp2_vl_soll
-          - entity: number.heizung_hauptsteuerung_handwert_wp2_vl_soll
-          - entity: button.heizung_hauptsteuerung_auto_wp2_vl_soll
           - entity: sensor.heizung_hauptsteuerung_ausgang_bwwp_vl_soll
           - entity: binary_sensor.heizung_hauptsteuerung_hand_aktiv_bwwp_vl_soll
           - entity: number.heizung_hauptsteuerung_handwert_bwwp_vl_soll
@@ -477,35 +540,38 @@ views:
             name: Failsafe
           - entity: binary_sensor.heizung_hauptsteuerung_r421b16_modbus_stoerung
             name: R421B16
-          - entity: binary_sensor.heizung_hauptsteuerung_wp1_stoerung
-            name: WP1 Stoerung
-          - entity: binary_sensor.heizung_hauptsteuerung_wp2_stoerung
-            name: WP2 Stoerung
+          - entity: binary_sensor.sunex_stoerung
+            name: SUNEX Störung
+          - entity: binary_sensor.nexus_defrost
+            name: SUNEX Abtauung
           - entity: binary_sensor.heizung_hauptsteuerung_oelbrenner_stoermeldung
-            name: Brenner Stoerung
+            name: Brenner Störung
           - entity: binary_sensor.heizung_hauptsteuerung_oelbrenner_betriebsmeldung
             name: Brenner Betrieb
           - entity: binary_sensor.heizung_hauptsteuerung_oelbrenner_wasserdruck_stoerung
             name: Brenner Wasserdruck
           - entity: binary_sensor.heizung_hauptsteuerung_oelbrenner_stb_stoerung
             name: Brenner STB
-          - entity: binary_sensor.heizung_hauptsteuerung_tor_fluegel_links_zu
-            name: Tor links zu
-          - entity: binary_sensor.heizung_hauptsteuerung_tor_fluegel_rechts_zu
-            name: Tor rechts zu
+          - entity: sensor.hoftor_kameraauswertung_hoftor_kamera_position
+            name: Tor Kamera
+          - entity: sensor.hoftor_kameraauswertung_hoftor_kamera_auswertungsgrund
+            name: Tor Auswertung
           - entity: binary_sensor.heizung_hauptsteuerung_tor_lichtschranke
             name: Lichtschranke
 
       - type: history-graph
         title: Temperaturen
         hours_to_show: 24
+        min_y_axis: 0
+        max_y_axis: 100
+        fit_y_data: false
         entities:
+          - sensor.nexus_water_outlet_temperature
           - sensor.heizung_hauptsteuerung_heizung_vl_sammel
           - sensor.heizung_hauptsteuerung_heizung_rl_sammel
           - sensor.heizung_hauptsteuerung_heizung_gesamt_vl_soll
           - sensor.heizung_hauptsteuerung_pool_wasser
           - sensor.heizung_hauptsteuerung_brauchwasser_oben
-          - sensor.heizung_hauptsteuerung_brauchwasser_unten
           - sensor.heizung_hauptsteuerung_nebengebaeude_vl
 
       - type: entities
@@ -513,10 +579,12 @@ views:
         entities:
           - entity: sensor.heizung_hauptsteuerung_tor_status
             name: Virtueller Status
+          - entity: sensor.hoftor_kameraauswertung_hoftor_kamera_position
+            name: Kamera-Status
+          - entity: sensor.hoftor_kameraauswertung_hoftor_kamera_auswertungsgrund
+            name: Kamera-Grund
           - entity: button.heizung_hauptsteuerung_tor_oeffnen_ganz
           - entity: button.heizung_hauptsteuerung_tor_schliessen
-          - entity: binary_sensor.heizung_hauptsteuerung_tor_fluegel_links_zu
-          - entity: binary_sensor.heizung_hauptsteuerung_tor_fluegel_rechts_zu
           - entity: binary_sensor.heizung_hauptsteuerung_tor_lichtschranke
           - entity: switch.heizung_hauptsteuerung_handwert_tor_ganz
           - entity: button.heizung_hauptsteuerung_auto_tor_ganz

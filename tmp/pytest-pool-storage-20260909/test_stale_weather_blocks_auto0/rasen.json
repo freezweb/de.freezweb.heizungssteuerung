@@ -1,0 +1,20 @@
+{
+  "active": false,
+  "active_until_ts": null,
+  "auto_enabled": true,
+  "duration_min": 20.0,
+  "last_day_done": "",
+  "last_duration_min": 0.0,
+  "last_precip_intensity_mm_h": null,
+  "last_precip_ts": 30000.0,
+  "last_reason": "noch_nicht_gelaufen",
+  "last_start_ts": null,
+  "last_stop_ts": null,
+  "rain_day": "1970-01-01",
+  "rain_forecast_today_mm": 0.0,
+  "rain_probability_today_pct": 5.0,
+  "rain_today_mm": 0.0,
+  "rain_yesterday_mm": 0.0,
+  "temp_max_today_c": 24.0,
+  "weather_updated_ts": 4800.0
+}

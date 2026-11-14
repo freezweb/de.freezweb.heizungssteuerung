@@ -1,0 +1,56 @@
+{
+  "id": "heizung_sync_gebaeudeanforderungen_revpi",
+  "alias": "Heizung Gebaeudeanforderungen an RevPi senden",
+  "description": "Sendet raumweise berechnete RevPi-MQTT-Anforderungen mit Solltemperatur und Waermebedarf aus HA. OG einschließlich Sauna; kW bleiben Schätzung der fünf bemessenen Heizkörper, bei aktiver Sauna ausdrücklich unvollständig.",
+  "triggers": [
+    {
+      "trigger": "homeassistant",
+      "event": "start"
+    },
+    {
+      "trigger": "time_pattern",
+      "minutes": "/5"
+    },
+    {
+      "trigger": "state",
+      "entity_id": [
+        "sensor.heizanforderung_eg_prozent",
+        "sensor.heizanforderung_og_prozent",
+        "input_number.heizung_vl_fbh_eg",
+        "input_number.heizung_vl_hk_backup",
+        "number.heizung_kuche_ventilstellung",
+        "number.wohnzimmer_1_ventilstellung",
+        "number.wohnzimmer_2_ventilstellung",
+        "number.wohnzimmer_3_ventilstellung",
+        "number.heizung_eg_bad_ventilstellung",
+        "number.heizung_flur_eg_ventilstellung",
+        "sensor.shellyblutrv_f844772c4513_valve_position",
+        "sensor.shellyblutrv_f8447705cec4_valve_position_2",
+        "sensor.shellyblutrv_f844772090fd_valve_position",
+        "sensor.shellyblutrv_f844772ca365_valve_position",
+        "sensor.shellyblutrv_f844772c36fd_valve_position",
+        "sensor.shellyblutrv_f8447705cec4_valve_position"
+      ]
+    }
+  ],
+  "conditions": [],
+  "actions": [
+    {
+      "action": "mqtt.publish",
+      "data": {
+        "topic": "heizung/anforderung/fbh_eg/set",
+        "retain": true,
+        "payload": "{% set fallback = states('sensor.heizanforderung_eg_prozent') | float(0) %}\n{% set rooms = [\n  ('number.heizung_kuche_ventilstellung', 1.20),\n  ('number.wohnzimmer_1_ventilstellung', 1.25),\n  ('number.wohnzimmer_2_ventilstellung', 1.25),\n  ('number.wohnzimmer_3_ventilstellung', 1.25),\n  ('number.heizung_eg_bad_ventilstellung', 0.59),\n  ('number.heizung_flur_eg_ventilstellung', 1.33)\n] %}\n{% set ns = namespace(kw=0) %}\n{% for entity, kw in rooms %}\n  {% set raw = states(entity) %}\n  {% set pct = fallback if raw in ['unknown', 'unavailable', 'none', ''] else raw | float(0) %}\n  {% set ns.kw = ns.kw + (pct / 100 * kw) %}\n{% endfor %}\n{{ {\n  'aktiv': ns.kw > 0.05,\n  'vl_soll': states('input_number.heizung_vl_fbh_eg') | float(30),\n  'leistung_kw': ns.kw | round(2),\n  'quelle': 'ha_leistungsbedarf'\n} | to_json }}"
+      }
+    },
+    {
+      "action": "mqtt.publish",
+      "data": {
+        "topic": "heizung/anforderung/hk_backup/set",
+        "retain": true,
+        "payload": "{% set sauna_raw = states('sensor.shellyblutrv_f8447705cec4_valve_position') %}\n{% set sauna_backup = states('climate.shellyblutrv_f8447705cec4') == 'heat' and is_state_attr('climate.shellyblutrv_f8447705cec4','hvac_action','heating') %}\n{% set sauna_open = (is_number(sauna_raw) and sauna_raw | float(0) > 0.5) or (not is_number(sauna_raw) and sauna_backup) %}\n{% set fallback = states('sensor.heizanforderung_og_prozent') | float(0) %}\n{% set rooms = [\n  ('sensor.shellyblutrv_f844772c4513_valve_position', 2.05),\n  ('sensor.shellyblutrv_f8447705cec4_valve_position_2', 1.15),\n  ('sensor.shellyblutrv_f844772090fd_valve_position', 1.60),\n  ('sensor.shellyblutrv_f844772ca365_valve_position', 0.82),\n  ('sensor.shellyblutrv_f844772c36fd_valve_position', 0.82)\n] %}\n{% set ns = namespace(kw=0) %}\n{% for entity, kw in rooms %}\n  {% set raw = states(entity) %}\n  {% set pct = fallback if raw in ['unknown', 'unavailable', 'none', ''] else raw | float(0) %}\n  {% set ns.kw = ns.kw + (pct / 100 * kw) %}\n{% endfor %}\n{{ {\n  'aktiv': ns.kw > 0.05 or sauna_open,\n  'vl_soll': states('input_number.heizung_vl_hk_backup') | float(40),\n  'leistung_kw': ns.kw | round(2),\n  'quelle': 'ha_leistungsbedarf', 'leistung_kw_vollstaendig': is_number(sauna_raw) and not sauna_open, 'sauna_anforderung': sauna_open\n} | to_json }}"
+      }
+    }
+  ],
+  "mode": "restart"
+}

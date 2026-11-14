@@ -16,6 +16,17 @@ Broker: `mqtt.esrv.center` mit User `vbnet`/`vbnet`. Basis-Pfad: `heizung/...`
 | `heizung/brauchwasser/ladung_aktiv` | RevPi -> | `0` / `1`, aktuelle Speicherladung ueber gemeinsamen Waermekreis + BW-Ladepumpe | yes |
 | `heizung/brauchwasser/grund` | RevPi -> | Regelgrund, z.B. `unter_einschaltschwelle`, `soll_erreicht`, `sensor_bw_oben_ungueltig` | yes |
 | `heizung/brauchwasser/state` | RevPi -> | JSON mit Freigabe, Aktivstatus, Temperaturen, Sollwert, Hysterese und Grund | yes |
+| `heizung/brauchwasser/system` | RevPi -> | `bestand` oder `bwwp`; Umschaltung erst beim hydraulischen Umschluss | yes |
+| `heizung/bwwp/inbetriebgenommen` | RevPi -> | Zweites Sicherheits-Gate fuer die aroSTOR-Ansteuerung | yes |
+| `heizung/bwwp/wp_anforderung` | RevPi -> | Sollzustand des potentialfreien Vaillant-Kontakts 1 `PV WP` | yes |
+| `heizung/bwwp/heizstab_anforderung` | RevPi -> | Sollzustand des potentialfreien Vaillant-Kontakts 2 `PV WP+EL` | yes |
+| `heizung/bwwp/heizgeraet_anforderung` | RevPi -> | Diagnose vom potentialfreien Vaillant-Ausgang 14/15; leer bei fehlendem Eingangswert | yes |
+| `heizung/anwesenheit/zuhause/state` | HA -> RevPi | `0` / `1`, aggregierte Haus-Anwesenheit aus HA, retained | yes |
+| `heizung/anwesenheit/zuhause_steuerung/state` | RevPi -> | Von der Steuerung zuletzt uebernommene Anwesenheit, leer bei unbekannt | yes |
+| `heizung/brauchwasser/abwesenheit/mode/set` | HA -> RevPi | `auto`, `force_on`, `force_off` fuer Brauchwasser-Abwesenheitsfreigabe | yes |
+| `heizung/brauchwasser/abwesenheit/mode/state` | RevPi -> | Aktiver Modus der Brauchwasser-Abwesenheitsfreigabe | yes |
+| `heizung/brauchwasser/abwesenheit/blockiert` | RevPi -> | `1`, wenn die Abwesenheitslogik die Brauchwasserladung sperrt | yes |
+| `heizung/brauchwasser/abwesenheit/grund` | RevPi -> | Begruendung, z.B. `anwesend`, `abwesend`, `fest_ein`, `fest_aus` | yes |
 | `heizung/brunnen/active` | RevPi -> | `0` / `1`, Brunnenpumpe/FU aktiv | yes |
 | `heizung/brunnen/druck_bar/state` | RevPi -> | Leitungsdruck in bar vom 4-20-mA-Sensor | yes |
 | `heizung/brunnen/fu_soll_pct/state` | RevPi -> | Drehzahlsollwert an den FU in Prozent | yes |
@@ -56,15 +67,24 @@ Broker: `mqtt.esrv.center` mit User `vbnet`/`vbnet`. Basis-Pfad: `heizung/...`
 | `heizung/oelverbrauch/aktuell_kw/state` | kW | Momentane Brennerleistung: `25` bei Betriebsmeldung, sonst `0` |
 | `heizung/oelverbrauch/aktuell_eur_h/state` | EUR/h | Momentane Kosten auf Basis des aktuellen Dieselpreises |
 | `heizung/oelverbrauch/dieselpreis_eur_l/state` | EUR/l | Automatisch aktualisierter Dieselpreis der WEZ/E-Center-Tankstelle Wittenberge als Kostenbasis |
+| `heizung/pool/nachspeisung/aktuelle_liter/state` | L | Aktuell gezaehlte Nachfuellmenge waehrend offenem Poolventil |
+| `heizung/pool/nachspeisung/letzte_liter/state` | L | Letzte abgeschlossene Pool-Nachfuellmenge |
 | `heizung/pool/flockung/kanister/rest_l/state` | L | Restmenge im aktuellen Flockungsmittelkanister |
 | `heizung/pool/flockung/kanister/rest_pct/state` | % | Restmenge relativ zur eingestellten Kanistergroesse |
 | `heizung/pool/flockung/kanister/verbrauch_ml/state` | ml | Seit letztem Kanisterreset dosierte Menge |
 | `heizung/pool/flockung/verbrauch_heute_ml/state` | ml | Heute dosierte Menge |
-| `heizung/pool/flockung/verbrauch_tag_ml/state` | ml/d | Rollierender Tagesverbrauch aus den letzten Dosiervorgaengen |
+| `heizung/pool/flockung/verbrauch_tag_ml/state` | mL/d | Rollierender Tagesverbrauch aus den letzten Dosiervorgaengen |
 | `heizung/pool/flockung/kanister/reichweite_tage/state` | d | Prognose, wie lange der aktuelle Kanister bei aktuellem Verbrauch reicht |
 | `heizung/pool/flockung/kanister/voraussichtlich_leer/state` | Timestamp | Erwartetes Leer-Datum auf Basis des Tagesverbrauchs |
 | `heizung/pool/flockung/kanister/warnung` | `0` / `1` | Restmenge unter Warnschwelle; triggert Telegram einmalig |
 | `heizung/pool/flockung/kanister/kritisch` | `0` / `1` | Restmenge unter kritischer Schwelle |
+| `heizung/pool/heizung/aktiv` | `0` / `1` | Fuehrungs-/Folgeregler fordert die Pool-Pumpengruppe an |
+| `heizung/pool/heizung/zieltemperatur/state` | C | Einstellbare Pool-Zieltemperatur |
+| `heizung/pool/heizung/isttemperatur/state` | C | Gemessene Pool-Wassertemperatur |
+| `heizung/pool/heizung/vl_soll/state` | C | Vom Fuehrungsregler berechnetes Vorlaufsoll |
+| `heizung/pool/heizung/regelabweichung/state` | K | Pool-Ziel minus Pool-Ist |
+| `heizung/pool/heizung/grund` | Text | Aktueller Regelgrund wie `heizen`, `ziel_erreicht` oder `sensor_unplausibel` |
+| `heizung/pool/temperatur/state` | °C | Pooltemperatur am Beckenboden, direkt retained vom ESPHome-Sensor; wird nach 120 s ohne Aktualisierung verworfen |
 | `heizung/ao/<komponente>/state` | float | Tatsachlich geschriebener Analogausgang |
 | `heizung/<komponente>/hand/mode/state` | `0` / `1` | Handbetrieb aktiv |
 | `heizung/<komponente>/hand/value/state` | bool/float | Aktueller Handwert |
@@ -129,9 +149,11 @@ Rueckmeldungen:
 | `heizung/regler/brunnen_kp_pct_pro_bar/set` | Zahl `0..200` | Proportionalverstaerkung in Prozent je bar Druckabweichung |
 | `heizung/regler/brunnen_fu_ramp_up_pct_s/set` | Zahl `1..500` | Maximale Erhoehung des FU-Sollwerts pro Sekunde |
 | `heizung/regler/brunnen_fu_ramp_down_pct_s/set` | Zahl `1..1000` | Maximale Reduzierung des FU-Sollwerts pro Sekunde |
+| `heizung/regler/brunnen_fu_stop_ramp_down_pct_s/set` | Zahl `1..500` | Sanfte Abschaltrampe in Prozent pro Sekunde, bevor die FU-Freigabe weggenommen wird |
 | `heizung/regler/brunnen_flow_min_l_min/set` | Zahl `0..20` | Darunter gilt der Flowmeter als kein echter Durchfluss |
 | `heizung/regler/brunnen_flow_timeout_s/set` | Zahl `10..1800` | So lange kein Durchfluss -> Brunnenpumpe/FU stoppt |
 | `heizung/regler/brunnen_flow_stop_tolerance_bar/set` | Zahl `0..2` | Flow-Stop-Timer erst ab Regeldruck minus Toleranz |
+| `heizung/regler/pool_flockung_nachdosierung_min_l/set` | Zahl `1..10000` | Mindestmenge fuer laufende Flockungs-Nachdosierintervalle beim Pool-Nachfuellen |
 | `heizung/regler/pool_flockung_kanister_ml/set` | Zahl `100..50000` | Kanistergroesse fuer den Flockungsmittel-Restzaehler |
 | `heizung/regler/pool_flockung_warnung_ml/set` | Zahl `0..50000` | Warnschwelle fuer Telegram und HA-Problem-Sensor |
 | `heizung/regler/pool_flockung_kritisch_ml/set` | Zahl `0..50000` | Kritische Schwelle fuer HA-Problem-Sensor |
@@ -160,9 +182,12 @@ eine interne Waermeanforderung am gemeinsamen Waermekreis. Dadurch koennen
 Oelbrenner und/oder freigegebene Haupt-WPs die Ladung bedienen. `DO02`
 Ladepumpe Brauchwasser laeuft nur, wenn mindestens eine Quelle den gemeinsamen
 Waermekreis bedient; `DO01` Brenner wird nur bei freigegebenem Oelbrenner
-temperaturgefuehrt angefordert. Die spaetere separate BWWP bleibt davon
-getrennt auf DO05/AO03. Die Ladung bleibt bis `brauchwasser_soll_c` aktiv. Bei
-unplausiblem Fuehlerwert bleibt sie aus.
+temperaturgefuehrt angefordert. Nach dem Umschluss fuehrt unsere Steuerung die
+aroSTOR ueber zwei potentialfreie Kontakte auf DO05/DO22 und die externen
+Speicherfuehler. AO03 bleibt Reserve. Die Zentralheizung unterstuetzt bei
+Unterschreiten der konfigurierten Speichertemperatur; der Heizstab wird
+standardmaessig nur bei PV-Ueberschuss angefordert. Bei unplausiblem Fuehlerwert
+fallen alle BWWP-Anforderungen ab.
 
 Brunnen-Konstantdruck: Die Brunnenpumpe sitzt im Keller und wird lokal ueber
 FU geregelt. Ein 4-20-mA-Drucksensor 0-10 bar liefert `brunnen_druck`; der
@@ -171,13 +196,20 @@ FU bekommt `brunnen_fu_soll` als Analogausgang; der FU ist so skaliert, dass
 Run-/Sicherheitsfreigabe. Sinkt der Druck unter
 `brunnen_min_druck_bar`, startet die Pumpe. Im Betrieb regelt der FU-Sollwert
 auf `brunnen_regeldruck_bar`. Steigt der Druck ueber
-`brunnen_max_druck_bar`, wird abgeschaltet, weil kein Verbraucher mehr offen
-ist und der 100-l-Druckspeicher gefuellt ist.
+`brunnen_max_druck_bar`, wird ueber `brunnen_fu_stop_ramp_down_pct_s` weich
+bis auf `0 %` heruntergefahren und erst dann die FU-Freigabe abgeschaltet,
+weil kein Verbraucher mehr offen ist und der 100-l-Druckspeicher gefuellt ist.
 Zusaetzlich liest die Hauptsteuerung den ESPHome-Wasserzaehler lokal per
 Modbus. Wenn der Momentandurchfluss laenger als
 `brunnen_flow_timeout_s` unter `brunnen_flow_min_l_min` bleibt, wird mit
-Regelgrund `kein_durchfluss_stop` abgeschaltet, auch wenn der Druck den
-Maxdruck nicht erreicht.
+Regelgrund `kein_durchfluss_stop` ebenfalls weich heruntergefahren, auch wenn
+der Druck den Maxdruck nicht erreicht.
+Ein eigener Laufzeitfehler greift, wenn die Pumpe bereits hoch geregelt ist,
+der Druck aber trotzdem unter `brunnen.low_pressure_no_flow_max_pressure_bar`
+liegt und gleichzeitig kein Durchfluss erkannt wird. Das ist der Fall
+"Wassersaeule abgebrochen"; die Steuerung faehrt den FU weich herunter,
+sperrt fuer `brunnen.low_pressure_no_flow_retry_interval_s` und versucht danach
+automatisch einen Wiederanlauf.
 
 ## Klima OG Kuehlmodus
 
@@ -202,6 +234,41 @@ Der RevPi publiziert die Direktzustande zurueck:
 
 - `heizung/anforderung/<kreis>/aktiv/state`
 - `heizung/anforderung/<kreis>/vl_soll/state`
+
+## WLAN-Aussentemperatur aus Home Assistant
+
+Die HA-Automation `heizung_aussentemperatur_wlan_an_revpi` sendet den Wert von
+`sensor.terasse_aussentemperaturwlan_temperatur` bei Aenderung, HA-Start und
+minuetlich auf `heizung/ha/aussentemperatur/state` (QoS 1, retained). Vorlage:
+`homeassistant/automations/aussentemperatur_wlan.yaml` (einzelne Automation,
+nicht zusaetzlich zur bereits installierten Automation laden).
+
+```json
+{"temperature_c":15.2,"observed_at":1790837762.925116,"sent_at":1790838452.275598}
+```
+
+Zeitstempel sind UTC-Unixsekunden. `observed_at` bleibt der urspruengliche
+HA-Meldezeitpunkt; erneutes Senden verjuengt den Messwert nicht. Zulaessig sind
+-40 bis +60 Grad Celsius, maximal sechs Stunden Messwertalter und drei Minuten
+Transportalter. Die getrennte Sendezeit verhindert, dass eine alte retained
+Nachricht nach RevPi-Neustart als frischer Transport gewertet wird. Explizit
+ungueltige HA-Werte werden als `{"available":false}` gesendet. Andere fehlerhafte
+Nachrichten erneuern den letzten gueltigen Wert nicht.
+
+Der RevPi verwendet gueltige HA-Werte fuer die Heizkurven-/Failsafe-Auswertung
+und die aussentemperaturabhaengige Waermepumpen-Leistungsberechnung. Bei Ausfall
+bleibt der bisherige lokale Aussenfuehler der Rueckfall; fehlen beide Quellen,
+gelten die unveraenderten vorhandenen Fallback-Einstellungen.
+
+Rueckmeldungen kommen ausschliesslich vom RevPi:
+
+- `heizung/temp/aussen/state`: tatsaechlich verwendeter Wert.
+- `heizung/temp/aussen/availability`: `online` oder `offline`.
+- `heizung/temp/aussen/quelle`: `ha_wlan`, `lokal` oder `ungueltig`.
+- `heizung/temp/aussen/diagnose`: Wert, Quelle und urspruenglicher HA-Meldezeitpunkt.
+
+Der physische RTD-Snapshot wird nicht veraendert. Sender und Rueckmeldung
+verwenden getrennte Topics, damit keine Rueckkopplung entsteht.
 
 ## Home Assistant Auto-Discovery
 Der Service publisht beim Start unter `homeassistant/...` die Discovery-Configs

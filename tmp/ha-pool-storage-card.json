@@ -1,0 +1,55 @@
+{
+  "type": "entities",
+  "title": "Poolheizung · Speicher",
+  "show_header_toggle": false,
+  "entities": [
+    {
+      "entity": "select.heizung_hauptsteuerung_pool_speicher_modus",
+      "name": "Regelung"
+    },
+    {
+      "entity": "binary_sensor.heizung_hauptsteuerung_brauchwasser_ladung_aktiv",
+      "name": "Heizanforderung"
+    },
+    {
+      "entity": "sensor.heizung_hauptsteuerung_brauchwasser_ladegrund",
+      "name": "Schaltgrund"
+    },
+    {
+      "entity": "number.heizung_hauptsteuerung_pool_zieltemperatur",
+      "name": "Pool-Zieltemperatur"
+    },
+    {
+      "entity": "sensor.heizung_hauptsteuerung_pool_speicher_pool_ist",
+      "name": "Pooltemperatur Ist"
+    },
+    {
+      "entity": "sensor.heizung_hauptsteuerung_pool_speicher_soll",
+      "name": "Speicher-Soll wirksam"
+    },
+    {
+      "entity": "sensor.heizung_hauptsteuerung_bw_oben",
+      "name": "Speichertemperatur Ist"
+    },
+    {
+      "entity": "number.heizung_hauptsteuerung_pool_speicher_maximum",
+      "name": "Speicher-Soll maximal"
+    },
+    {
+      "entity": "number.heizung_hauptsteuerung_pool_speicher_verstarkung",
+      "name": "Verstärkung"
+    },
+    {
+      "entity": "number.heizung_hauptsteuerung_brauchwasser_soll_c_2",
+      "name": "Speicher-Soll Hand"
+    },
+    {
+      "entity": "number.heizung_hauptsteuerung_brauchwasser_kesselreserve",
+      "name": "Kesselreserve"
+    },
+    {
+      "entity": "sensor.heizung_hauptsteuerung_pool_speicher_regelgrund",
+      "name": "Regelgrund"
+    }
+  ]
+}

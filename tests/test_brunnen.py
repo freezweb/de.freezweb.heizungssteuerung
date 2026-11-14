@@ -29,6 +29,7 @@ def _config(settings=None):
                 "kp_pct_pro_bar": 20,
                 "fu_ramp_up_pct_s": 35,
                 "fu_ramp_down_pct_s": 60,
+                "fu_stop_ramp_down_pct_s": 20,
             }
         },
         mqtt={},
@@ -85,14 +86,30 @@ def test_brunnen_respects_fu_max_limit():
     assert state.speed_pct == 60.0
 
 
-def test_brunnen_stops_at_max_pressure():
+def test_brunnen_ramps_down_before_stopping_at_max_pressure():
     regler = ReglerParameter.from_settings(_config().settings)
 
     state = compute_brunnen_pressure(_config(), _snapshot(4.3), regler, True, 35.0)
 
+    assert state.active is True
+    assert state.speed_pct == 15.0
+    assert state.reason == "maxdruck_erreicht_rampe_runter"
+
+    stopped = compute_brunnen_pressure(_config(), _snapshot(4.3), regler, True, state.speed_pct)
+
+    assert stopped.active is False
+    assert stopped.speed_pct == 0.0
+    assert stopped.reason == "maxdruck_erreicht"
+
+
+def test_brunnen_hard_stops_on_sensor_fault():
+    regler = ReglerParameter.from_settings(_config().settings)
+
+    state = compute_brunnen_pressure(_config(), _snapshot(None), regler, True, 35.0)
+
     assert state.active is False
     assert state.speed_pct == 0.0
-    assert state.reason == "maxdruck_erreicht"
+    assert state.reason == "sensor_unplausibel"
 
 
 def test_brunnen_stops_after_no_flow_timeout():
@@ -102,10 +119,16 @@ def test_brunnen_stops_after_no_flow_timeout():
 
     state = compute_brunnen_pressure(_config(), _snapshot(3.1), regler, True, 45.0, 0.1, 0.0, 121.0)
 
-    assert state.active is False
-    assert state.speed_pct == 0.0
-    assert state.reason == "kein_durchfluss_stop"
+    assert state.active is True
+    assert state.speed_pct == 43.0
+    assert state.reason == "kein_durchfluss_stop_rampe_runter"
     assert state.flow_shutdown_remaining_s == 0.0
+
+    stopped = compute_brunnen_pressure(_config(), _snapshot(3.1), regler, True, 15.0, 1.0, 0.0, 121.0)
+
+    assert stopped.active is False
+    assert stopped.speed_pct == 0.0
+    assert stopped.reason == "kein_durchfluss_stop"
 
 
 def test_brunnen_no_flow_timeout_does_not_stop_below_regeldruck_window():
@@ -127,6 +150,27 @@ def test_brunnen_no_flow_timeout_does_not_stop_below_regeldruck_window():
     assert state.active is True
     assert state.reason == "regelt"
     assert state.speed_pct > 0.0
+
+
+def test_brunnen_low_pressure_no_flow_fault_stops_when_water_column_breaks_at_high_speed():
+    regler = ReglerParameter.from_settings(_config().settings)
+    regler.set("brunnen_flow_min_l_min", 0.2)
+    regler.set("brunnen_flow_timeout_s", 30)
+
+    state = compute_brunnen_pressure(
+        _config(),
+        _snapshot(0.0),
+        regler,
+        True,
+        100.0,
+        1.0,
+        0.0,
+        31.0,
+    )
+
+    assert state.active is True
+    assert state.reason == "kein_druck_kein_durchfluss_stop_rampe_runter"
+    assert state.speed_pct < 100.0
 
 
 def test_brunnen_flow_timer_is_only_armed_near_regeldruck():
