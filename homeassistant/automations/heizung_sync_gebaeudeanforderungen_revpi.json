@@ -1,7 +1,7 @@
 {
   "id": "heizung_sync_gebaeudeanforderungen_revpi",
   "alias": "Heizung Gebaeudeanforderungen an RevPi senden",
-  "description": "Sendet raumweise berechnete RevPi-MQTT-Anforderungen mit Solltemperatur und Waermebedarf aus HA. OG einschließlich Sauna; kW bleiben Schätzung der fünf bemessenen Heizkörper, bei aktiver Sauna ausdrücklich unvollständig.",
+  "description": "Sendet raumweise berechnete RevPi-MQTT-Anforderungen mit Solltemperatur und Waermebedarf aus HA. OG einschließlich Sauna; kW bleiben Schätzung der fünf bemessenen Heizkörper, bei aktiver Sauna ausdrücklich unvollständig. EG-Vorlaufmodus: offene Ventile bestimmen aktive Zirkulation; kW bleiben ausdruecklich alte PID-basierte Schaetzung statt falscher Volllast aus offenen Ventilen.",
   "triggers": [
     {
       "trigger": "homeassistant",
@@ -31,6 +31,18 @@
         "sensor.shellyblutrv_f844772c36fd_valve_position",
         "sensor.shellyblutrv_f8447705cec4_valve_position"
       ]
+    },
+    {
+      "trigger": "state",
+      "to": null,
+      "entity_id": [
+        "input_boolean.heizung_eg_vorlaufgefuehrt",
+        "automation.heizung_heizkreise_witterungsgefuehrte_vorlaufanforderung",
+        "sensor.wohnzimmer_pid_output",
+        "sensor.kuche_pid_output",
+        "sensor.bad_eg_pid_output",
+        "sensor.flur_eg_pid_output"
+      ]
     }
   ],
   "conditions": [],
@@ -40,7 +52,7 @@
       "data": {
         "topic": "heizung/anforderung/fbh_eg/set",
         "retain": true,
-        "payload": "{% set fallback = states('sensor.heizanforderung_eg_prozent') | float(0) %}\n{% set rooms = [\n  ('number.heizung_kuche_ventilstellung', 1.20),\n  ('number.wohnzimmer_1_ventilstellung', 1.25),\n  ('number.wohnzimmer_2_ventilstellung', 1.25),\n  ('number.wohnzimmer_3_ventilstellung', 1.25),\n  ('number.heizung_eg_bad_ventilstellung', 0.59),\n  ('number.heizung_flur_eg_ventilstellung', 1.33)\n] %}\n{% set ns = namespace(kw=0) %}\n{% for entity, kw in rooms %}\n  {% set raw = states(entity) %}\n  {% set pct = fallback if raw in ['unknown', 'unavailable', 'none', ''] else raw | float(0) %}\n  {% set ns.kw = ns.kw + (pct / 100 * kw) %}\n{% endfor %}\n{{ {\n  'aktiv': ns.kw > 0.05,\n  'vl_soll': states('input_number.heizung_vl_fbh_eg') | float(30),\n  'leistung_kw': ns.kw | round(2),\n  'quelle': 'ha_leistungsbedarf'\n} | to_json }}"
+        "payload": "{% if is_state('input_boolean.heizung_eg_vorlaufgefuehrt','on') and is_state('automation.heizung_heizkreise_witterungsgefuehrte_vorlaufanforderung','on') %}\n{% set fallback = states('sensor.heizanforderung_eg_prozent') | float(0) %}\n{% set rooms = [\n  ('number.heizung_kuche_ventilstellung', 1.20),\n  ('number.wohnzimmer_1_ventilstellung', 1.25),\n  ('number.wohnzimmer_2_ventilstellung', 1.25),\n  ('number.wohnzimmer_3_ventilstellung', 1.25),\n  ('number.heizung_eg_bad_ventilstellung', 0.59),\n  ('number.heizung_flur_eg_ventilstellung', 1.33)\n] %}\n{% set estimates = {\n      'number.heizung_kuche_ventilstellung':'sensor.kuche_pid_output',\n      'number.wohnzimmer_1_ventilstellung':'sensor.wohnzimmer_pid_output',\n      'number.wohnzimmer_2_ventilstellung':'sensor.wohnzimmer_pid_output',\n      'number.wohnzimmer_3_ventilstellung':'sensor.wohnzimmer_pid_output',\n      'number.heizung_eg_bad_ventilstellung':'sensor.bad_eg_pid_output',\n      'number.heizung_flur_eg_ventilstellung':'sensor.flur_eg_pid_output'} %}\n{% set ns = namespace(kw=0,opened=false) %}\n{% for entity, kw in rooms %}\n  {% set opening = states(entity)|float(0) %}\n  {% if opening > 0.5 %}{% set ns.opened=true %}{% endif %}\n  {% set raw = states(estimates[entity]) if opening > 0.5 else '0' %}\n  {% set pct = fallback if raw in ['unknown', 'unavailable', 'none', ''] else raw | float(0) %}\n  {% set ns.kw = ns.kw + (pct / 100 * kw) %}\n{% endfor %}\n{{ {\n  'aktiv': ns.opened,\n  'vl_soll': states('input_number.heizung_vl_fbh_eg') | float(30),\n  'leistung_kw': ns.kw | round(2),\n  'quelle': 'ha_eg_vorlaufmodus_pid_schaetzung'\n} | to_json }}\n{% else %}\n{% set fallback = states('sensor.heizanforderung_eg_prozent') | float(0) %}\n{% set rooms = [\n  ('number.heizung_kuche_ventilstellung', 1.20),\n  ('number.wohnzimmer_1_ventilstellung', 1.25),\n  ('number.wohnzimmer_2_ventilstellung', 1.25),\n  ('number.wohnzimmer_3_ventilstellung', 1.25),\n  ('number.heizung_eg_bad_ventilstellung', 0.59),\n  ('number.heizung_flur_eg_ventilstellung', 1.33)\n] %}\n{% set ns = namespace(kw=0) %}\n{% for entity, kw in rooms %}\n  {% set raw = states(entity) %}\n  {% set pct = fallback if raw in ['unknown', 'unavailable', 'none', ''] else raw | float(0) %}\n  {% set ns.kw = ns.kw + (pct / 100 * kw) %}\n{% endfor %}\n{{ {\n  'aktiv': ns.kw > 0.05,\n  'vl_soll': states('input_number.heizung_vl_fbh_eg') | float(30),\n  'leistung_kw': ns.kw | round(2),\n  'quelle': 'ha_leistungsbedarf'\n} | to_json }}\n{% endif %}"
       }
     },
     {

@@ -34,16 +34,17 @@ def test_hand_and_off_modes():
     assert state(enabled=False).storage_target_c == 55
 
 
-def test_parameters_persist_and_reject_invalid_values(tmp_path):
+@pytest.mark.parametrize("mode", ["Auto", "Frostschutz"])
+def test_parameters_persist_and_reject_invalid_values(tmp_path, mode):
     store = StateStore(tmp_path / "regler.json")
     r = ReglerParameter.from_settings({}, store)
-    assert r.set("pool_speicher_modus", "Auto")
+    assert r.set("pool_speicher_modus", mode)
     assert r.set("pool_speicher_max_c", 54)
     assert r.set("pool_speicher_verstaerkung", 8)
     assert not r.set("pool_speicher_modus", "invalid")
     assert not r.set("pool_speicher_max_c", "nan")
     saved = ReglerParameter.from_settings({}, StateStore(store.path))
-    assert saved.pool_speicher_modus == "Auto"
+    assert saved.pool_speicher_modus == mode
     assert saved.pool_speicher_max_c == 54
     assert saved.pool_speicher_verstaerkung == 8
 

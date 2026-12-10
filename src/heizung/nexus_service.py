@@ -23,6 +23,7 @@ from sunex_nexus_protocol import NexusTransport, decode, ProtocolError
 from sunex_nexus_protocol.catalog import CATALOG, BY_ADDRESS
 from sunex_nexus_protocol.registers import MODES, signed
 from .lib.nexus_discovery import BASE, RETIRED_ENTITIES, entities
+from .lib.nexus_start_guard import start_faults_clear
 
 log = logging.getLogger(__name__)
 
@@ -185,7 +186,7 @@ class NexusService:
             field=key[8:]
             if payload not in ('ON','OFF'):raise ValueError('ON/OFF erwartet')
             if field=='enabled' and payload=='ON':
-                if self.data['faults']:raise ValueError('Fehler oder Stroemung fehlt')
+                if not start_faults_clear(self.data):raise ValueError('Fehler oder Stroemung fehlt')
                 if self.config.get('external_circulation_required') is True:
                     await self.ensure_circulation()
                 if not self.data['flow_switch_closed']:raise ValueError('Fehler oder Stroemung fehlt')
@@ -208,7 +209,7 @@ class NexusService:
                     and time.time()-stamp<5 and status.get('on') is True
                     and status.get('pressure_ok') is True):
                 await self.read()
-                if self.data['faults']:raise ValueError('SUNEX Fehler beim Startvorlauf')
+                if not start_faults_clear(self.data):raise ValueError('SUNEX Fehler beim Startvorlauf')
                 if self.data['flow_switch_closed'] is True:return
             await asyncio.sleep(.5)
         raise ValueError('Umwaelzpumpe/Druck/Durchfluss nicht bestaetigt; keine Freigabe geschrieben')

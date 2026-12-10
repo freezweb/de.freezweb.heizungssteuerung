@@ -1,0 +1,63 @@
+{
+  "id": "1766341907699",
+  "alias": "Küchen PID",
+  "description": "Steuert Küchen-Ventile nach PID-Ausgang 2026-10-01: Bereits erreichte Ventilstellungen nicht erneut senden; Rueckmeldung weiterhin minuetlich pruefen. 2026-10-04: Nur im Automatikbetrieb ab Soll+0.5 K schliessen; ungueltige Raum-/Soll-/PID-Werte schliessen. PID-Parameter und Integral unveraendert. 2026-12-01: Abschaltbarer EG-Vorlaufmodus; 20 Prozentpunkte Oeffnung pro drei Minuten, Raumbegrenzung Soll+0.3 K, ungueltige/veraltete Werte schliessen. Bad-Funkfrische ueber Paket-ID statt unveraenderter Temperatur. Alte PID-Ausgabe bleibt als Rueckweg erhalten.",
+  "triggers": [
+    {
+      "entity_id": [
+        "sensor.kuche_pid_output",
+        "sensor.kuche_kuchenthermometerwlan_temperatur",
+        "number.kuche_setpoint",
+        "switch.kuche_auto_mode"
+      ],
+      "trigger": "state"
+    },
+    {
+      "trigger": "time_pattern",
+      "minutes": "*"
+    },
+    {
+      "trigger": "state",
+      "to": null,
+      "entity_id": [
+        "input_boolean.heizung_eg_vorlaufgefuehrt",
+        "automation.heizung_heizkreise_witterungsgefuehrte_vorlaufanforderung",
+        "sensor.kuche_kuchenthermometerwlan_temperatur",
+        "number.kuche_setpoint",
+        "switch.kuche_auto_mode"
+      ]
+    }
+  ],
+  "conditions": [],
+  "actions": [
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ not is_number(states('number.heizung_kuche_ventilstellung')) or (states('number.heizung_kuche_ventilstellung') | float(0)) != ((pid_percent) | float(0) | int) }}"
+        }
+      ],
+      "then": [
+        {
+          "target": {
+            "entity_id": "number.heizung_kuche_ventilstellung"
+          },
+          "data": {
+            "value": "{{ pid_percent }}"
+          },
+          "action": "number.set_value"
+        }
+      ]
+    }
+  ],
+  "mode": "restart",
+  "variables": {
+    "pid_raw": "{{ states('sensor.kuche_pid_output') | float(0) }}",
+    "room_values_valid": "{{ is_number(states('sensor.kuche_kuchenthermometerwlan_temperatur')) and is_number(states('number.kuche_setpoint')) and is_number(states('sensor.kuche_pid_output')) }}",
+    "room_overtemperature": "{{ is_state('switch.kuche_auto_mode', 'on') and (((states('sensor.kuche_kuchenthermometerwlan_temperatur') | float(0)) - (states('number.kuche_setpoint') | float(0))) | round(2) >= 0.5) }}",
+    "pid_percent": "{% set legacy %}{% if not (room_values_valid | bool) or (room_overtemperature | bool) %}0{% else %}{{ [[pid_raw | float(0), 0] | max, 100] | min }}{% endif %}{% endset %}\n{% set sensor = states['sensor.kuche_kuchenthermometerwlan_temperatur'] %}\n{% set source = states['sensor.kuche_kuchenthermometerwlan_temperatur'] %}\n{% set position = states['number.heizung_kuche_ventilstellung'] %}\n{% set target = states('number.kuche_setpoint') %}\n{% set age = as_timestamp(now()) - as_timestamp(source.last_reported,0) if source is not none and is_number(source.state) else 999999 %}\n{% set data = {'mode':is_state('input_boolean.heizung_eg_vorlaufgefuehrt','on') and is_state('automation.heizung_heizkreise_witterungsgefuehrte_vorlaufanforderung','on'),'auto':is_state('switch.kuche_auto_mode','on'),'legacy':legacy|float(0),'valid':sensor is not none and is_number(sensor.state) and -10 <= sensor.state|float <= 50 and is_number(target) and 4 <= target|float <= 35 and 0 <= age <= 21600,'temperature':sensor.state|float(0) if sensor is not none else 0,'target':target|float(0),'position':position.state|float if position is not none and is_number(position.state) and 0 <= position.state|float <= 100 else none,'position_age':as_timestamp(now())-as_timestamp(position.last_changed,0) if position is not none else 0} %}\n{# Bounded room trim; data is supplied by each existing valve writer. #}\n{% if not data.mode or not data.auto %}\n  {{ data.legacy }}\n{% elif not data.valid %}\n  0\n{% else %}\n  {% set excess = (data.temperature - data.target) | round(3) %}\n  {% set desired = 0 if excess >= 0.3 else (100 if excess <= 0 else ((100 * (0.3-excess) / 0.3 / 5) | round(0) * 5)) %}\n  {% if desired == 0 %}\n    0\n  {% elif data.position is not number %}\n    0\n  {% elif data.position_age < 175 %}\n    {{ data.position | int }}\n  {% else %}\n    {{ [desired, data.position + 20] | min | int }}\n  {% endif %}\n{% endif %}\n"
+  },
+  "trace": {
+    "stored_traces": 20
+  }
+}

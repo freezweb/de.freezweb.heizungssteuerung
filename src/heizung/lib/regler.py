@@ -7,6 +7,7 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from .pool_storage import POOL_STORAGE_MODES
 from .state import StateStore
 
 
@@ -107,7 +108,7 @@ class ReglerParameter:
 
     def set(self, name: str, value: Any) -> bool:
         if name == "pool_speicher_modus":
-            if str(value) not in {"Auto", "Hand", "Aus"}:
+            if str(value) not in POOL_STORAGE_MODES:
                 return False
             self.pool_speicher_modus = str(value)
         elif name in {"pool_speicher_max_c", "pool_speicher_verstaerkung"}:

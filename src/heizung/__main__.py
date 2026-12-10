@@ -35,8 +35,10 @@ from .lib.sunex_circulation import SunexCirculation
 from .lib.oelverbrauch import DieselPriceClient, OelverbrauchConfig, OelverbrauchSnapshot, OelverbrauchTracker
 from .lib.pool import PoolController, PoolControlState, PoolProdinoConfig
 from .lib.pool_heating import PoolHeatingState, compute_pool_heating
-from .lib.pool_storage import PoolStorageController, PoolStorageState
+from .lib.pool_storage import POOL_STORAGE_MODES, PoolStorageController, PoolStorageState
 from .lib.pool_storage_cycle import PoolStorageCycle
+from .lib.house_priority import HousePriorityController, apply_pool_priority, publish_discovery as publish_house_priority_discovery
+from .lib.pool_valve import PoolValveController, publish_discovery as publish_pool_valve_discovery
 from .lib.prodino_modbus import ProdinoPoolModbusClient, ProdinoPoolSnapshot
 from .lib.pumpengruppe import (
     PumpGroupModbusClient,
@@ -210,6 +212,8 @@ async def run() -> int:
     ha_discovery_published = False
     cycle_count = 0
     brauchwasser_ladung_active = False
+    pool_valve = PoolValveController(float(app_config.setting("pool.ventil_laufzeit_s", 120)))
+    house_priority = HousePriorityController()
     brunnen_active = False
     brunnen_speed_pct = 0.0
     brunnen_flow_l_min: float | None = None
@@ -271,6 +275,7 @@ async def run() -> int:
         start_confirm_s=controller_config.setting("pool.speicher_start_bestaetigung_s", 30.0),
         stop_confirm_s=controller_config.setting("pool.speicher_stop_bestaetigung_s", 30.0),
         min_off_s=controller_config.setting("pool.speicher_wiedereinschaltsperre_s", 120.0),
+        sensor_recovery_s=30.0 if controller_config.setting("pool.ventil_automatik", False) else None,
     )
     pool_state = PoolControlState(
         False,
@@ -486,11 +491,23 @@ async def run() -> int:
             if heating_tick:
                 pool_request = mqtt.demands.get("pool")
                 pool_actual_c = _pool_temperature_for_control(controller_config, mqtt, snapshot)
+                priority_state = house_priority.update(
+                    enabled=controller_config.setting("pool.hausvorrang", False) is True,
+                    telemetry=mqtt.plant_telemetry, connected=mqtt.connected,
+                    demands=mqtt.demands, releases=freigaben,
+                    local={name+"_vl": _sensor_value_by_component(controller_config, snapshot, name+"_vl")
+                           for name in ("fbh_eg", "hk_backup")},
+                    pool_c=pool_actual_c,
+                    outlet_c=_sensor_value_by_component(controller_config, snapshot, "bw_oben"),
+                    now=now_ts, monotonic=time.monotonic())
+                pool_storage_permitted = (
+                    freigaben.sink_enabled("brauchwasser")
+                    and not failsafe_state.active
+                    and not _oelbrenner_safety_reasons(controller_config, snapshot)
+                )
                 pool_storage_state = pool_storage_controller.update(
                     now_s=time.monotonic(),
-                    permitted=freigaben.sink_enabled("brauchwasser")
-                    and not failsafe_state.active
-                    and not _oelbrenner_safety_reasons(controller_config, snapshot),
+                    permitted=pool_storage_permitted and priority_state["comfort_allowed"],
                     enabled=bool(controller_config.setting("pool.speicher_kaskade", False))
                     and controller_config.setting("brauchwasser.system", "bestand") == "bestand",
                     mode=regler.pool_speicher_modus,
@@ -500,7 +517,6 @@ async def run() -> int:
                     gain=regler.pool_speicher_verstaerkung,
                     manual_target_c=regler.brauchwasser_soll_c,
                 )
-                mqtt.publish_json(f"{mqtt.base}/pool/speicher/state", pool_storage_state.as_payload(), retain=True)
                 pool_heating_state = compute_pool_heating(
                     requested=bool(pool_request is not None and pool_request.aktiv),
                     enabled=freigaben.sink_enabled("pool"),
@@ -513,6 +529,18 @@ async def run() -> int:
                     vl_base_delta_k=regler.pool_heizung_vl_basis_delta_k,
                     vl_gain=regler.pool_heizung_vl_verstaerkung,
                 )
+                pool_storage_state, pool_heating_state = apply_pool_priority(
+                    pool_storage_state, pool_heating_state, priority_state,
+                    frost_permitted=(
+                        pool_storage_permitted
+                        and controller_config.setting("pool.ventil_automatik", False) is True
+                        and _di_value_by_component(
+                            controller_config, snapshot, "oelbrenner_wasserdruck_stoerung"
+                        ) is True
+                    ),
+                )
+                mqtt.publish_json(f"{mqtt.base}/pool/speicher/state", pool_storage_state.as_payload(), retain=True)
+                mqtt.publish_json(f"{mqtt.base}/pool/hausvorrang/state", priority_state, retain=True)
                 (
                     routing_state,
                     brauchwasser_state,
@@ -697,6 +725,12 @@ async def run() -> int:
                 keller_fallback_do=applied_do,
                 keller_fallback_ao=applied_ao,
                 disabled_physical_output_components=disabled_physical_output_components,
+                pool_output_override=(
+                    _pool_valve_outputs(controller_config, pool_valve, hand_auto,
+                        snapshot, auto_do, auto_ao, pool_storage_state, failsafe_state,
+                        now_ts, time.monotonic(), mqtt)
+                    if heating_tick and controller_config.setting("pool.ventil_automatik", False) is True else None
+                ),
             )
             cycle_timing.mark("ausgaenge")
             applied_do.update(written_do)
@@ -1767,6 +1801,10 @@ def _apply_pool_vl_control(
     now_ts: float,
 ) -> None:
     key = "pool"
+    if app_config.setting("pool.ventil_automatik", False) is True:
+        # The two-way valve follows the existing pool/WT cascade, not the
+        # unused future three-way mixer with a different temperature sensor.
+        return
     if state is None:
         return
     if not state.active or state.vl_soll_c is None or not _auto_do_by_component(app_config, auto_do, "pumpe_pool"):
@@ -2411,6 +2449,7 @@ async def _write_outputs(
     keller_fallback_do: dict[str, bool] | None = None,
     keller_fallback_ao: dict[str, float] | None = None,
     disabled_physical_output_components: set[str] | None = None,
+    pool_output_override: dict[str, bool] | None = None,
 ) -> tuple[dict[str, bool], dict[str, float]]:
     applied_do: dict[str, bool] = {}
     applied_ao: dict[str, float] = {}
@@ -2425,6 +2464,8 @@ async def _write_outputs(
             auto_value = False
         value, _hand = hand_auto.apply(channel, auto_value, now_ts)
         applied_do[channel_id] = bool(value)
+        if pool_output_override is not None and channel_id in pool_output_override:
+            applied_do[channel_id] = pool_output_override[channel_id]
         if channel.komponente == "brunnen_pumpe_freigabe" and brunnen_ao_hand_zero:
             applied_do[channel_id] = False
         if _is_hard_locked_burner_output(channel, app_config, snapshot):
@@ -2442,6 +2483,11 @@ async def _write_outputs(
             continue
         value, _hand = hand_auto.apply(channel, auto_ao.get(channel_id, 0.0), now_ts)
         applied_ao[channel_id] = float(value)
+        if (channel.komponente == "sv_pool_pct"
+                and getattr(app_config, 'setting', lambda _key, default: default)("pool.ventil_automatik", False) is True):
+            # AO08 is now a virtual percentage command; no analog actuator.
+            applied_ao[channel_id] = auto_ao.get(channel_id, 0.0)
+            continue
         if channel.komponente == "brunnen_fu_soll" and _brunnen_do_forced_off(app_config, applied_do):
             applied_ao[channel_id] = 0.0
         if channel.komponente in (disabled_physical_output_components or set()):
@@ -2464,6 +2510,35 @@ async def _write_outputs(
         except Exception as exc:
             log.warning("Keller-Slave Modbus Schreiben fehlgeschlagen: %s", exc)
     return applied_do, applied_ao
+
+
+def _pool_valve_outputs(app_config, controller, hand_auto, snapshot, auto_do,
+                       auto_ao, storage, failsafe, now_ts, monotonic, mqtt):
+    """Exclusive owner of the approved DO02/DO12/DO13 pool actuator path."""
+    components = {"DO02": "pumpe_bw_lade", "DO12": "sv_pool_auf", "DO13": "sv_pool_zu"}
+    for ident, component in components.items():
+        channel = app_config.io_map.do.get(ident)
+        if channel is None or channel.komponente != component:
+            raise ConfigError(f"Poolventil: unexpected assignment for {ident}")
+    request, _ = hand_auto.apply(app_config.io_map.do['DO02'], auto_do.get('DO02', False), now_ts)
+    ao = app_config.io_map.by_component('sv_pool_pct')
+    manual_target = None
+    if ao is not None:
+        value, hand = hand_auto.apply(ao, auto_ao.get(ao.id, 0.0), now_ts)
+        if hand:
+            manual_target = float(value)
+    permitted = bool(storage is not None and storage.enabled and storage.allowed
+        and not failsafe.active and not _oelbrenner_safety_reasons(app_config, snapshot)
+        and _di_value_by_component(app_config, snapshot, 'oelbrenner_wasserdruck_stoerung') is True)
+    result = controller.update(now=monotonic, requested=bool(request), permitted=permitted,
+        outlet_c=_sensor_value_by_component(app_config, snapshot, 'bw_oben'),
+        target_c=None if storage is None else storage.storage_target_c,
+        feedback_open=snapshot.do.get('DO12'), feedback_close=snapshot.do.get('DO13'),
+        manual_target=manual_target)
+    if ao is not None:
+        auto_ao[ao.id] = result['target_pct']
+    mqtt.publish_json(f'{mqtt.base}/pool/ventil/state', {**result, 'at':now_ts}, retain=True)
+    return {'DO02':result['pump'], 'DO12':result['open'], 'DO13':result['close'], 'DO19':False}
 
 
 def _brunnen_ao_hand_zero(
@@ -3287,6 +3362,9 @@ def _publish_ha_discovery(mqtt: MqttBridge, app_config: AppConfig) -> None:
     _publish_pool_discovery(mqtt, prefix, device_payload)
     _publish_pool_heating_discovery(mqtt, prefix, device_payload)
     _publish_pool_storage_discovery(mqtt, prefix, device_payload)
+    publish_house_priority_discovery(mqtt, prefix, device_payload, _publish_discovery_entity)
+    if app_config.setting("pool.ventil_automatik", False) is True:
+        publish_pool_valve_discovery(mqtt, prefix, device_payload, _publish_discovery_entity)
     _publish_oelverbrauch_discovery(mqtt, prefix, device_payload)
     _publish_rasen_bewaesserung_discovery(mqtt, prefix, device_payload)
 
@@ -3801,7 +3879,7 @@ def _publish_pool_storage_discovery(mqtt: MqttBridge, prefix: str, device_payloa
         "name": "Pool Speicher Modus", "device": device_payload,
         "state_topic": f"{mqtt.base}/regler/pool_speicher_modus/state",
         "command_topic": f"{mqtt.base}/regler/pool_speicher_modus/set",
-        "options": ["Auto", "Hand", "Aus"], "icon": "mdi:state-machine",
+        "options": list(POOL_STORAGE_MODES), "icon": "mdi:state-machine",
     })
     for key, name, field in (
         ("pool_speicher_soll", "Pool Speicher Soll", "storage_target_c"),

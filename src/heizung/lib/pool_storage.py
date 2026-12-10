@@ -7,6 +7,8 @@ import time
 
 log = logging.getLogger(__name__)
 
+POOL_STORAGE_MODES = ("Auto", "Hand", "Frostschutz", "Aus")
+
 
 @dataclass(frozen=True)
 class PoolStorageState:
@@ -34,6 +36,8 @@ def compute_pool_storage(*, enabled, mode, actual_c, target_c, maximum_c,
     if not enabled or mode == "Hand":
         return PoolStorageState(enabled, mode, actual, target, float(manual_target_c),
                                 True, "hand" if enabled else "nicht_eingerichtet")
+    if mode == "Frostschutz":
+        return PoolStorageState(True, mode, actual, target, None, False, "frostschutz_wartet")
     if mode != "Auto":
         return PoolStorageState(True, mode, actual, target, target, False, "aus")
     if actual is None:

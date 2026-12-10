@@ -17,14 +17,38 @@
           "title": "Heizbetrieb",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_water_inlet_temperature",
-            "sensor.nexus_water_outlet_temperature",
-            "number.nexus_r_0091",
-            "sensor.nexus_ambient_temperature",
-            "sensor.nexus_compressor_frequency",
-            "sensor.nexus_faults",
-            "binary_sensor.nexus_flow_switch_closed",
-            "sensor.nexus_last_seen"
+            {
+              "entity": "sensor.nexus_water_inlet_temperature",
+              "name": "Rücklauf (Einlass)"
+            },
+            {
+              "entity": "sensor.nexus_water_outlet_temperature",
+              "name": "Vorlauf (Auslass)"
+            },
+            {
+              "entity": "number.nexus_r_0091",
+              "name": "0091 P05 Heating set temperature"
+            },
+            {
+              "entity": "sensor.nexus_ambient_temperature",
+              "name": "Außentemperatur"
+            },
+            {
+              "entity": "sensor.nexus_compressor_frequency",
+              "name": "Verdichterfrequenz"
+            },
+            {
+              "entity": "sensor.nexus_faults",
+              "name": "Fehlerstatus"
+            },
+            {
+              "entity": "binary_sensor.nexus_flow_switch_closed",
+              "name": "Stroemungskontakt geschlossen"
+            },
+            {
+              "entity": "sensor.nexus_last_seen",
+              "name": "Letzte Busantwort"
+            }
           ]
         },
         {
@@ -87,7 +111,10 @@
                 }
               ]
             },
-            "select.nexus_mode",
+            {
+              "entity": "select.nexus_mode",
+              "name": "Betriebsart"
+            },
             {
               "type": "simple-entity",
               "entity": "switch.nexus_control_silent",
@@ -292,9 +319,18 @@
                 }
               ]
             },
-            "number.nexus_r_008f",
-            "number.nexus_r_0090",
-            "sensor.nexus_last_command"
+            {
+              "entity": "number.nexus_r_008f",
+              "name": "008F P03 Hot water set temperature"
+            },
+            {
+              "entity": "number.nexus_r_0090",
+              "name": "0090 P04 Cooling set temperature"
+            },
+            {
+              "entity": "sensor.nexus_last_command",
+              "name": "Letzter Befehl"
+            }
           ]
         }
       ]
@@ -311,9 +347,18 @@
           "title": "Kommunikation",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_last_seen",
-            "sensor.nexus_last_command",
-            "sensor.nexus_writes_day"
+            {
+              "entity": "sensor.nexus_last_seen",
+              "name": "Letzte Busantwort"
+            },
+            {
+              "entity": "sensor.nexus_last_command",
+              "name": "Letzter Befehl"
+            },
+            {
+              "entity": "sensor.nexus_writes_day",
+              "name": "Schreibvorgänge heute"
+            }
           ]
         },
         {
@@ -321,9 +366,18 @@
           "title": "Wasserkreis",
           "hours_to_show": 6,
           "entities": [
-            "sensor.nexus_water_inlet_temperature",
-            "sensor.nexus_water_outlet_temperature",
-            "number.nexus_r_0091"
+            {
+              "entity": "sensor.nexus_water_inlet_temperature",
+              "name": "Rücklauf (Einlass)"
+            },
+            {
+              "entity": "sensor.nexus_water_outlet_temperature",
+              "name": "Vorlauf (Auslass)"
+            },
+            {
+              "entity": "number.nexus_r_0091",
+              "name": "0091 P05 Heating set temperature"
+            }
           ]
         }
       ]
@@ -340,13 +394,34 @@
           "title": "Betriebszustand",
           "show_header_toggle": false,
           "entities": [
-            "binary_sensor.nexus_enabled",
-            "binary_sensor.nexus_compressor_running",
-            "binary_sensor.nexus_fan_running",
-            "binary_sensor.nexus_pump_running",
-            "binary_sensor.nexus_defrost",
-            "binary_sensor.nexus_evu_contact_closed",
-            "binary_sensor.nexus_sg_contact_closed"
+            {
+              "entity": "binary_sensor.nexus_enabled",
+              "name": "Geraet freigegeben"
+            },
+            {
+              "entity": "binary_sensor.nexus_compressor_running",
+              "name": "Verdichter"
+            },
+            {
+              "entity": "binary_sensor.nexus_fan_running",
+              "name": "Luefter"
+            },
+            {
+              "entity": "binary_sensor.nexus_pump_running",
+              "name": "Wasserpumpe"
+            },
+            {
+              "entity": "binary_sensor.nexus_defrost",
+              "name": "Abtauung"
+            },
+            {
+              "entity": "binary_sensor.nexus_evu_contact_closed",
+              "name": "EVU-Kontakt geschlossen"
+            },
+            {
+              "entity": "binary_sensor.nexus_sg_contact_closed",
+              "name": "SG-Kontakt geschlossen"
+            }
           ]
         },
         {
@@ -354,17 +429,50 @@
           "title": "Messwerte",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_tank_temperature",
-            "sensor.nexus_return_gas_temperature",
-            "sensor.nexus_outdoor_coil_temperature",
-            "sensor.nexus_cooling_coil_temperature",
-            "sensor.nexus_discharge_gas_temperature",
-            "sensor.nexus_main_expansion_valve",
-            "sensor.nexus_auxiliary_expansion_valve",
-            "sensor.nexus_dc_bus_voltage",
-            "sensor.nexus_target_frequency",
-            "sensor.nexus_fan_1_speed",
-            "sensor.nexus_dc_pump_speed_raw"
+            {
+              "entity": "sensor.nexus_tank_temperature",
+              "name": "Tankfühler"
+            },
+            {
+              "entity": "sensor.nexus_return_gas_temperature",
+              "name": "Sauggastemperatur"
+            },
+            {
+              "entity": "sensor.nexus_outdoor_coil_temperature",
+              "name": "Verdampfertemperatur"
+            },
+            {
+              "entity": "sensor.nexus_cooling_coil_temperature",
+              "name": "Kühl-Wärmetauscher"
+            },
+            {
+              "entity": "sensor.nexus_discharge_gas_temperature",
+              "name": "Heißgastemperatur"
+            },
+            {
+              "entity": "sensor.nexus_main_expansion_valve",
+              "name": "Hauptventil (Rohwert)"
+            },
+            {
+              "entity": "sensor.nexus_auxiliary_expansion_valve",
+              "name": "Hilfsventil (Rohwert)"
+            },
+            {
+              "entity": "sensor.nexus_dc_bus_voltage",
+              "name": "Zwischenkreisspannung"
+            },
+            {
+              "entity": "sensor.nexus_target_frequency",
+              "name": "Verdichter-Sollfrequenz"
+            },
+            {
+              "entity": "sensor.nexus_fan_1_speed",
+              "name": "Lüfterdrehzahl"
+            },
+            {
+              "entity": "sensor.nexus_dc_pump_speed_raw",
+              "name": "DC-Pumpe (Rohwert)"
+            }
           ]
         }
       ]
@@ -381,8 +489,14 @@
           "title": "Parameterfreigabe",
           "show_header_toggle": false,
           "entities": [
-            "switch.nexus_service_edit",
-            "sensor.nexus_last_command"
+            {
+              "entity": "switch.nexus_service_edit",
+              "name": "Servicefreigabe (10 min)"
+            },
+            {
+              "entity": "sensor.nexus_last_command",
+              "name": "Letzter Befehl"
+            }
           ]
         },
         {
@@ -403,16 +517,46 @@
           "title": "0000 - 0009",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_r_0000",
-            "sensor.nexus_r_0001",
-            "sensor.nexus_r_0002",
-            "sensor.nexus_r_0003",
-            "sensor.nexus_r_0004",
-            "number.nexus_r_0005",
-            "number.nexus_r_0006",
-            "number.nexus_r_0007",
-            "number.nexus_r_0008",
-            "number.nexus_r_0009"
+            {
+              "entity": "sensor.nexus_r_0000",
+              "name": "0000 Parameter mark 1 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_0001",
+              "name": "0001 Control mark 1 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_0002",
+              "name": "0002 Control mark 2 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_0003",
+              "name": "0003 Number of presses [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_0004",
+              "name": "0004 Mode [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_0005",
+              "name": "0005 P09 Defrost Frequency"
+            },
+            {
+              "entity": "number.nexus_r_0006",
+              "name": "0006 P10 Defrost cycle"
+            },
+            {
+              "entity": "number.nexus_r_0007",
+              "name": "0007 P12 Defrost time"
+            },
+            {
+              "entity": "number.nexus_r_0008",
+              "name": "0008 A01 Main expansion valve operation cycle"
+            },
+            {
+              "entity": "number.nexus_r_0009",
+              "name": "0009 A14 Heating main valve initial opening degree 00"
+            }
           ]
         },
         {
@@ -420,16 +564,46 @@
           "title": "000A - 0013",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_000a",
-            "number.nexus_r_000b",
-            "number.nexus_r_000c",
-            "number.nexus_r_000d",
-            "number.nexus_r_000e",
-            "number.nexus_r_000f",
-            "number.nexus_r_0010",
-            "number.nexus_r_0011",
-            "number.nexus_r_0012",
-            "number.nexus_r_0013"
+            {
+              "entity": "number.nexus_r_000a",
+              "name": "000A A15 Heating main valve initial opening degree 01"
+            },
+            {
+              "entity": "number.nexus_r_000b",
+              "name": "000B A16 Heating main valve initial opening degree 02"
+            },
+            {
+              "entity": "number.nexus_r_000c",
+              "name": "000C A17Heating main valve initial opening degree 03"
+            },
+            {
+              "entity": "number.nexus_r_000d",
+              "name": "000D A18Heating main valve initial opening degree 04"
+            },
+            {
+              "entity": "number.nexus_r_000e",
+              "name": "000E A19Heating main valve initial opening degree 05"
+            },
+            {
+              "entity": "number.nexus_r_000f",
+              "name": "000F A20Heating main valve initial opening degree 06"
+            },
+            {
+              "entity": "number.nexus_r_0010",
+              "name": "0010 A21Heating main valve initial opening degree 07"
+            },
+            {
+              "entity": "number.nexus_r_0011",
+              "name": "0011 A22 Refrigeration main valve initial opening degree 00"
+            },
+            {
+              "entity": "number.nexus_r_0012",
+              "name": "0012 A23 Refrigeration main valve initial opening 01"
+            },
+            {
+              "entity": "number.nexus_r_0013",
+              "name": "0013 A24 Refrigeration main valve initial opening 02"
+            }
           ]
         },
         {
@@ -437,16 +611,46 @@
           "title": "0014 - 001D",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_0014",
-            "number.nexus_r_0015",
-            "number.nexus_r_0016",
-            "number.nexus_r_0017",
-            "number.nexus_r_0018",
-            "number.nexus_r_0019",
-            "number.nexus_r_001a",
-            "number.nexus_r_001b",
-            "number.nexus_r_001c",
-            "number.nexus_r_001d"
+            {
+              "entity": "number.nexus_r_0014",
+              "name": "0014 A25 Refrigeration main valve initial opening 03"
+            },
+            {
+              "entity": "number.nexus_r_0015",
+              "name": "0015 A26 Hot water main valve initial opening 00"
+            },
+            {
+              "entity": "number.nexus_r_0016",
+              "name": "0016 A27 Hot water main valve initial opening 01"
+            },
+            {
+              "entity": "number.nexus_r_0017",
+              "name": "0017 A28 Hot water main valve initial opening 02"
+            },
+            {
+              "entity": "number.nexus_r_0018",
+              "name": "0018 A29 Hot water main valve initial opening 03"
+            },
+            {
+              "entity": "number.nexus_r_0019",
+              "name": "0019 A30 Heating main valve automatic adjustment lower limit 00"
+            },
+            {
+              "entity": "number.nexus_r_001a",
+              "name": "001A A31 Lower limit of automatic adjustment of main heating"
+            },
+            {
+              "entity": "number.nexus_r_001b",
+              "name": "001B A32 Lower limit of automatic adjustment of the main heating"
+            },
+            {
+              "entity": "number.nexus_r_001c",
+              "name": "001C A33 Lower limit of automatic adjustment of the main heating"
+            },
+            {
+              "entity": "number.nexus_r_001d",
+              "name": "001D A34 Lower limit of automatic adjustment of main heating"
+            }
           ]
         },
         {
@@ -454,16 +658,46 @@
           "title": "001E - 0027",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_001e",
-            "number.nexus_r_001f",
-            "number.nexus_r_0020",
-            "number.nexus_r_0021",
-            "number.nexus_r_0022",
-            "number.nexus_r_0023",
-            "number.nexus_r_0024",
-            "number.nexus_r_0025",
-            "number.nexus_r_0026",
-            "number.nexus_r_0027"
+            {
+              "entity": "number.nexus_r_001e",
+              "name": "001E A35 Lower limit of automatic adjustment of the main heating"
+            },
+            {
+              "entity": "number.nexus_r_001f",
+              "name": "001F A36 Lower limit of automatic adjustment of the main heating"
+            },
+            {
+              "entity": "number.nexus_r_0020",
+              "name": "0020 A37 Lower limit of automatic adjustment of main heating"
+            },
+            {
+              "entity": "number.nexus_r_0021",
+              "name": "0021 A39 Defrost main expansion valve opening"
+            },
+            {
+              "entity": "number.nexus_r_0022",
+              "name": "0022 A40 Minimum opening of main expansion valve for hot"
+            },
+            {
+              "entity": "number.nexus_r_0023",
+              "name": "0023 A42Manual steps of main expansion valve"
+            },
+            {
+              "entity": "number.nexus_r_0024",
+              "name": "0024 A43 Proportionality coefficient of superheat of main"
+            },
+            {
+              "entity": "number.nexus_r_0025",
+              "name": "0025 A44 Differential coefficient of superheat for main expansion"
+            },
+            {
+              "entity": "number.nexus_r_0026",
+              "name": "0026 B02 Manual steps for auxiliary expansion valve"
+            },
+            {
+              "entity": "number.nexus_r_0027",
+              "name": "0027 B04 Auxiliary expansion valve exhaust proportionality"
+            }
           ]
         }
       ]
@@ -480,16 +714,46 @@
           "title": "0028 - 0031",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_0028",
-            "number.nexus_r_0029",
-            "number.nexus_r_002a",
-            "number.nexus_r_002b",
-            "number.nexus_r_002c",
-            "number.nexus_r_002d",
-            "number.nexus_r_002e",
-            "number.nexus_r_002f",
-            "number.nexus_r_0030",
-            "number.nexus_r_0031"
+            {
+              "entity": "number.nexus_r_0028",
+              "name": "0028 B05 Auxiliary expansion valve exhaust differential coefficient"
+            },
+            {
+              "entity": "number.nexus_r_0029",
+              "name": "0029 B06 Auxiliary expansion valve superheat proportionality"
+            },
+            {
+              "entity": "number.nexus_r_002a",
+              "name": "002A B07 Auxiliary expansion valve superheat differential"
+            },
+            {
+              "entity": "number.nexus_r_002b",
+              "name": "002B B08 Auxiliary expansion valve adjustment cycle"
+            },
+            {
+              "entity": "number.nexus_r_002c",
+              "name": "002C B19 Heating auxiliary valve initial opening degree 00"
+            },
+            {
+              "entity": "number.nexus_r_002d",
+              "name": "002D B20 Heating auxiliary valve initial opening degree 01"
+            },
+            {
+              "entity": "number.nexus_r_002e",
+              "name": "002E B21 Heating auxiliary valve initial opening degree 02"
+            },
+            {
+              "entity": "number.nexus_r_002f",
+              "name": "002F B22Heating auxiliary valve initial opening degree 03"
+            },
+            {
+              "entity": "number.nexus_r_0030",
+              "name": "0030 B23Heating auxiliary valve initial opening degree 04"
+            },
+            {
+              "entity": "number.nexus_r_0031",
+              "name": "0031 B24 Heating auxiliary valve initial opening 05"
+            }
           ]
         },
         {
@@ -497,16 +761,46 @@
           "title": "0032 - 003B",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_0032",
-            "number.nexus_r_0033",
-            "number.nexus_r_0034",
-            "number.nexus_r_0035",
-            "number.nexus_r_0036",
-            "number.nexus_r_0037",
-            "number.nexus_r_0038",
-            "number.nexus_r_0039",
-            "number.nexus_r_003a",
-            "number.nexus_r_003b"
+            {
+              "entity": "number.nexus_r_0032",
+              "name": "0032 B25Heating auxiliary valve initial opening degree 06"
+            },
+            {
+              "entity": "number.nexus_r_0033",
+              "name": "0033 B26Heating auxiliary valve initial opening 07"
+            },
+            {
+              "entity": "number.nexus_r_0034",
+              "name": "0034 B27 Hot water auxiliary valve initial opening 00"
+            },
+            {
+              "entity": "number.nexus_r_0035",
+              "name": "0035 B28 Hot water auxiliary valve initial opening 01"
+            },
+            {
+              "entity": "number.nexus_r_0036",
+              "name": "0036 B29 Hot water auxiliary valve initial opening 02"
+            },
+            {
+              "entity": "number.nexus_r_0037",
+              "name": "0037 B30 Hot water auxiliary valve initial opening degree 03"
+            },
+            {
+              "entity": "number.nexus_r_0038",
+              "name": "0038 B31 Heating auxiliary valve automatic adjustment lower limit"
+            },
+            {
+              "entity": "number.nexus_r_0039",
+              "name": "0039 B32 Lower limit of automatic adjustment of auxiliary heating"
+            },
+            {
+              "entity": "number.nexus_r_003a",
+              "name": "003A B33 Heating Auxiliary Valve Automatic Adjustment Lower"
+            },
+            {
+              "entity": "number.nexus_r_003b",
+              "name": "003B B34 Lower limit of automatic adjustment of the auxiliary"
+            }
           ]
         },
         {
@@ -514,16 +808,46 @@
           "title": "003C - 0045",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_003c",
-            "number.nexus_r_003d",
-            "number.nexus_r_003e",
-            "number.nexus_r_003f",
-            "number.nexus_r_0040",
-            "number.nexus_r_0041",
-            "sensor.nexus_r_0042",
-            "sensor.nexus_r_0043",
-            "sensor.nexus_r_0044",
-            "sensor.nexus_r_0045"
+            {
+              "entity": "number.nexus_r_003c",
+              "name": "003C B35 Lower limit of automatic adjustment of the auxiliary"
+            },
+            {
+              "entity": "number.nexus_r_003d",
+              "name": "003D B36 Heating valve lower limit of automatic adjustment 05"
+            },
+            {
+              "entity": "number.nexus_r_003e",
+              "name": "003E B37 Heating valve lower limit of automatic adjustment 06"
+            },
+            {
+              "entity": "number.nexus_r_003f",
+              "name": "003F B38 Heating auxiliary valve automatic adjustment lower limit"
+            },
+            {
+              "entity": "number.nexus_r_0040",
+              "name": "0040 B39 Auxiliary valve opening during defrosting"
+            },
+            {
+              "entity": "number.nexus_r_0041",
+              "name": "0041 B40 Auxiliary valve opening degree when cooling"
+            },
+            {
+              "entity": "sensor.nexus_r_0042",
+              "name": "0042 C03 High pressure protection value (reserved) [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_0043",
+              "name": "0043 C04 High pressure recovery value (reserved) [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_0044",
+              "name": "0044 C05 Low pressure protection value [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_0045",
+              "name": "0045 C06 Low pressure recovery value [Rohwert]"
+            }
           ]
         },
         {
@@ -531,16 +855,46 @@
           "title": "0046 - 004F",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_0046",
-            "number.nexus_r_0047",
-            "number.nexus_r_0048",
-            "number.nexus_r_0049",
-            "number.nexus_r_004a",
-            "number.nexus_r_004b",
-            "sensor.nexus_r_004c",
-            "sensor.nexus_r_004d",
-            "number.nexus_r_004e",
-            "number.nexus_r_004f"
+            {
+              "entity": "number.nexus_r_0046",
+              "name": "0046 D03 Heating air speed 1"
+            },
+            {
+              "entity": "number.nexus_r_0047",
+              "name": "0047 D04 Heating air speed 2"
+            },
+            {
+              "entity": "number.nexus_r_0048",
+              "name": "0048 D05 Heating air speed 3"
+            },
+            {
+              "entity": "number.nexus_r_0049",
+              "name": "0049 D06 Heating air speed 4"
+            },
+            {
+              "entity": "number.nexus_r_004a",
+              "name": "004A D07 Heating air speed5"
+            },
+            {
+              "entity": "number.nexus_r_004b",
+              "name": "004B D08Heating air speed6"
+            },
+            {
+              "entity": "sensor.nexus_r_004c",
+              "name": "004C Reservation [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_004d",
+              "name": "004D Reserved [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_004e",
+              "name": "004E D11 Heating air speed 1 corresponding to the coil temperature"
+            },
+            {
+              "entity": "number.nexus_r_004f",
+              "name": "004F D12 Heating air speed 2 corresponding to the coil temperature"
+            }
           ]
         }
       ]
@@ -557,16 +911,46 @@
           "title": "0050 - 0059",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_0050",
-            "number.nexus_r_0051",
-            "number.nexus_r_0052",
-            "number.nexus_r_0053",
-            "sensor.nexus_r_0054",
-            "sensor.nexus_r_0055",
-            "number.nexus_r_0056",
-            "number.nexus_r_0057",
-            "number.nexus_r_0058",
-            "number.nexus_r_0059"
+            {
+              "entity": "number.nexus_r_0050",
+              "name": "0050 D13 Heating air speed 3 corresponds to the coil temperature"
+            },
+            {
+              "entity": "number.nexus_r_0051",
+              "name": "0051 D14 Heating air speed 4 corresponds to the coil temperature"
+            },
+            {
+              "entity": "number.nexus_r_0052",
+              "name": "0052 D15 Heating air speed 5 corresponds to the coil temperature."
+            },
+            {
+              "entity": "number.nexus_r_0053",
+              "name": "0053 D16 Heating air speed 6 corresponds to the coil temperature"
+            },
+            {
+              "entity": "sensor.nexus_r_0054",
+              "name": "0054 D17 Reserved [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_0055",
+              "name": "0055 D18 Reserved [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_0056",
+              "name": "0056 D19 DC fan speed adjustment cycle"
+            },
+            {
+              "entity": "number.nexus_r_0057",
+              "name": "0057 D20 Fan speed adjustment per cycle"
+            },
+            {
+              "entity": "number.nexus_r_0058",
+              "name": "0058 D21 Hot water air speed 1"
+            },
+            {
+              "entity": "number.nexus_r_0059",
+              "name": "0059 D22 Hot water air speed 2"
+            }
           ]
         },
         {
@@ -574,16 +958,46 @@
           "title": "005A - 0063",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_005a",
-            "number.nexus_r_005b",
-            "number.nexus_r_005c",
-            "number.nexus_r_005d",
-            "number.nexus_r_005e",
-            "number.nexus_r_005f",
-            "number.nexus_r_0060",
-            "number.nexus_r_0061",
-            "number.nexus_r_0062",
-            "number.nexus_r_0063"
+            {
+              "entity": "number.nexus_r_005a",
+              "name": "005A D23 Hot water air speed 3"
+            },
+            {
+              "entity": "number.nexus_r_005b",
+              "name": "005B D24 Hot water air speed 4"
+            },
+            {
+              "entity": "number.nexus_r_005c",
+              "name": "005C D25 Hot water air speed 1 corresponds to the coil"
+            },
+            {
+              "entity": "number.nexus_r_005d",
+              "name": "005D D26 Hot water air speed 2 corresponding to the coil"
+            },
+            {
+              "entity": "number.nexus_r_005e",
+              "name": "005E D27 Hot water air speed 3 corresponds to coil temperature"
+            },
+            {
+              "entity": "number.nexus_r_005f",
+              "name": "005F D28 Hot water air speed 4 corresponds to the coil"
+            },
+            {
+              "entity": "number.nexus_r_0060",
+              "name": "0060 D29 Cooling DC maximum air speed 1"
+            },
+            {
+              "entity": "number.nexus_r_0061",
+              "name": "0061 D30 Cooling DC maximum air speed 2"
+            },
+            {
+              "entity": "number.nexus_r_0062",
+              "name": "0062 D31 Refrigeration DC maximum air speed 3"
+            },
+            {
+              "entity": "number.nexus_r_0063",
+              "name": "0063 D32 Refrigeration DC maximum air speed 4"
+            }
           ]
         },
         {
@@ -591,16 +1005,46 @@
           "title": "0064 - 006D",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_0064",
-            "number.nexus_r_0065",
-            "number.nexus_r_0066",
-            "number.nexus_r_0067",
-            "number.nexus_r_0068",
-            "number.nexus_r_0069",
-            "number.nexus_r_006a",
-            "number.nexus_r_006b",
-            "number.nexus_r_006c",
-            "number.nexus_r_006d"
+            {
+              "entity": "number.nexus_r_0064",
+              "name": "0064 B41 Hot water auxiliary valve automatic adjustment lower"
+            },
+            {
+              "entity": "number.nexus_r_0065",
+              "name": "0065 B42 Hot water auxiliary valve automatic adjustment lower"
+            },
+            {
+              "entity": "number.nexus_r_0066",
+              "name": "0066 B43 Hot water auxiliary valve automatic adjustment lower"
+            },
+            {
+              "entity": "number.nexus_r_0067",
+              "name": "0067 B44 Lower limit of automatic adjustment of hot water"
+            },
+            {
+              "entity": "number.nexus_r_0068",
+              "name": "0068 B45 Enhancement valve heating open exhaust temperature"
+            },
+            {
+              "entity": "number.nexus_r_0069",
+              "name": "0069 B46 Enhanced enthalpy valve heating on exhaust"
+            },
+            {
+              "entity": "number.nexus_r_006a",
+              "name": "006A B47 Enhanced enthalpy valve heating on exhaust"
+            },
+            {
+              "entity": "number.nexus_r_006b",
+              "name": "006B B48 Enhancement valve heating on exhaust temperature 03"
+            },
+            {
+              "entity": "number.nexus_r_006c",
+              "name": "006C B49 Enhanced Enthalpy Valve Heat On Exhaust Temperature"
+            },
+            {
+              "entity": "number.nexus_r_006d",
+              "name": "006D B50 Enhanced Enthalpy Valve Heat On Exhaust Temperature"
+            }
           ]
         },
         {
@@ -608,16 +1052,46 @@
           "title": "006E - 0077",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_006e",
-            "number.nexus_r_006f",
-            "number.nexus_r_0070",
-            "number.nexus_r_0071",
-            "number.nexus_r_0072",
-            "number.nexus_r_0073",
-            "number.nexus_r_0074",
-            "number.nexus_r_0075",
-            "number.nexus_r_0076",
-            "number.nexus_r_0077"
+            {
+              "entity": "number.nexus_r_006e",
+              "name": "006E B51 Enhanced Enthalpy Valve Heat On Exhaust Temperature"
+            },
+            {
+              "entity": "number.nexus_r_006f",
+              "name": "006F B52 Enhancement valve heating on exhaust temperature 07"
+            },
+            {
+              "entity": "number.nexus_r_0070",
+              "name": "0070 B53 Enhancement valve hot water open exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0071",
+              "name": "0071 B54 Enhancement valve hot water open exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0072",
+              "name": "0072 B55 Enhancement valve hot water open exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0073",
+              "name": "0073 B56 Enhancement valve hot water open exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0074",
+              "name": "0074 B57 Enhancement valve cooling on exhaust temperature 00"
+            },
+            {
+              "entity": "number.nexus_r_0075",
+              "name": "0075 B58Enhanced Enthalpy Valve Cooling On Exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0076",
+              "name": "0076 B59 Enhancement valve cooling on exhaust temperature 02"
+            },
+            {
+              "entity": "number.nexus_r_0077",
+              "name": "0077 B60 Enhancement valve cooling on exhaust temperature 03"
+            }
           ]
         }
       ]
@@ -634,16 +1108,46 @@
           "title": "0078 - 0081",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_0078",
-            "number.nexus_r_0079",
-            "number.nexus_r_007a",
-            "number.nexus_r_007b",
-            "number.nexus_r_007c",
-            "number.nexus_r_007d",
-            "number.nexus_r_007e",
-            "number.nexus_r_007f",
-            "number.nexus_r_0080",
-            "number.nexus_r_0081"
+            {
+              "entity": "number.nexus_r_0078",
+              "name": "0078 B61 Enhancement valve opening delay"
+            },
+            {
+              "entity": "number.nexus_r_0079",
+              "name": "0079 B63 Enhancement valve close exhaust gas return difference"
+            },
+            {
+              "entity": "number.nexus_r_007a",
+              "name": "007A B64 Auxiliary electronic expansion valve heating exhaust"
+            },
+            {
+              "entity": "number.nexus_r_007b",
+              "name": "007B B65 Auxiliary electronic expansion valve heating exhaust"
+            },
+            {
+              "entity": "number.nexus_r_007c",
+              "name": "007C B66 Auxiliary electronic expansion valve heating exhaust"
+            },
+            {
+              "entity": "number.nexus_r_007d",
+              "name": "007D B67 Auxiliary electronic expansion valve heating and exhaust"
+            },
+            {
+              "entity": "number.nexus_r_007e",
+              "name": "007E B68 Auxiliary electronic expansion valve heating and exhaust"
+            },
+            {
+              "entity": "number.nexus_r_007f",
+              "name": "007F B69 Auxiliary electronic expansion valve heating and exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0080",
+              "name": "0080 B70 Auxiliary electronic expansion valve heating and exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0081",
+              "name": "0081 B71 Auxiliary electronic expansion valve heating exhaust"
+            }
           ]
         },
         {
@@ -651,16 +1155,46 @@
           "title": "0082 - 008B",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_0082",
-            "number.nexus_r_0083",
-            "number.nexus_r_0084",
-            "number.nexus_r_0085",
-            "number.nexus_r_0086",
-            "number.nexus_r_0087",
-            "number.nexus_r_0088",
-            "number.nexus_r_0089",
-            "number.nexus_r_008a",
-            "number.nexus_r_008b"
+            {
+              "entity": "number.nexus_r_0082",
+              "name": "0082 B72 Auxiliary electronic expansion valve hot water exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0083",
+              "name": "0083 B73 Auxiliary electronic expansion valve hot water exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0084",
+              "name": "0084 B74 Auxiliary electronic expansion valve hot water exhaust"
+            },
+            {
+              "entity": "number.nexus_r_0085",
+              "name": "0085 B75 Auxiliary circuit electronic expansion valve hot water"
+            },
+            {
+              "entity": "number.nexus_r_0086",
+              "name": "0086 B77 Target superheat correction value 1"
+            },
+            {
+              "entity": "number.nexus_r_0087",
+              "name": "0087 B78 Target superheat correction value 2"
+            },
+            {
+              "entity": "number.nexus_r_0088",
+              "name": "0088 B79 Target superheat correction value 3"
+            },
+            {
+              "entity": "number.nexus_r_0089",
+              "name": "0089 B80 Target superheat correction value 4"
+            },
+            {
+              "entity": "number.nexus_r_008a",
+              "name": "008A B81 Target superheat correction value 5"
+            },
+            {
+              "entity": "number.nexus_r_008b",
+              "name": "008B B82 Target overheat correction value 6"
+            }
           ]
         },
         {
@@ -668,16 +1202,46 @@
           "title": "008C - 0095",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_008c",
-            "number.nexus_r_008d",
-            "number.nexus_r_008e",
-            "number.nexus_r_008f",
-            "number.nexus_r_0090",
-            "number.nexus_r_0091",
-            "number.nexus_r_0092",
-            "number.nexus_r_0093",
-            "number.nexus_r_0094",
-            "number.nexus_r_0095"
+            {
+              "entity": "number.nexus_r_008c",
+              "name": "008C B83 Target superheat correction value7"
+            },
+            {
+              "entity": "number.nexus_r_008d",
+              "name": "008D P01 Air conditioning return temperature"
+            },
+            {
+              "entity": "number.nexus_r_008e",
+              "name": "008E P02 Hot water return temperature"
+            },
+            {
+              "entity": "number.nexus_r_008f",
+              "name": "008F P03 Hot water set temperature"
+            },
+            {
+              "entity": "number.nexus_r_0090",
+              "name": "0090 P04 Cooling set temperature"
+            },
+            {
+              "entity": "number.nexus_r_0091",
+              "name": "0091 P05 Heating set temperature"
+            },
+            {
+              "entity": "number.nexus_r_0092",
+              "name": "0092 P08 Water temperature compensation"
+            },
+            {
+              "entity": "number.nexus_r_0093",
+              "name": "0093 P11Defrost entry temperature"
+            },
+            {
+              "entity": "number.nexus_r_0094",
+              "name": "0094 P13 Defrost exit temperature"
+            },
+            {
+              "entity": "number.nexus_r_0095",
+              "name": "0095 P14Defrost environment and coil temperature difference 1"
+            }
           ]
         },
         {
@@ -685,16 +1249,46 @@
           "title": "0096 - 009F",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_0096",
-            "number.nexus_r_0097",
-            "number.nexus_r_0098",
-            "number.nexus_r_0099",
-            "number.nexus_r_009a",
-            "number.nexus_r_009b",
-            "number.nexus_r_009c",
-            "number.nexus_r_009d",
-            "number.nexus_r_009e",
-            "number.nexus_r_009f"
+            {
+              "entity": "number.nexus_r_0096",
+              "name": "0096 P15 Defrost ambient and coil temperature difference 2"
+            },
+            {
+              "entity": "number.nexus_r_0097",
+              "name": "0097 P16 Defrost ambient temperature"
+            },
+            {
+              "entity": "number.nexus_r_0098",
+              "name": "0098 A02 Main expansion valve heating target superheat1"
+            },
+            {
+              "entity": "number.nexus_r_0099",
+              "name": "0099 A03 Main expansion valve heating target superheat 2"
+            },
+            {
+              "entity": "number.nexus_r_009a",
+              "name": "009A A04 Main expansion valve heating target superheat degree3"
+            },
+            {
+              "entity": "number.nexus_r_009b",
+              "name": "009B A05 Main expansion valve heating target superheat degree 4"
+            },
+            {
+              "entity": "number.nexus_r_009c",
+              "name": "009C A06 Main expansion valve heating target superheat degree 5"
+            },
+            {
+              "entity": "number.nexus_r_009d",
+              "name": "009D A07 Main expansion valve heating target superheat degree6"
+            },
+            {
+              "entity": "number.nexus_r_009e",
+              "name": "009E A08 Main expansion valve heating target superheat degree7"
+            },
+            {
+              "entity": "number.nexus_r_009f",
+              "name": "009F A09 Main expansion valve heating target superheat degree8"
+            }
           ]
         }
       ]
@@ -711,16 +1305,46 @@
           "title": "00A0 - 00A9",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00a0",
-            "number.nexus_r_00a1",
-            "number.nexus_r_00a2",
-            "number.nexus_r_00a3",
-            "number.nexus_r_00a4",
-            "number.nexus_r_00a5",
-            "number.nexus_r_00a6",
-            "number.nexus_r_00a7",
-            "number.nexus_r_00a8",
-            "number.nexus_r_00a9"
+            {
+              "entity": "number.nexus_r_00a0",
+              "name": "00A0 A10 Main expansion cooling target superheat degree 1"
+            },
+            {
+              "entity": "number.nexus_r_00a1",
+              "name": "00A1 A11 Main expansion cooling target superheat degree 2"
+            },
+            {
+              "entity": "number.nexus_r_00a2",
+              "name": "00A2 A12 Main expansion cooling target superheat degree 3"
+            },
+            {
+              "entity": "number.nexus_r_00a3",
+              "name": "00A3 A13 Main expansion cooling target superheat degree 4"
+            },
+            {
+              "entity": "number.nexus_r_00a4",
+              "name": "00A4 A38 Exhaust gas temperature regulated by main expansion"
+            },
+            {
+              "entity": "number.nexus_r_00a5",
+              "name": "00A5 B03 Enthalpy increasing solenoid valve opening ambient"
+            },
+            {
+              "entity": "number.nexus_r_00a6",
+              "name": "00A6 B09 Auxiliary expansion valve target exhaust temperature"
+            },
+            {
+              "entity": "number.nexus_r_00a7",
+              "name": "00A7 B10 Closed auxiliary expansion valve exhaust temperature"
+            },
+            {
+              "entity": "number.nexus_r_00a8",
+              "name": "00A8 B11 heating auxiliary expansion valve target superheat"
+            },
+            {
+              "entity": "number.nexus_r_00a9",
+              "name": "00A9 B12 Heating auxiliary expansion valve target superheat"
+            }
           ]
         },
         {
@@ -728,16 +1352,46 @@
           "title": "00AA - 00B3",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00aa",
-            "number.nexus_r_00ab",
-            "number.nexus_r_00ac",
-            "number.nexus_r_00ad",
-            "number.nexus_r_00ae",
-            "number.nexus_r_00af",
-            "sensor.nexus_r_00b0",
-            "sensor.nexus_r_00b1",
-            "number.nexus_r_00b2",
-            "number.nexus_r_00b3"
+            {
+              "entity": "number.nexus_r_00aa",
+              "name": "00AA B13 Heating auxiliary expansion valve target superheat 3"
+            },
+            {
+              "entity": "number.nexus_r_00ab",
+              "name": "00AB B14 Heating auxiliary expansion valve target superheat 4"
+            },
+            {
+              "entity": "number.nexus_r_00ac",
+              "name": "00AC B15 Heating Auxiliary Expansion Valve Target Superheat 5"
+            },
+            {
+              "entity": "number.nexus_r_00ad",
+              "name": "00AD B16 Heating Auxiliary Expansion Valve Target Superheat6"
+            },
+            {
+              "entity": "number.nexus_r_00ae",
+              "name": "00AE B17 Heating Auxiliary Expansion Valve Target Superheat7"
+            },
+            {
+              "entity": "number.nexus_r_00af",
+              "name": "00AF B18 Heating Auxiliary Expansion Valve Target Superheat8"
+            },
+            {
+              "entity": "sensor.nexus_r_00b0",
+              "name": "00B0 P28 Enable electric heating parameters [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_00b1",
+              "name": "00B1 R15 Hot water mode outlet water too high downconversion [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_00b2",
+              "name": "00B2 R16 Exhaust setting TP0"
+            },
+            {
+              "entity": "number.nexus_r_00b3",
+              "name": "00B3 R17 exhaust setting TP1"
+            }
           ]
         },
         {
@@ -745,16 +1399,46 @@
           "title": "00B4 - 00BD",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00b4",
-            "number.nexus_r_00b5",
-            "number.nexus_r_00b6",
-            "number.nexus_r_00b7",
-            "number.nexus_r_00b8",
-            "number.nexus_r_00b9",
-            "number.nexus_r_00ba",
-            "number.nexus_r_00bb",
-            "number.nexus_r_00bc",
-            "number.nexus_r_00bd"
+            {
+              "entity": "number.nexus_r_00b4",
+              "name": "00B4 R18 exhaust setting TP2"
+            },
+            {
+              "entity": "number.nexus_r_00b5",
+              "name": "00B5 R19 exhaust setting TP3"
+            },
+            {
+              "entity": "number.nexus_r_00b6",
+              "name": "00B6 R20 exhaust setting TP4"
+            },
+            {
+              "entity": "number.nexus_r_00b7",
+              "name": "00B7 Manual frequency"
+            },
+            {
+              "entity": "number.nexus_r_00b8",
+              "name": "00B8 R00 Compressor operating frequency 1"
+            },
+            {
+              "entity": "number.nexus_r_00b9",
+              "name": "00B9 R01 Compressor operating frequency 2"
+            },
+            {
+              "entity": "number.nexus_r_00ba",
+              "name": "00BA R02 Compressor operating frequency 3"
+            },
+            {
+              "entity": "number.nexus_r_00bb",
+              "name": "00BB R03 Compressor operating frequency 4"
+            },
+            {
+              "entity": "number.nexus_r_00bc",
+              "name": "00BC R04 Compressor operating frequency5"
+            },
+            {
+              "entity": "number.nexus_r_00bd",
+              "name": "00BD R05 Compressor operating frequency6"
+            }
           ]
         },
         {
@@ -762,16 +1446,46 @@
           "title": "00BE - 00C7",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00be",
-            "number.nexus_r_00bf",
-            "number.nexus_r_00c0",
-            "number.nexus_r_00c1",
-            "number.nexus_r_00c2",
-            "number.nexus_r_00c3",
-            "number.nexus_r_00c4",
-            "number.nexus_r_00c5",
-            "sensor.nexus_r_00c6",
-            "sensor.nexus_r_00c7"
+            {
+              "entity": "number.nexus_r_00be",
+              "name": "00BE R06 Compressor operating frequency7"
+            },
+            {
+              "entity": "number.nexus_r_00bf",
+              "name": "00BF R07 Compressor operating frequency8"
+            },
+            {
+              "entity": "number.nexus_r_00c0",
+              "name": "00C0 R08 Compressor operating frequency9"
+            },
+            {
+              "entity": "number.nexus_r_00c1",
+              "name": "00C1 R09 Compressor frequency10"
+            },
+            {
+              "entity": "number.nexus_r_00c2",
+              "name": "00C2 R10 Compressor frequency 11"
+            },
+            {
+              "entity": "number.nexus_r_00c3",
+              "name": "00C3 R11 Compressor operating frequency12"
+            },
+            {
+              "entity": "number.nexus_r_00c4",
+              "name": "00C4 R12 Lower limit of thermostatic operating frequency"
+            },
+            {
+              "entity": "number.nexus_r_00c5",
+              "name": "00C5 R13 Thermostatic operating frequency upper limit"
+            },
+            {
+              "entity": "sensor.nexus_r_00c6",
+              "name": "00C6 S2 Smart grid operation time (high byte) [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_00c7",
+              "name": "00C7 S2 Smart grid operation time (low byte) [Rohwert]"
+            }
           ]
         }
       ]
@@ -788,16 +1502,46 @@
           "title": "00C8 - 00D1",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00c8",
-            "number.nexus_r_00c9",
-            "number.nexus_r_00ca",
-            "number.nexus_r_00cb",
-            "number.nexus_r_00cc",
-            "number.nexus_r_00cd",
-            "number.nexus_r_00ce",
-            "number.nexus_r_00cf",
-            "sensor.nexus_r_00d0",
-            "number.nexus_r_00d1"
+            {
+              "entity": "number.nexus_r_00c8",
+              "name": "00C8 R21 FM point lower limit 01"
+            },
+            {
+              "entity": "number.nexus_r_00c9",
+              "name": "00C9 R22 FM point lower limit 02"
+            },
+            {
+              "entity": "number.nexus_r_00ca",
+              "name": "00CA R23 FM point lower limit 03"
+            },
+            {
+              "entity": "number.nexus_r_00cb",
+              "name": "00CB R24 FM point lower limit 04"
+            },
+            {
+              "entity": "number.nexus_r_00cc",
+              "name": "00CC R25 FM point upper limit 01"
+            },
+            {
+              "entity": "number.nexus_r_00cd",
+              "name": "00CD R26 FM point upper limit 02"
+            },
+            {
+              "entity": "number.nexus_r_00ce",
+              "name": "00CE R27 FM point upper limit 03"
+            },
+            {
+              "entity": "number.nexus_r_00cf",
+              "name": "00CF R28 FM point upper limit 04"
+            },
+            {
+              "entity": "sensor.nexus_r_00d0",
+              "name": "00D0 Timing segment allowable marker bit [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_00d1",
+              "name": "00D1 The first segment is timed to turn on the hour"
+            }
           ]
         },
         {
@@ -805,16 +1549,46 @@
           "title": "00D2 - 00DB",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00d2",
-            "number.nexus_r_00d3",
-            "number.nexus_r_00d4",
-            "number.nexus_r_00d5",
-            "number.nexus_r_00d6",
-            "number.nexus_r_00d7",
-            "number.nexus_r_00d8",
-            "number.nexus_r_00d9",
-            "number.nexus_r_00da",
-            "number.nexus_r_00db"
+            {
+              "entity": "number.nexus_r_00d2",
+              "name": "00D2 First timer on minute"
+            },
+            {
+              "entity": "number.nexus_r_00d3",
+              "name": "00D3 First timer off hour"
+            },
+            {
+              "entity": "number.nexus_r_00d4",
+              "name": "00D4 First timer off minute"
+            },
+            {
+              "entity": "number.nexus_r_00d5",
+              "name": "00D5 Second timer on hour"
+            },
+            {
+              "entity": "number.nexus_r_00d6",
+              "name": "00D6 Second timer on minutes"
+            },
+            {
+              "entity": "number.nexus_r_00d7",
+              "name": "00D7 Second timer off hour"
+            },
+            {
+              "entity": "number.nexus_r_00d8",
+              "name": "00D8 Second timer off minutes"
+            },
+            {
+              "entity": "number.nexus_r_00d9",
+              "name": "00D9 Third timer on hour"
+            },
+            {
+              "entity": "number.nexus_r_00da",
+              "name": "00DA Third timer on minutes"
+            },
+            {
+              "entity": "number.nexus_r_00db",
+              "name": "00DB Third timer off hour"
+            }
           ]
         },
         {
@@ -822,16 +1596,46 @@
           "title": "00DC - 00E5",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00dc",
-            "number.nexus_r_00dd",
-            "number.nexus_r_00de",
-            "number.nexus_r_00df",
-            "number.nexus_r_00e0",
-            "number.nexus_r_00e1",
-            "number.nexus_r_00e2",
-            "number.nexus_r_00e3",
-            "number.nexus_r_00e4",
-            "sensor.nexus_r_00e5"
+            {
+              "entity": "number.nexus_r_00dc",
+              "name": "00DC Third timer off minute"
+            },
+            {
+              "entity": "number.nexus_r_00dd",
+              "name": "00DD Fourth timer on hour"
+            },
+            {
+              "entity": "number.nexus_r_00de",
+              "name": "00DE Fourth timer on minute"
+            },
+            {
+              "entity": "number.nexus_r_00df",
+              "name": "00DF Fourth timer off hour"
+            },
+            {
+              "entity": "number.nexus_r_00e0",
+              "name": "00E0 Fourth timer off minute"
+            },
+            {
+              "entity": "number.nexus_r_00e1",
+              "name": "00E1 Fifth timer on hour"
+            },
+            {
+              "entity": "number.nexus_r_00e2",
+              "name": "00E2 Fifth timer on minute"
+            },
+            {
+              "entity": "number.nexus_r_00e3",
+              "name": "00E3 Fifth timer off hour"
+            },
+            {
+              "entity": "number.nexus_r_00e4",
+              "name": "00E4 Fifth timer off minute"
+            },
+            {
+              "entity": "sensor.nexus_r_00e5",
+              "name": "00E5 Reservation [Rohwert]"
+            }
           ]
         },
         {
@@ -839,16 +1643,46 @@
           "title": "00E6 - 00EF",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00e6",
-            "number.nexus_r_00e7",
-            "number.nexus_r_00e8",
-            "number.nexus_r_00e9",
-            "number.nexus_r_00ea",
-            "number.nexus_r_00eb",
-            "number.nexus_r_00ec",
-            "number.nexus_r_00ed",
-            "number.nexus_r_00ee",
-            "number.nexus_r_00ef"
+            {
+              "entity": "number.nexus_r_00e6",
+              "name": "00E6 P17 high temperature sterilization cycle days"
+            },
+            {
+              "entity": "number.nexus_r_00e7",
+              "name": "00E7 P18 Autoclaving start time"
+            },
+            {
+              "entity": "number.nexus_r_00e8",
+              "name": "00E8 P19 High-temperature disinfection maintenance time"
+            },
+            {
+              "entity": "number.nexus_r_00e9",
+              "name": "00E9 P20 Autoclaving set temperature"
+            },
+            {
+              "entity": "number.nexus_r_00ea",
+              "name": "00EA P21 High temperature sterilization heat pump set"
+            },
+            {
+              "entity": "number.nexus_r_00eb",
+              "name": "00EB P23 Heating compensation temperature point (ambient"
+            },
+            {
+              "entity": "number.nexus_r_00ec",
+              "name": "00EC P24 Target temperature compensation coefficient"
+            },
+            {
+              "entity": "number.nexus_r_00ed",
+              "name": "00ED P26 Electric heating on ambient temperature"
+            },
+            {
+              "entity": "number.nexus_r_00ee",
+              "name": "00EE R29 Heating powerful mode frequency increase"
+            },
+            {
+              "entity": "number.nexus_r_00ef",
+              "name": "00EF R30Heating quiet mode maximum frequency"
+            }
           ]
         }
       ]
@@ -865,16 +1699,46 @@
           "title": "00F0 - 00F9",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00f0",
-            "number.nexus_r_00f1",
-            "sensor.nexus_r_00f2",
-            "number.nexus_r_00f3",
-            "number.nexus_r_00f4",
-            "sensor.nexus_r_00f5",
-            "number.nexus_r_00f6",
-            "number.nexus_r_00f7",
-            "number.nexus_r_00f8",
-            "number.nexus_r_00f9"
+            {
+              "entity": "number.nexus_r_00f0",
+              "name": "00F0 R31Refrigeration strong mode frequency increase"
+            },
+            {
+              "entity": "number.nexus_r_00f1",
+              "name": "00F1 R32 Cooling silent mode maximum frequency"
+            },
+            {
+              "entity": "sensor.nexus_r_00f2",
+              "name": "00F2 Holiday mode set temperature [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_00f3",
+              "name": "00F3 D09 Heating/Hot water silent mode max air speed"
+            },
+            {
+              "entity": "number.nexus_r_00f4",
+              "name": "00F4 D10 Cooling Silent Mode Maximum Air Speed"
+            },
+            {
+              "entity": "sensor.nexus_r_00f5",
+              "name": "00F5 Timer mute enable flag [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_00f6",
+              "name": "00F6 First timer mute on hour"
+            },
+            {
+              "entity": "number.nexus_r_00f7",
+              "name": "00F7 First timer mute on minute"
+            },
+            {
+              "entity": "number.nexus_r_00f8",
+              "name": "00F8 First timer mute off hour"
+            },
+            {
+              "entity": "number.nexus_r_00f9",
+              "name": "00F9 First timer mute off minute"
+            }
           ]
         },
         {
@@ -882,16 +1746,46 @@
           "title": "00FA - 0103",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_00fa",
-            "number.nexus_r_00fb",
-            "number.nexus_r_00fc",
-            "number.nexus_r_00fd",
-            "number.nexus_r_00fe",
-            "number.nexus_r_00ff",
-            "sensor.nexus_r_0100",
-            "number.nexus_r_0101",
-            "number.nexus_r_0102",
-            "sensor.nexus_r_0103"
+            {
+              "entity": "number.nexus_r_00fa",
+              "name": "00FA Second timer mute on hour"
+            },
+            {
+              "entity": "number.nexus_r_00fb",
+              "name": "00FB Second timer on minute"
+            },
+            {
+              "entity": "number.nexus_r_00fc",
+              "name": "00FC Second timer off hour"
+            },
+            {
+              "entity": "number.nexus_r_00fd",
+              "name": "00FD Second timer off minute"
+            },
+            {
+              "entity": "number.nexus_r_00fe",
+              "name": "00FE P27 Tank electric heating on delay time"
+            },
+            {
+              "entity": "number.nexus_r_00ff",
+              "name": "00FF R14 Hot water mode compensation frequency"
+            },
+            {
+              "entity": "sensor.nexus_r_0100",
+              "name": "0100 F1 model selection [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_0101",
+              "name": "0101 F2 Pump thermostatic operation mode"
+            },
+            {
+              "entity": "number.nexus_r_0102",
+              "name": "0102 F3 Pump thermostatic start/stop cycle"
+            },
+            {
+              "entity": "sensor.nexus_r_0103",
+              "name": "0103 D1 DC fan 1 selection [Rohwert]"
+            }
           ]
         },
         {
@@ -899,16 +1793,46 @@
           "title": "0104 - 010D",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_r_0104",
-            "number.nexus_r_0105",
-            "number.nexus_r_0106",
-            "number.nexus_r_0107",
-            "number.nexus_r_0108",
-            "number.nexus_r_0109",
-            "number.nexus_r_010a",
-            "number.nexus_r_010b",
-            "sensor.nexus_r_010c",
-            "number.nexus_r_010d"
+            {
+              "entity": "sensor.nexus_r_0104",
+              "name": "0104 D2 DC fan 2 selection [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_0105",
+              "name": "0105 F4 DC pump mode"
+            },
+            {
+              "entity": "number.nexus_r_0106",
+              "name": "0106 F5 DC pump adjustment cycle"
+            },
+            {
+              "entity": "number.nexus_r_0107",
+              "name": "0107 F6 DC pump manual speed"
+            },
+            {
+              "entity": "number.nexus_r_0108",
+              "name": "0108 F7 DC pump maximum speed"
+            },
+            {
+              "entity": "number.nexus_r_0109",
+              "name": "0109 F8 DC pump minimum speed"
+            },
+            {
+              "entity": "number.nexus_r_010a",
+              "name": "010A F9 DC water pump regulation speed"
+            },
+            {
+              "entity": "number.nexus_r_010b",
+              "name": "010B F10 DC pump inlet and outlet water temperature difference"
+            },
+            {
+              "entity": "sensor.nexus_r_010c",
+              "name": "010C 0:1000HZ [Rohwert]"
+            },
+            {
+              "entity": "number.nexus_r_010d",
+              "name": "010D R33 Constant temperature and frequency reduction"
+            }
           ]
         },
         {
@@ -916,7 +1840,10 @@
           "title": "010E - 010E",
           "show_header_toggle": false,
           "entities": [
-            "number.nexus_r_010e"
+            {
+              "entity": "number.nexus_r_010e",
+              "name": "010E S1 Smart grid control type"
+            }
           ]
         }
       ]
@@ -933,16 +1860,46 @@
           "title": "8000 - 8009",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_r_8000",
-            "sensor.nexus_r_8001",
-            "sensor.nexus_r_8002",
-            "sensor.nexus_r_8003",
-            "sensor.nexus_r_8004",
-            "sensor.nexus_r_8005",
-            "sensor.nexus_r_8006",
-            "sensor.nexus_r_8007",
-            "sensor.nexus_r_8008",
-            "sensor.nexus_r_8009"
+            {
+              "entity": "sensor.nexus_r_8000",
+              "name": "8000 reserve [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8001",
+              "name": "8001 Reservation [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8002",
+              "name": "8002 Machine status check [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8003",
+              "name": "8003 Mode Selection [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8004",
+              "name": "8004 Output Flag 1 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8005",
+              "name": "8005 Output flag 2 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8006",
+              "name": "8006 Output flag 3 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8007",
+              "name": "8007 Fault symbol 1 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8008",
+              "name": "8008 Fault symbol 2 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8009",
+              "name": "8009 Fault symbol 3 [Rohwert]"
+            }
           ]
         },
         {
@@ -950,16 +1907,46 @@
           "title": "800A - 8013",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_r_800a",
-            "sensor.nexus_r_800b",
-            "sensor.nexus_r_800c",
-            "sensor.nexus_r_800d",
-            "sensor.nexus_r_800e",
-            "sensor.nexus_r_800f",
-            "sensor.nexus_r_8010",
-            "sensor.nexus_r_8011",
-            "sensor.nexus_r_8012",
-            "sensor.nexus_r_8013"
+            {
+              "entity": "sensor.nexus_r_800a",
+              "name": "800A Fault symbol 4 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_800b",
+              "name": "800B Fault symbol 5 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_800c",
+              "name": "800C Fault symbol 6 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_800d",
+              "name": "800D Fault symbol 7 [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_800e",
+              "name": "800E 01 Water inlet temperature [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_800f",
+              "name": "800F 10 Water tank temperature [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8010",
+              "name": "8010 Reservation [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8011",
+              "name": "8011 03Outside ambient temperature [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8012",
+              "name": "8012 02 Outgoing water temperature [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8013",
+              "name": "8013 Economic inlet temperature (reserved) [Rohwert]"
+            }
           ]
         },
         {
@@ -967,16 +1954,46 @@
           "title": "8014 - 801D",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_r_8014",
-            "sensor.nexus_r_8015",
-            "sensor.nexus_r_8016",
-            "sensor.nexus_r_8017",
-            "sensor.nexus_r_8018",
-            "sensor.nexus_r_8019",
-            "sensor.nexus_r_801a",
-            "sensor.nexus_r_801b",
-            "sensor.nexus_r_801c",
-            "sensor.nexus_r_801d"
+            {
+              "entity": "sensor.nexus_r_8014",
+              "name": "8014 Economy out temperature (reserved) [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8015",
+              "name": "8015 05Return air temperature [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8016",
+              "name": "8016 06 External Coil Temperature [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8017",
+              "name": "8017 Reservation [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8018",
+              "name": "8018 Reservation [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8019",
+              "name": "8019 Reserved [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_801a",
+              "name": "801A 09Refrigeration coil temperature [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_801b",
+              "name": "801B 04 Exhaust temperature [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_801c",
+              "name": "801C 11 Main expansion valve opening [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_801d",
+              "name": "801D 12Auxiliary expansion valve opening [Rohwert]"
+            }
           ]
         },
         {
@@ -984,16 +2001,46 @@
           "title": "801E - 8027",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_r_801e",
-            "sensor.nexus_r_801f",
-            "sensor.nexus_r_8020",
-            "sensor.nexus_r_8021",
-            "sensor.nexus_r_8022",
-            "sensor.nexus_r_8023",
-            "sensor.nexus_r_8024",
-            "sensor.nexus_r_8025",
-            "sensor.nexus_r_8026",
-            "sensor.nexus_r_8027"
+            {
+              "entity": "sensor.nexus_r_801e",
+              "name": "801E 16 actual frequency of the press [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_801f",
+              "name": "801F Frequency conversion fault low eight [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8020",
+              "name": "8020 Inverter fault high octet [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8021",
+              "name": "8021 15 DC bus voltage value [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8022",
+              "name": "8022 Reservation [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8023",
+              "name": "8023 Reserved [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8024",
+              "name": "8024 Target frequency [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8025",
+              "name": "8025 13 Press current [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8026",
+              "name": "8026 19 DC fan 1 wind speed [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8027",
+              "name": "8027 Reserved [Rohwert]"
+            }
           ]
         },
         {
@@ -1001,9 +2048,18 @@
           "title": "8028 - 802A",
           "show_header_toggle": false,
           "entities": [
-            "sensor.nexus_r_8028",
-            "sensor.nexus_r_8029",
-            "sensor.nexus_r_802a"
+            {
+              "entity": "sensor.nexus_r_8028",
+              "name": "8028 21 Low pressure pressure conversion temperature [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_8029",
+              "name": "8029 Reserved [Rohwert]"
+            },
+            {
+              "entity": "sensor.nexus_r_802a",
+              "name": "802A 23 DC pump actual speed [Rohwert]"
+            }
           ]
         }
       ]

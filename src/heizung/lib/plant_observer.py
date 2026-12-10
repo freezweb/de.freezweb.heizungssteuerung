@@ -13,7 +13,10 @@ TEMPERATURES = {
 }
 ROOMS = ("eg_bad", "eg_flur", "eg_kueche", "eg_wohnzimmer", "og_bad", "og_flur",
          "og_buero", "og_schlafzimmer", "og_sauna", "og_kinderzimmer")
+ROOM_WINDOWS = {"og_schlafzimmer": "og_schlafzimmer_fenster_offen"}
 SPECS = {key: (-10, 110, 900) for key in TEMPERATURES}
+# Contact state may remain unchanged; transport freshness still applies.
+SPECS.update({key: (0, 1, None) for key in ROOM_WINDOWS.values()})
 for room in ROOMS:
     SPECS[room + "_temperatur"] = (-10, 50, 21600)
     SPECS[room + "_soll"] = (4, 35, None)

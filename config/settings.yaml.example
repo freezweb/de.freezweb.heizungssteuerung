@@ -428,6 +428,9 @@ wp:
     legionellen_intervall_tage: 7
 
 pool:
+  # Enable only after DO12/DO13 coupling relays and actuator are commissioned.
+  ventil_automatik: false
+  ventil_laufzeit_s: 120
   # Nur fuer den zum Poolheizer umgebauten alten Brauchwasserspeicher aktivieren.
   speicher_kaskade: false
   speicher_modus: Hand

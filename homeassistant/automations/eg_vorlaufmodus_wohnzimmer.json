@@ -1,0 +1,127 @@
+{
+  "id": "1765450339857",
+  "alias": "Wohnzimmer Heizung PID -> Ventilstellung",
+  "description": "Steuert die drei Wohnzimmer-Ventile nach PID-Ausgang 2026-10-01: Bereits erreichte Ventilstellungen nicht erneut senden; Rueckmeldung weiterhin minuetlich pruefen. 2026-10-11: Ventile nacheinander senden, laufende Funkbefehle nicht minuetlich abbrechen; aktuellen PID-Wert je Ventil lesen und Rueckmeldung abwarten. 2026-12-01: Abschaltbarer EG-Vorlaufmodus; 20 Prozentpunkte Oeffnung pro drei Minuten, Raumbegrenzung Soll+0.3 K, ungueltige/veraltete Werte schliessen. Bad-Funkfrische ueber Paket-ID statt unveraenderter Temperatur. Alte PID-Ausgabe bleibt als Rueckweg erhalten.",
+  "triggers": [
+    {
+      "entity_id": "sensor.wohnzimmer_pid_output",
+      "trigger": "state"
+    },
+    {
+      "trigger": "time_pattern",
+      "minutes": "*"
+    },
+    {
+      "trigger": "state",
+      "to": null,
+      "entity_id": [
+        "input_boolean.heizung_eg_vorlaufgefuehrt",
+        "automation.heizung_heizkreise_witterungsgefuehrte_vorlaufanforderung",
+        "sensor.shellyhtg3_8cbfeaa5466c_temperature",
+        "number.wohnzimmer_setpoint",
+        "switch.wohnzimmer_auto_mode"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "variables": {
+        "pid_percent": "{% set legacy %}{{ [[states('sensor.wohnzimmer_pid_output') | float(0), 0] | max, 100] | min | int }}{% endset %}\n{% set sensor = states['sensor.shellyhtg3_8cbfeaa5466c_temperature'] %}\n{% set source = states['sensor.shellyhtg3_8cbfeaa5466c_temperature'] %}\n{% set position = states['number.wohnzimmer_1_ventilstellung'] %}\n{% set target = states('number.wohnzimmer_setpoint') %}\n{% set age = as_timestamp(now()) - as_timestamp(source.last_reported,0) if source is not none and is_number(source.state) else 999999 %}\n{% set data = {'mode':is_state('input_boolean.heizung_eg_vorlaufgefuehrt','on') and is_state('automation.heizung_heizkreise_witterungsgefuehrte_vorlaufanforderung','on'),'auto':is_state('switch.wohnzimmer_auto_mode','on'),'legacy':legacy|float(0),'valid':sensor is not none and is_number(sensor.state) and -10 <= sensor.state|float <= 50 and is_number(target) and 4 <= target|float <= 35 and 0 <= age <= 21600,'temperature':sensor.state|float(0) if sensor is not none else 0,'target':target|float(0),'position':position.state|float if position is not none and is_number(position.state) and 0 <= position.state|float <= 100 else none,'position_age':as_timestamp(now())-as_timestamp(position.last_changed,0) if position is not none else 0} %}\n{# Bounded room trim; data is supplied by each existing valve writer. #}\n{% if not data.mode or not data.auto %}\n  {{ data.legacy }}\n{% elif not data.valid %}\n  0\n{% else %}\n  {% set excess = (data.temperature - data.target) | round(3) %}\n  {% set desired = 0 if excess >= 0.3 else (100 if excess <= 0 else ((100 * (0.3-excess) / 0.3 / 5) | round(0) * 5)) %}\n  {% if desired == 0 %}\n    0\n  {% elif data.position is not number %}\n    0\n  {% elif data.position_age < 175 %}\n    {{ data.position | int }}\n  {% else %}\n    {{ [desired, data.position + 20] | min | int }}\n  {% endif %}\n{% endif %}\n"
+      }
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ not is_number(states('number.wohnzimmer_1_ventilstellung')) or (states('number.wohnzimmer_1_ventilstellung') | float(0)) != ((pid_percent) | float(0) | int) }}"
+        }
+      ],
+      "then": [
+        {
+          "target": {
+            "entity_id": "number.wohnzimmer_1_ventilstellung"
+          },
+          "data": {
+            "value": "{{ pid_percent }}"
+          },
+          "action": "number.set_value",
+          "continue_on_error": true
+        },
+        {
+          "wait_template": "{{ is_number(states('number.wohnzimmer_1_ventilstellung')) and states('number.wohnzimmer_1_ventilstellung')|float == pid_percent|float }}",
+          "timeout": "00:00:20",
+          "continue_on_timeout": true
+        }
+      ]
+    },
+    {
+      "variables": {
+        "pid_percent": "{% set legacy %}{{ [[states('sensor.wohnzimmer_pid_output') | float(0), 0] | max, 100] | min | int }}{% endset %}\n{% set sensor = states['sensor.shellyhtg3_8cbfeaa5466c_temperature'] %}\n{% set source = states['sensor.shellyhtg3_8cbfeaa5466c_temperature'] %}\n{% set position = states['number.wohnzimmer_2_ventilstellung'] %}\n{% set target = states('number.wohnzimmer_setpoint') %}\n{% set age = as_timestamp(now()) - as_timestamp(source.last_reported,0) if source is not none and is_number(source.state) else 999999 %}\n{% set data = {'mode':is_state('input_boolean.heizung_eg_vorlaufgefuehrt','on') and is_state('automation.heizung_heizkreise_witterungsgefuehrte_vorlaufanforderung','on'),'auto':is_state('switch.wohnzimmer_auto_mode','on'),'legacy':legacy|float(0),'valid':sensor is not none and is_number(sensor.state) and -10 <= sensor.state|float <= 50 and is_number(target) and 4 <= target|float <= 35 and 0 <= age <= 21600,'temperature':sensor.state|float(0) if sensor is not none else 0,'target':target|float(0),'position':position.state|float if position is not none and is_number(position.state) and 0 <= position.state|float <= 100 else none,'position_age':as_timestamp(now())-as_timestamp(position.last_changed,0) if position is not none else 0} %}\n{# Bounded room trim; data is supplied by each existing valve writer. #}\n{% if not data.mode or not data.auto %}\n  {{ data.legacy }}\n{% elif not data.valid %}\n  0\n{% else %}\n  {% set excess = (data.temperature - data.target) | round(3) %}\n  {% set desired = 0 if excess >= 0.3 else (100 if excess <= 0 else ((100 * (0.3-excess) / 0.3 / 5) | round(0) * 5)) %}\n  {% if desired == 0 %}\n    0\n  {% elif data.position is not number %}\n    0\n  {% elif data.position_age < 175 %}\n    {{ data.position | int }}\n  {% else %}\n    {{ [desired, data.position + 20] | min | int }}\n  {% endif %}\n{% endif %}\n"
+      }
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ not is_number(states('number.wohnzimmer_2_ventilstellung')) or (states('number.wohnzimmer_2_ventilstellung') | float(0)) != ((pid_percent) | float(0) | int) }}"
+        }
+      ],
+      "then": [
+        {
+          "target": {
+            "entity_id": "number.wohnzimmer_2_ventilstellung"
+          },
+          "data": {
+            "value": "{{ pid_percent }}"
+          },
+          "action": "number.set_value",
+          "continue_on_error": true
+        },
+        {
+          "wait_template": "{{ is_number(states('number.wohnzimmer_2_ventilstellung')) and states('number.wohnzimmer_2_ventilstellung')|float == pid_percent|float }}",
+          "timeout": "00:00:20",
+          "continue_on_timeout": true
+        }
+      ]
+    },
+    {
+      "variables": {
+        "pid_percent": "{% set legacy %}{{ [[states('sensor.wohnzimmer_pid_output') | float(0), 0] | max, 100] | min | int }}{% endset %}\n{% set sensor = states['sensor.shellyhtg3_8cbfeaa5466c_temperature'] %}\n{% set source = states['sensor.shellyhtg3_8cbfeaa5466c_temperature'] %}\n{% set position = states['number.wohnzimmer_3_ventilstellung'] %}\n{% set target = states('number.wohnzimmer_setpoint') %}\n{% set age = as_timestamp(now()) - as_timestamp(source.last_reported,0) if source is not none and is_number(source.state) else 999999 %}\n{% set data = {'mode':is_state('input_boolean.heizung_eg_vorlaufgefuehrt','on') and is_state('automation.heizung_heizkreise_witterungsgefuehrte_vorlaufanforderung','on'),'auto':is_state('switch.wohnzimmer_auto_mode','on'),'legacy':legacy|float(0),'valid':sensor is not none and is_number(sensor.state) and -10 <= sensor.state|float <= 50 and is_number(target) and 4 <= target|float <= 35 and 0 <= age <= 21600,'temperature':sensor.state|float(0) if sensor is not none else 0,'target':target|float(0),'position':position.state|float if position is not none and is_number(position.state) and 0 <= position.state|float <= 100 else none,'position_age':as_timestamp(now())-as_timestamp(position.last_changed,0) if position is not none else 0} %}\n{# Bounded room trim; data is supplied by each existing valve writer. #}\n{% if not data.mode or not data.auto %}\n  {{ data.legacy }}\n{% elif not data.valid %}\n  0\n{% else %}\n  {% set excess = (data.temperature - data.target) | round(3) %}\n  {% set desired = 0 if excess >= 0.3 else (100 if excess <= 0 else ((100 * (0.3-excess) / 0.3 / 5) | round(0) * 5)) %}\n  {% if desired == 0 %}\n    0\n  {% elif data.position is not number %}\n    0\n  {% elif data.position_age < 175 %}\n    {{ data.position | int }}\n  {% else %}\n    {{ [desired, data.position + 20] | min | int }}\n  {% endif %}\n{% endif %}\n"
+      }
+    },
+    {
+      "if": [
+        {
+          "condition": "template",
+          "value_template": "{{ not is_number(states('number.wohnzimmer_3_ventilstellung')) or (states('number.wohnzimmer_3_ventilstellung') | float(0)) != ((pid_percent) | float(0) | int) }}"
+        }
+      ],
+      "then": [
+        {
+          "target": {
+            "entity_id": "number.wohnzimmer_3_ventilstellung"
+          },
+          "data": {
+            "value": "{{ pid_percent }}"
+          },
+          "action": "number.set_value",
+          "continue_on_error": true
+        },
+        {
+          "wait_template": "{{ is_number(states('number.wohnzimmer_3_ventilstellung')) and states('number.wohnzimmer_3_ventilstellung')|float == pid_percent|float }}",
+          "timeout": "00:00:20",
+          "continue_on_timeout": true
+        }
+      ]
+    }
+  ],
+  "mode": "single",
+  "variables": {
+    "pid_raw": "{{ states('sensor.wohnzimmer_pid_output') | float(0) }}",
+    "pid_percent": "{% set v = pid_raw %} {% if v < 0 %} 0 {% elif v > 100 %} 100 {% else %} {{ v }} {% endif %}\n"
+  },
+  "max_exceeded": "silent",
+  "trace": {
+    "stored_traces": 20
+  }
+}

@@ -45,6 +45,25 @@ def test_configuration_is_not_a_fresh_measurement():
     assert s.value('eg_bad_ventil_1', NOW) is None
 
 
+@pytest.mark.parametrize('value', [0, 1])
+def test_unchanged_window_contact_needs_fresh_transport(value):
+    p = packet()
+    key = 'og_schlafzimmer_fenster_offen'
+    p['samples'][key] = {'value':value, 'observed_at':1, 'source':'binary_sensor.window'}
+    s = PlantTelemetry.parse(p, NOW)
+    assert s.value(key, NOW) == value
+    assert s.value(key, NOW+91) is None
+
+
+@pytest.mark.parametrize('value', [None, True, 'on', -1, 2])
+def test_invalid_window_contact_remains_missing(value):
+    p = packet()
+    key = 'og_schlafzimmer_fenster_offen'
+    p['samples'][key] = {'value':value, 'observed_at':NOW, 'source':'binary_sensor.window'}
+    s = PlantTelemetry.parse(p, NOW)
+    assert s.value(key, NOW) is None
+
+
 def test_mqtt_replay_cannot_refresh_or_override_newer_sample(monkeypatch):
     monkeypatch.setattr('heizung.lib.mqtt_bridge.time.time', lambda: NOW)
     mqtt = MqttBridge({})

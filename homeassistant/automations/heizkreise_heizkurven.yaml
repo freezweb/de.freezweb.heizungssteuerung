@@ -1,8 +1,7 @@
-# Existing automation ID retained. JSON is valid YAML; generated from the tested cascade.
 {
   "id": "heizung_heizkreise_witterungsgefuehrte_vorlaufanforderung",
   "alias": "Heizung Heizkreise Raumgeführte Kaskade",
-  "description": "Langsamer Führungsregler aus Raumabweichung und Ventilauslastung; bestehender RevPi-Vorlaufregler als Folgeregler. 0,5 K pro 10 min FBH / 5 min OG bei durchgehendem Bedarf. Anti-Windup bei fehlender Folge-/Zulauftemperatur. Keine direkten Pumpen- oder Raumventilbefehle. Ausschalten erlaubt manuelle VL-Vorgabe.",
+  "description": "Langsamer Führungsregler aus Raumabweichung und Ventilauslastung; bestehender RevPi-Vorlaufregler als Folgeregler. 0,5 K pro 10 min FBH / 5 min OG bei durchgehendem Bedarf. Anti-Windup bei fehlender Folge-/Zulauftemperatur. Keine direkten Pumpen- oder Raumventilbefehle. Ausschalten erlaubt manuelle VL-Vorgabe. 2026-12-01: EG-Vorlaufmodus nutzt echte Ventilrueckmeldungen und Raumfuehler-Frische. Wohnzimmer, Kueche und Bad am Soll: Absenken unabhaengig von Ventiloeffnung. Flur ist auf Nutzerwunsch wegen Katzenklappe/undichten Tueren auch im bisherigen PID-Modus kein Fuehrungsraum, wird jedoch mitversorgt und weiterhin raumseitig begrenzt. OG und Begrenzungen unveraendert.",
   "triggers": [
     {
       "trigger": "time_pattern",
@@ -11,10 +10,6 @@
     }
   ],
   "conditions": [],
-  "mode": "single",
-  "trace": {
-    "stored_traces": 20
-  },
   "actions": [
     {
       "repeat": {
@@ -44,7 +39,18 @@
                   "eg_wohnzimmer_ventil_1",
                   "eg_wohnzimmer_ventil_2",
                   "eg_wohnzimmer_ventil_3"
-                ]
+                ],
+                "sensor": "sensor.shellyhtg3_8cbfeaa5466c_temperature",
+                "max_age": 21600,
+                "fresh_sensor": "sensor.shellyhtg3_8cbfeaa5466c_temperature",
+                "auto": "switch.wohnzimmer_auto_mode",
+                "setpoint": "number.wohnzimmer_setpoint",
+                "commands": [
+                  "number.wohnzimmer_1_ventilstellung",
+                  "number.wohnzimmer_2_ventilstellung",
+                  "number.wohnzimmer_3_ventilstellung"
+                ],
+                "flow_priority": true
               },
               {
                 "name": "Küche",
@@ -52,7 +58,16 @@
                 "climate": "",
                 "valves": [
                   "eg_kueche_ventil_1"
-                ]
+                ],
+                "sensor": "sensor.kuche_kuchenthermometerwlan_temperatur",
+                "max_age": 21600,
+                "fresh_sensor": "sensor.kuche_kuchenthermometerwlan_temperatur",
+                "auto": "switch.kuche_auto_mode",
+                "setpoint": "number.kuche_setpoint",
+                "commands": [
+                  "number.heizung_kuche_ventilstellung"
+                ],
+                "flow_priority": true
               },
               {
                 "name": "Bad EG",
@@ -60,7 +75,16 @@
                 "climate": "",
                 "valves": [
                   "eg_bad_ventil_1"
-                ]
+                ],
+                "sensor": "sensor.bthome_sensor_f8a9_temperatur",
+                "max_age": 300,
+                "fresh_sensor": "sensor.bthome_sensor_f8a9_paket_id",
+                "auto": "switch.bad_eg_auto_mode",
+                "setpoint": "number.bad_eg_setpoint",
+                "commands": [
+                  "number.heizung_eg_bad_ventilstellung"
+                ],
+                "flow_priority": true
               },
               {
                 "name": "Flur EG",
@@ -68,7 +92,16 @@
                 "climate": "",
                 "valves": [
                   "eg_flur_ventil_1"
-                ]
+                ],
+                "sensor": "sensor.eg_flur_fluregtemperaturwlan_temperatur",
+                "max_age": 21600,
+                "fresh_sensor": "sensor.eg_flur_fluregtemperaturwlan_temperatur",
+                "auto": "switch.flur_eg_auto_mode",
+                "setpoint": "number.flur_eg_setpoint",
+                "commands": [
+                  "number.heizung_flur_eg_ventilstellung"
+                ],
+                "flow_priority": false
               }
             ],
             "writers": [
@@ -158,12 +191,12 @@
           },
           {
             "variables": {
-              "data": "\n{% set packet = states.sensor.heizung_kaskade_eingang %}\n{% set values = state_attr('sensor.heizung_kaskade_eingang','values') or {} %}\n{% set local = state_attr('sensor.heizung_kaskade_eingang','local') or {} %}\n{% set observed = state_attr('sensor.heizung_kaskade_eingang','observed_at') %}\n{% set now_ts = as_timestamp(now()) %}\n{% set ns = namespace(rooms=[],signature=[],manual=false,control_missing=false) %}\n{% for r in circuit.rooms %}\n  {% set enabled = (states(r.climate) in ['heat','auto']) if r.climate else true %}\n  {% if r.climate and states(r.climate) not in ['heat','auto','off'] %}{% set enabled = none %}{% endif %}\n  {% set rn = namespace(valves=[],valid=true) %}\n  {% for key in r.valves %}\n    {% set value = values.get(key) %}\n    {% if value is number %}{% set rn.valves=rn.valves+[value] %}{% else %}{% set rn.valid=false %}{% endif %}\n    {% set command = values.get(r.tag+'_regler_pct') %}\n    {% if command is number and value is number and (command-value) | abs > 15 %}{% set rn.valid=false %}{% endif %}\n  {% endfor %}\n  {% set target = values.get(r.tag+'_soll') %}\n  {% if not r.climate and values.get(r.tag+'_regler_pct') is not number %}{% set rn.valid=false %}{% endif %}\n  {% set ns.signature = ns.signature+[[r.tag,target,enabled]] %}\n  {% set ns.rooms=ns.rooms+[{'name':r.name,'enabled':enabled,'temperature':values.get(r.tag+'_temperatur'),\n    'target':target,'command':values.get(r.tag+'_regler_pct'),\n    'valve':(rn.valves | max) if rn.valid and rn.valves else none}] %}\n{% endfor %}\n{% for entity in circuit.manual %}\n  {% if is_state(entity,'on') %}{% set ns.manual=true %}\n  {% elif not is_state(entity,'off') %}{% set ns.control_missing=true %}{% endif %}\n{% endfor %}\n{% for entity in circuit.writers %}\n  {% if is_state(entity,'off') %}{% set ns.manual=true %}\n  {% elif not is_state(entity,'on') %}{% set ns.control_missing=true %}{% endif %}\n{% endfor %}\n{% set current = states(circuit.target) %}\n{% set prior = states[circuit.status] %}\n{{ {'now':now_ts,'fresh':packet is not none and packet.state not in ['unavailable','unknown']\n    and observed is number and 0 <= now_ts-observed <= 90 and not ns.control_missing\n    and states(circuit.active) in ['on','off'] and states(circuit.pump) in ['on','off'],\n    'current':current | float if is_number(current) else none,\n    'actual':local.get(circuit.key+'_vl'),'inlet':values.get('keller_vl'),\n    'active':is_state(circuit.active,'on'),'pump_on':is_state(circuit.pump,'on'),\n    'manual':ns.manual,'rooms':ns.rooms,'signature':ns.signature | to_json,\n    'previous':dict(prior.attributes) if prior is not none and prior.state not in ['unavailable','unknown'] else {},\n    'minimum':circuit.minimum,'maximum':circuit.maximum,'dwell':circuit.dwell} | to_json }}\n"
+              "data": "{% set flow_mode = circuit.key == 'fbh_eg' and is_state('input_boolean.heizung_eg_vorlaufgefuehrt','on') %}\n\n{% set packet = states.sensor.heizung_kaskade_eingang %}\n{% set values = state_attr('sensor.heizung_kaskade_eingang','values') or {} %}\n{% set local = state_attr('sensor.heizung_kaskade_eingang','local') or {} %}\n{% set observed = state_attr('sensor.heizung_kaskade_eingang','observed_at') %}\n{% set now_ts = as_timestamp(now()) %}\n{% set ns = namespace(rooms=[],signature=[],manual=false,control_missing=false) %}\n{% for r in circuit.rooms %}\n  {% set enabled = (states(r.climate) in ['heat','auto']) if r.climate else true %}\n  {% if r.climate and states(r.climate) not in ['heat','auto','off'] %}{% set enabled = none %}{% endif %}\n  {% set rn = namespace(valves=[],valid=true,commands=[]) %}\n  {% if circuit.key == 'fbh_eg' and not r.flow_priority %}{% set enabled=false %}{% endif %}\n  {% if flow_mode %}\n    {% set source = states[r.fresh_sensor] %}\n    {% set age = now_ts-as_timestamp(source.last_reported,0) if source is not none else 999999 %}\n    {% if source is none or not is_number(source.state) or not 0 <= age <= r.max_age %}{% set rn.valid=false %}{% endif %}\n    {% if r.flow_priority and not is_state(r.auto,'on') %}{% set ns.manual=true %}{% endif %}\n  {% endif %}\n  {% for key in r.valves %}\n    {% set value = values.get(key) %}\n    {% if value is number %}{% set rn.valves=rn.valves+[value] %}{% else %}{% set rn.valid=false %}{% endif %}\n    {% set command = states(r.commands[loop.index0])|float(none) if flow_mode else values.get(r.tag+'_regler_pct') %}\n    {% if command is number %}{% set rn.commands=rn.commands+[command] %}{% elif flow_mode %}{% set rn.valid=false %}{% endif %}\n    {% if command is number and value is number and (command-value) | abs > 15 %}{% set rn.valid=false %}{% endif %}\n  {% endfor %}\n  {% set target = states(r.setpoint)|float(none) if flow_mode else values.get(r.tag+'_soll') %}\n  {% if not r.climate and values.get(r.tag+'_regler_pct') is not number %}{% set rn.valid=false %}{% endif %}\n  {% set ns.signature = ns.signature+[([r.tag,target,enabled,flow_mode] if flow_mode else [r.tag,target,enabled])] %}\n  {% set ns.rooms=ns.rooms+[{'name':r.name,'enabled':enabled,'temperature':(states(r.sensor)|float(none) if flow_mode else values.get(r.tag+'_temperatur')),\n    'target':target,'command':(rn.commands|max if rn.commands else none),\n    'valve':(rn.valves | max) if rn.valid and rn.valves else none}] %}\n{% endfor %}\n{% for entity in circuit.manual %}\n  {% if is_state(entity,'on') %}{% set ns.manual=true %}\n  {% elif not is_state(entity,'off') %}{% set ns.control_missing=true %}{% endif %}\n{% endfor %}\n{% for entity in circuit.writers %}\n  {% if is_state(entity,'off') %}{% set ns.manual=true %}\n  {% elif not is_state(entity,'on') %}{% set ns.control_missing=true %}{% endif %}\n{% endfor %}\n{% set current = states(circuit.target) %}\n{% set prior = states[circuit.status] %}\n{{ {'flow_mode':flow_mode,'now':now_ts,'fresh':packet is not none and packet.state not in ['unavailable','unknown']\n    and observed is number and 0 <= now_ts-observed <= 90 and not ns.control_missing\n    and states(circuit.active) in ['on','off'] and states(circuit.pump) in ['on','off'],\n    'current':current | float if is_number(current) else none,\n    'actual':local.get(circuit.key+'_vl'),'inlet':values.get('keller_vl'),\n    'active':is_state(circuit.active,'on'),'pump_on':is_state(circuit.pump,'on'),\n    'manual':ns.manual,'rooms':ns.rooms,'signature':ns.signature | to_json,\n    'previous':dict(prior.attributes) if prior is not none and prior.state not in ['unavailable','unknown'] else {},\n    'minimum':circuit.minimum,'maximum':circuit.maximum,'dwell':circuit.dwell} | to_json }}\n"
             }
           },
           {
             "variables": {
-              "result": "{# Slow trim/respond leader; the existing RevPi mixer remains the follower.\n   data is a validated snapshot. State is persisted in the status MQTT packet.\n   No room, pump, burner, DHW or pool command is issued here. #}\n{% set data = data | from_json if data is string else data %}\n{% set ns = namespace(mode='Halten', direction=0, count=0, since=data.now, target=data.current,\n                      errors=[], openings=[], requests=[], incomplete=false) %}\n{% for r in data.rooms %}\n  {% if r.enabled is none %}{% set ns.incomplete = true %}\n  {% elif r.enabled %}\n    {% if r.temperature is not number or r.target is not number or r.valve is not number\n          or not -10 <= r.temperature <= 50 or not 4 <= r.target <= 35\n          or not 0 <= r.valve <= 100 %}\n      {% set ns.incomplete = true %}\n    {% else %}\n      {% set error = r.target - r.temperature %}\n      {% set ns.errors = ns.errors + [error] %}\n      {% set ns.openings = ns.openings + [r.valve] %}\n      {% if error > 0.3 and r.valve >= 85 %}\n        {% set ns.requests = ns.requests + [r.name] %}\n      {% endif %}\n      {% if r.command is number and (r.command - r.valve) | abs > 15 %}\n        {% set ns.incomplete = true %}\n      {% endif %}\n    {% endif %}\n  {% endif %}\n{% endfor %}\n{% set max_error = ns.errors | max if ns.errors else none %}\n{% set max_valve = ns.openings | max if ns.openings else none %}\n{% set current_valid = data.current is number and 20 <= data.current <= 55 %}\n{% set feedback_valid = data.fresh and data.actual is number and -10 <= data.actual <= 80\n       and data.inlet is number and -10 <= data.inlet <= 110 %}\n{% if data.manual %}\n  {% set ns.mode = 'Handbetrieb' %}\n{% elif not current_valid %}\n  {% set ns.mode = 'Vorgabe fehlt' %}\n{% elif not feedback_valid or ns.incomplete %}\n  {% set ns.mode = 'Messwerte fehlen' %}\n{% elif data.current > data.maximum %}\n  {% set ns.target = data.maximum %}\n  {% set ns.mode = 'Obergrenze' %}\n{% elif not data.active or not data.pump_on %}\n  {% set ns.mode = 'Keine aktive Heizphase' %}\n{% elif not ns.errors %}\n  {% set ns.mode = 'Keine aktiven Raumregler' %}\n{% elif max_error < -0.3 or (max_error <= 0.2 and max_valve < 60) %}\n  {% set ns.direction = -1 %}\n  {% set ns.mode = 'Absenken vorbereiten' %}\n{% elif ns.requests %}\n  {% if data.actual < data.current - 1.0 %}\n    {% set ns.mode = 'Folgekreis erreicht Soll nicht' %}\n  {% elif data.inlet < data.current + 2.0 %}\n    {% set ns.mode = 'Waermezufuhr begrenzt' %}\n  {% else %}\n    {% set ns.direction = 1 %}\n    {% set ns.mode = 'Anheben vorbereiten' %}\n  {% endif %}\n{% endif %}\n{# Count only continuous minute observations, and restart dwell after a manual\n   target change, lost MQTT packet, restart, changed room target or reversal. #}\n{% if ns.direction != 0 %}\n  {% set prior = data.previous %}\n  {% set continuous = prior is mapping and prior.get('at') is number\n       and 40 <= data.now - prior.at <= 100\n       and prior.get('direction') == ns.direction\n       and prior.get('target') == data.current\n       and prior.get('signature') == data.signature\n       and prior.get('count') is number and 0 <= prior.count <= data.dwell + 1\n       and prior.get('since') is number and 0 <= data.now - prior.since <= (data.dwell + 2)*60 %}\n  {% set ns.count = (prior.count | int + 1) if continuous else 1 %}\n  {% set ns.since = prior.since if continuous else data.now %}\n  {% if data.now - ns.since >= data.dwell * 60 %}\n    {% if ns.direction > 0 %}\n      {% set ns.target = [data.current, [data.maximum, data.current + 0.5] | min] | max %}\n    {% else %}\n      {% set ns.target = [data.current, [data.minimum, data.current - 0.5] | max] | min %}\n    {% endif %}\n    {% set ns.mode = 'Anheben' if ns.direction > 0 else 'Absenken' %}\n    {% if ns.target == data.current %}{% set ns.mode = 'Stellgrenze' %}{% endif %}\n    {% set ns.count = 0 %}\n    {% set ns.since = data.now %}\n  {% endif %}\n{% endif %}\n{{ {'mode': ns.mode, 'target': ns.target, 'direction': ns.direction, 'count': ns.count,\n    'at': data.now, 'since': ns.since, 'signature': data.signature, 'current': data.current,\n    'actual': data.actual, 'inlet': data.inlet, 'max_room_error': max_error,\n    'max_valve': max_valve, 'request_rooms': ns.requests,\n    'minimum': data.minimum, 'maximum': data.maximum, 'dwell_minutes': data.dwell,\n    'flow_measured': false, 'weather_only': false,\n    'write': current_valid and ns.target is number and ns.target != data.current and not data.manual\n  } | to_json }}\n"
+              "result": "{# Slow trim/respond leader; the existing RevPi mixer remains the follower.\n   data is a validated snapshot. State is persisted in the status MQTT packet.\n   No room, pump, burner, DHW or pool command is issued here. #}\n{% set data = data | from_json if data is string else data %}\n{% set ns = namespace(mode='Halten', direction=0, count=0, since=data.now, target=data.current,\n                      errors=[], openings=[], requests=[], incomplete=false) %}\n{% for r in data.rooms %}\n  {% if r.enabled is none %}{% set ns.incomplete = true %}\n  {% elif r.enabled %}\n    {% if r.temperature is not number or r.target is not number or r.valve is not number\n          or not -10 <= r.temperature <= 50 or not 4 <= r.target <= 35\n          or not 0 <= r.valve <= 100 %}\n      {% set ns.incomplete = true %}\n    {% else %}\n      {% set error = r.target - r.temperature %}\n      {% set ns.errors = ns.errors + [error] %}\n      {% set ns.openings = ns.openings + [r.valve] %}\n      {% if error > 0.3 and r.valve >= 85 %}\n        {% set ns.requests = ns.requests + [r.name] %}\n      {% endif %}\n      {% if r.command is number and (r.command - r.valve) | abs > 15 %}\n        {% set ns.incomplete = true %}\n      {% endif %}\n    {% endif %}\n  {% endif %}\n{% endfor %}\n{% set max_error = ns.errors | max if ns.errors else none %}\n{% set max_valve = ns.openings | max if ns.openings else none %}\n{% set current_valid = data.current is number and 20 <= data.current <= 55 %}\n{% set feedback_valid = data.fresh and data.actual is number and -10 <= data.actual <= 80\n       and data.inlet is number and -10 <= data.inlet <= 110 %}\n{% if data.manual %}\n  {% set ns.mode = 'Handbetrieb' %}\n{% elif not current_valid %}\n  {% set ns.mode = 'Vorgabe fehlt' %}\n{% elif not feedback_valid or ns.incomplete %}\n  {% set ns.mode = 'Messwerte fehlen' %}\n{% elif data.current > data.maximum %}\n  {% set ns.target = data.maximum %}\n  {% set ns.mode = 'Obergrenze' %}\n{% elif not data.active or not data.pump_on %}\n  {% set ns.mode = 'Keine aktive Heizphase' %}\n{% elif not ns.errors %}\n  {% set ns.mode = 'Keine aktiven Raumregler' %}\n{% elif (data.get('flow_mode',false) and max_error <= 0.05) or (not data.get('flow_mode',false) and (max_error < -0.3 or (max_error <= 0.2 and max_valve < 60))) %}\n  {% set ns.direction = -1 %}\n  {% set ns.mode = 'Absenken vorbereiten' %}\n{% elif ns.requests %}\n  {% if data.actual < data.current - 1.0 %}\n    {% set ns.mode = 'Folgekreis erreicht Soll nicht' %}\n  {% elif data.inlet < data.current + 2.0 %}\n    {% set ns.mode = 'Waermezufuhr begrenzt' %}\n  {% else %}\n    {% set ns.direction = 1 %}\n    {% set ns.mode = 'Anheben vorbereiten' %}\n  {% endif %}\n{% endif %}\n{# Count only continuous minute observations, and restart dwell after a manual\n   target change, lost MQTT packet, restart, changed room target or reversal. #}\n{% if ns.direction != 0 %}\n  {% set prior = data.previous %}\n  {% set continuous = prior is mapping and prior.get('at') is number\n       and 40 <= data.now - prior.at <= 100\n       and prior.get('direction') == ns.direction\n       and prior.get('target') == data.current\n       and prior.get('signature') == data.signature\n       and prior.get('count') is number and 0 <= prior.count <= data.dwell + 1\n       and prior.get('since') is number and 0 <= data.now - prior.since <= (data.dwell + 2)*60 %}\n  {% set ns.count = (prior.count | int + 1) if continuous else 1 %}\n  {% set ns.since = prior.since if continuous else data.now %}\n  {% if data.now - ns.since >= data.dwell * 60 %}\n    {% if ns.direction > 0 %}\n      {% set ns.target = [data.current, [data.maximum, data.current + 0.5] | min] | max %}\n    {% else %}\n      {% set ns.target = [data.current, [data.minimum, data.current - 0.5] | max] | min %}\n    {% endif %}\n    {% set ns.mode = 'Anheben' if ns.direction > 0 else 'Absenken' %}\n    {% if ns.target == data.current %}{% set ns.mode = 'Stellgrenze' %}{% endif %}\n    {% set ns.count = 0 %}\n    {% set ns.since = data.now %}\n  {% endif %}\n{% endif %}\n{{ {'mode': ns.mode, 'target': ns.target, 'direction': ns.direction, 'count': ns.count,\n    'at': data.now, 'since': ns.since, 'signature': data.signature, 'current': data.current,\n    'actual': data.actual, 'inlet': data.inlet, 'max_room_error': max_error,\n    'max_valve': max_valve, 'request_rooms': ns.requests,\n    'minimum': data.minimum, 'maximum': data.maximum, 'dwell_minutes': data.dwell,\n    'flow_measured': false, 'weather_only': false,\n    'write': current_valid and ns.target is number and ns.target != data.current and not data.manual\n  } | to_json }}\n"
             }
           },
           {
@@ -202,5 +235,9 @@
         ]
       }
     }
-  ]
+  ],
+  "mode": "single",
+  "trace": {
+    "stored_traces": 20
+  }
 }
